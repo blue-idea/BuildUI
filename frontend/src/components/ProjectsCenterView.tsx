@@ -657,8 +657,7 @@ export const ProjectsCenterView: React.FC<ProjectsCenterViewProps> = ({
                               aria-label={`${t('projectsPage.exportProject')} ${app.name}`}
                               className={MACOS_CONTROLS.iconButton}
                             >
-                              <Download className="w-3.5 h-3.5" />
-                              <span className="hidden sm:inline">{t('projectsPage.exportProject')}</span>
+                              <Download className="w-3.5 h-3.5" aria-hidden="true" />
                             </button>
 
                             {onOpenInFileManager && app.path && (

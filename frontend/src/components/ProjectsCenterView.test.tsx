@@ -32,6 +32,26 @@ const renderWithProviders = (ui: React.ReactElement, initialLocale: 'en' | 'zh' 
 };
 
 describe('ProjectsCenterView Component', () => {
+  it('TASK-174 导出按钮仅显示图标且可导出对应项目', () => {
+    const onExportProject = vi.fn();
+    renderWithProviders(
+      <ProjectsCenterView
+        apps={mockApps}
+        activeAppId={1}
+        onSelectApp={vi.fn()}
+        onNewProject={vi.fn()}
+        onDeleteApp={vi.fn()}
+        onExportProject={onExportProject}
+      />
+    );
+
+    const button = screen.getByRole('button', { name: 'Export Pantry Planner' });
+    expect(button.textContent).toBe('');
+    expect(button.querySelector('svg')).not.toBeNull();
+    fireEvent.click(button);
+    expect(onExportProject).toHaveBeenCalledWith(mockApps[0]);
+  });
+
   it('renders project management view with title, search input, stats, and project list', () => {
     renderWithProviders(
       <ProjectsCenterView

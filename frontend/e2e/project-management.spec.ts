@@ -1,6 +1,21 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Project Management Center View & LeftDock Navigation', () => {
+  test('项目卡片仅显示导出图标，点击后打开导出窗口', async ({ page }, testInfo) => {
+    await page.goto('/');
+    await page.getByTestId('dock-projects').click();
+    const exportButton = page.getByRole('button', { name: 'Export Pantry Planner' });
+    await expect(exportButton).toBeVisible();
+    await page.getByTestId('projects-center-view').screenshot({
+      path: testInfo.outputPath('project-export.png'),
+      animations: 'disabled',
+    });
+    await expect(exportButton).toHaveText('');
+    await expect(exportButton.locator('svg')).toBeVisible();
+    await exportButton.click();
+    await expect(page.getByText('Export Project', { exact: true })).toBeVisible();
+  });
+
   test('Complete Project Management workflow: Dock navigation -> View inspection -> Theme/Language toggle -> Screenshots', async ({
     page,
   }, testInfo) => {
