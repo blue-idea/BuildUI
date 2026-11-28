@@ -102,8 +102,11 @@ func (s *ProblemsService) RunSelfHealingLoop(
 		if err != nil {
 			return nil, err
 		}
-		if !resp.HasErrors && len(checkBundle) > 0 {
-			problems, err := checkBundle[0](ctx)
+		for _, check := range checkBundle {
+			if resp.HasErrors {
+				break
+			}
+			problems, err := check(ctx)
 			if err != nil {
 				return nil, err
 			}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { BlueprintCard, BlueprintDTO } from './components/BlueprintCard';
 import { QuestionnaireCard, QuestionItem } from './components/QuestionnaireCard';
+import { PRODUCT_LANGUAGE_QUESTION_ID } from './config/productLocalization';
 import { SettingsModal } from './components/SettingsModal';
 import { ModelSelector } from './components/ModelSelector';
 import { VersionTimelineModal, VersionItem } from './components/VersionTimelineModal';
@@ -493,7 +494,7 @@ const AppContent: React.FC<AppProps> = ({ initialDockTab = 'home' }) => {
     setPreviewProgress(restart ? 'Restarting preview…' : '');
     setIsStartingApp(true);
     try {
-      const result = await desktopApp().RunApp(restart ? { appId: id, restart: true } : { appId: id });
+      const result = await desktopApp().RunApp({ appId: id, locale, ...(restart && { restart: true }) });
       if (!isCurrent()) return;
       setPreviewUrl(result.previewUrl);
       setPreviewKey((key) => key + 1);
@@ -637,9 +638,9 @@ const AppContent: React.FC<AppProps> = ({ initialDockTab = 'home' }) => {
     prompt: string,
     images: string[],
     mode: 'build' | 'plan',
-    options: { approve?: boolean; chatId?: number; resume?: boolean; pluginAutomation?: PluginAutomation; stage?: 'clarify' | 'blueprint' } = {},
+    options: { approve?: boolean; chatId?: number; resume?: boolean; pluginAutomation?: PluginAutomation; stage?: 'clarify' | 'blueprint'; appLocales?: string[] } = {},
   ) => {
-    const { approve = false, chatId: id = chatID.current, resume, pluginAutomation, stage } = options;
+    const { approve = false, chatId: id = chatID.current, resume, pluginAutomation, stage, appLocales } = options;
     if (!id || turn.current) return;
     const currentAppId = projectID.current;
     const current = { id: `turn-${Date.now()}`, commit: '', cancelled: false };
@@ -681,6 +682,7 @@ const AppContent: React.FC<AppProps> = ({ initialDockTab = 'home' }) => {
         ...(stage && { stage }),
         locale,
         attachments: images,
+        ...(appLocales && { appLocales }),
         provider: reqProvider,
         model: reqModel,
         resume,
@@ -1074,6 +1076,7 @@ const AppContent: React.FC<AppProps> = ({ initialDockTab = 'home' }) => {
   const handleSubmitClarification = (answers: Record<string, string | string[]>) => {
     if (!questionnaire) return;
     const answerPrompt = formatClarificationAnswersPrompt(questionnaire, answers, locale);
+    const selectedLocales = answers[PRODUCT_LANGUAGE_QUESTION_ID];
     setQuestionnaire(null);
     setClarificationSummary('');
     setMessages((prev) => [
@@ -1090,6 +1093,7 @@ const AppContent: React.FC<AppProps> = ({ initialDockTab = 'home' }) => {
       void runDesktopTurn(answerPrompt, [], 'build', {
         chatId: chatID.current,
         stage: 'blueprint',
+        appLocales: Array.isArray(selectedLocales) ? selectedLocales : undefined,
       });
       return;
     }

@@ -3,9 +3,16 @@ import '../../global.css';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'react-native';
+import { AppI18nProvider } from '@/i18n/native';
+import { useI18n } from '@/i18n/runtime';
 
 export default function RootLayout() {
+  return <AppI18nProvider><RootNavigation /></AppI18nProvider>;
+}
+
+function RootNavigation() {
   const dark = useColorScheme() === 'dark';
+  const { t } = useI18n();
   return (
     <>
       <StatusBar style={dark ? 'light' : 'dark'} />
@@ -15,7 +22,7 @@ export default function RootLayout() {
         contentStyle: { backgroundColor: dark ? '#09090b' : '#ffffff' },
       }}>
         <Stack.Screen name="index" options={{ headerShown: false }} />
-        <Stack.Screen name="details" options={{ title: 'Details' }} />
+        <Stack.Screen name="details" options={{ title: t('details.title') }} />
       </Stack>
     </>
   );

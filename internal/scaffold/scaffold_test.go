@@ -1,12 +1,37 @@
 package scaffold_test
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"testing"
 
 	"buildui/internal/scaffold"
 )
+
+// v35.REQ-001-AC-001：各模板均能解压出国际化运行时和基础英文资源。
+func TestExtractTemplateIncludesEnglishLocalization(t *testing.T) {
+	for _, template := range []string{"react", "react-native", "next"} {
+		t.Run(template, func(t *testing.T) {
+			root := t.TempDir()
+			if err := scaffold.ExtractForTemplate(root, "Localized App", template); err != nil {
+				t.Fatal(err)
+			}
+			path := filepath.Join(root, "src", "i18n")
+			if _, err := os.Stat(filepath.Join(path, "runtime.tsx")); err != nil {
+				t.Fatal(err)
+			}
+			data, err := os.ReadFile(filepath.Join(path, "messages.json"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			var messages map[string]map[string]string
+			if err := json.Unmarshal(data, &messages); err != nil || len(messages["en"]) == 0 {
+				t.Fatalf("expected English messages, got %s, err=%v", data, err)
+			}
+		})
+	}
+}
 
 func TestScaffold_Extract(t *testing.T) {
 	tempDir, err := os.MkdirTemp("", "scaffold-test-*")

@@ -40,6 +40,7 @@ type MessageEntity struct {
 
 // BlueprintEntity 蓝图数据模型
 type BlueprintEntity struct {
+	AppLocalesJSON  string    `json:"-"`
 	ID              int64     `json:"id"`
 	ChatID          int64     `json:"chatId"`
 	AppName         string    `json:"appName"`

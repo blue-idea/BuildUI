@@ -77,10 +77,25 @@ func (d *DB) Close() error {
 
 // Migrate 执行建表与结构初始化 DDL
 func (d *DB) Migrate(ctx context.Context) error {
-	if _, err := d.db.ExecContext(ctx, schemaDDL); err != nil {
+	tx, err := d.db.BeginTx(ctx, nil)
+	if err != nil {
+		return errs.NewInternalError("failed to start database migrations", err)
+	}
+	defer tx.Rollback()
+	if _, err := tx.ExecContext(ctx, schemaDDL); err != nil {
 		return errs.NewInternalError("failed to execute database migrations", err)
 	}
-	return nil
+	// 保留原蓝图的 NULL，以区别旧项目和明确选择仅英文的新项目。
+	var localeColumn int
+	if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM pragma_table_info('blueprints') WHERE name = 'app_locales_json'`).Scan(&localeColumn); err != nil {
+		return errs.NewInternalError("failed to inspect blueprint schema", err)
+	}
+	if localeColumn == 0 {
+		if _, err := tx.ExecContext(ctx, `ALTER TABLE blueprints ADD COLUMN app_locales_json TEXT`); err != nil {
+			return errs.NewInternalError("failed to migrate blueprint languages", err)
+		}
+	}
+	return tx.Commit()
 }
 
 // TableExists 检查指定数据表是否存在

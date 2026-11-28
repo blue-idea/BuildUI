@@ -8,6 +8,40 @@ import (
 	"buildui/internal/db"
 )
 
+// v35.REQ-001-AC-006：升级已有数据库保留旧蓝图并区分仅英文的新配置。
+func TestBlueprintLocalizationMigrationPreservesLegacyRows(t *testing.T) {
+	ctx := context.Background()
+	database, err := db.OpenMemory(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer database.Close()
+	apps := db.NewAppRepository(database)
+	appID, err := apps.Create(ctx, &db.AppEntity{Name: "Sample AI App", Path: t.TempDir()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	chatID, err := db.NewChatRepository(database).Create(ctx, &db.ChatEntity{AppID: appID, Title: "Sample AI App"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := database.SQLDB().ExecContext(ctx, `ALTER TABLE blueprints DROP COLUMN app_locales_json`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := database.SQLDB().ExecContext(ctx, `INSERT INTO blueprints (chat_id, app_name, design_direction, primary_color) VALUES (?, 'Sample AI App', 'Design', '#000000')`, chatID); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		if err := database.Migrate(ctx); err != nil {
+			t.Fatal(err)
+		}
+	}
+	bp, err := db.NewBlueprintRepository(database).GetByChatID(ctx, chatID)
+	if err != nil || bp.AppLocalesJSON != "" || bp.AppName != "Sample AI App" {
+		t.Fatalf("legacy blueprint was not preserved: %+v, %v", bp, err)
+	}
+}
+
 // v1.REQ-001-AC-002: 数据库自动建表与纯 Go SQLite 驱动连接
 func TestDatabase_InitAndAutoMigration(t *testing.T) {
 	ctx := context.Background()

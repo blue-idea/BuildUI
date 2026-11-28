@@ -126,10 +126,7 @@ func ensurePageStructureQuestion(q *blueprint.Questionnaire, locale string) {
 		return
 	}
 	for _, item := range q.Questions {
-		combined := strings.ToLower(item.Question + " " + strings.Join(item.Options, " "))
-		hasSingle := strings.Contains(combined, "单页") || strings.Contains(combined, "single-page") || strings.Contains(combined, "single page")
-		hasMulti := strings.Contains(combined, "多页") || strings.Contains(combined, "multi-page") || strings.Contains(combined, "multi page")
-		if hasSingle && hasMulti {
+		if isPageStructureQuestion(item) {
 			return
 		}
 	}
@@ -155,6 +152,13 @@ func ensurePageStructureQuestion(q *blueprint.Questionnaire, locale string) {
 	q.Questions = append(q.Questions, pageQuestion)
 }
 
+func isPageStructureQuestion(item blueprint.QuestionItem) bool {
+	combined := strings.ToLower(item.Question + " " + strings.Join(item.Options, " "))
+	hasSingle := strings.Contains(combined, "单页") || strings.Contains(combined, "single-page") || strings.Contains(combined, "single page")
+	hasMulti := strings.Contains(combined, "多页") || strings.Contains(combined, "multi-page") || strings.Contains(combined, "multi page")
+	return hasSingle && hasMulti
+}
+
 func formatClarificationTurnSummary(q *blueprint.Questionnaire, locale string) string {
 	var sb strings.Builder
 	if strings.TrimSpace(q.Summary) != "" {
@@ -176,6 +180,7 @@ func (s *ChatService) streamClarification(
 	model string,
 	client *llm.OpenAIClient,
 	request llm.ChatRequest,
+	localizedScaffold bool,
 ) error {
 	request.MaxTokens = config.ModelClarificationMaxTokens
 	s.emitProgress(req.ChatID, localizedProgress(req.Locale, "clarify_wait"))
@@ -207,6 +212,9 @@ func (s *ChatService) streamClarification(
 	}
 
 	ensurePageStructureQuestion(questionnaire, req.Locale)
+	if localizedScaffold {
+		addProductLanguageQuestion(questionnaire, req.Locale)
+	}
 	questionnaire.ChatID = req.ChatID
 	payloadBytes, err := json.Marshal(questionnaire)
 	if err != nil {

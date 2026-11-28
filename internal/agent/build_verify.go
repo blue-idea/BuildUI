@@ -16,16 +16,22 @@ import (
 	"buildui/internal/workspace"
 )
 
-func (s *ChatService) verifyPlannedBuild(ctx context.Context, chatID, appID int64, root string, client *llm.OpenAIClient, request llm.ChatRequest) error {
+func (s *ChatService) verifyPlannedBuild(ctx context.Context, chatID, appID int64, root, locale string, client *llm.OpenAIClient, request llm.ChatRequest) error {
 	report := func(message string) { s.emitProgress(chatID, message) }
-	_, err := s.verifyProjectBuild(ctx, appID, root, config.NativeBuildAllPlatforms, report, "Resume the build to retry.", func(ctx context.Context, problems []tsc.DiagnosticItem) error {
-		return s.repairBuildProblems(ctx, chatID, root, client, request, problems, report)
+	bp, err := s.bpService.GetBlueprint(ctx, chatID)
+	if err != nil {
+		return err
+	}
+	_, err = s.verifyProjectBuild(ctx, appID, root, config.NativeBuildAllPlatforms, locale, report, "Resume the build to retry.", func(ctx context.Context, problems []tsc.DiagnosticItem) error {
+		return s.repairBuildProblems(ctx, chatID, root, locale, client, request, problems, report)
+	}, func(context.Context) ([]tsc.DiagnosticItem, error) {
+		return checkProductLanguageResources(root, bp.AppLocales)
 	})
 	return err
 }
 
 // PreparePreview 先检查工作区，仅在需要修复时读取模型配置和会话。
-func (s *ChatService) PreparePreview(ctx context.Context, project *db.AppEntity) (*tsc.RemediationResult, error) {
+func (s *ChatService) PreparePreview(ctx context.Context, project *db.AppEntity, locale string) (*tsc.RemediationResult, error) {
 	unlock, err := s.lockProjectBuild(project.ID)
 	if err != nil {
 		return nil, err
@@ -39,7 +45,7 @@ func (s *ChatService) PreparePreview(ctx context.Context, project *db.AppEntity)
 	var client *llm.OpenAIClient
 	var chatID int64
 	var request llm.ChatRequest
-	return s.verifyProjectBuild(ctx, project.ID, project.Path, config.NativeBuildPreviewPlatform, report, "Start the preview again to retry.", func(ctx context.Context, problems []tsc.DiagnosticItem) error {
+	return s.verifyProjectBuild(ctx, project.ID, project.Path, config.NativeBuildPreviewPlatform, locale, report, "Start the preview again to retry.", func(ctx context.Context, problems []tsc.DiagnosticItem) error {
 		if s.emitter != nil {
 			s.emitter.Emit("preview:diagnostics", map[string]any{"appId": project.ID, "problems": problems})
 		}
@@ -54,10 +60,18 @@ func (s *ChatService) PreparePreview(ctx context.Context, project *db.AppEntity)
 				return previewRepairError(problems, err)
 			}
 			system := NewPromptAssembler().assembleProjectSystemPrompt(project.Path)
+			if directive := llmLanguageDirective(locale); directive != "" {
+				system += "\n" + directive
+			}
+			bp, err := s.bpService.GetBlueprint(ctx, chatID)
+			if err != nil {
+				return previewRepairError(problems, err)
+			}
+			system += productLocalizationPrompt(bp.AppLocales)
 			request = llm.ChatRequest{Model: model, Messages: []llm.ChatMessage{{Role: "system", Content: system}}, Temperature: 0.2, IdleTimeout: config.ModelBuildStreamIdleTimeout}
 			configureBuildModel(&request)
 		}
-		if err := s.repairBuildProblems(ctx, chatID, project.Path, client, request, problems, report); err != nil {
+		if err := s.repairBuildProblems(ctx, chatID, project.Path, locale, client, request, problems, report); err != nil {
 			return previewRepairError(problems, err)
 		}
 		return nil
@@ -101,7 +115,7 @@ func firstBuildIssue(problems []tsc.DiagnosticItem) string {
 	return "an unknown " + tsc.DiagnosticTool(problems) + " issue"
 }
 
-func (s *ChatService) verifyProjectBuild(ctx context.Context, appID int64, root, bundlePlatform string, report func(string), retryMessage string, repair func(context.Context, []tsc.DiagnosticItem) error) (*tsc.RemediationResult, error) {
+func (s *ChatService) verifyProjectBuild(ctx context.Context, appID int64, root, bundlePlatform, locale string, report func(string), retryMessage string, repair func(context.Context, []tsc.DiagnosticItem) error, checks ...func(context.Context) ([]tsc.DiagnosticItem, error)) (*tsc.RemediationResult, error) {
 	if s.buildProblems == nil {
 		return nil, nil
 	}
@@ -110,30 +124,29 @@ func (s *ChatService) verifyProjectBuild(ctx context.Context, appID int64, root,
 	} else if err != nil {
 		return nil, err
 	}
-	report("Preparing dependencies for the TypeScript check…")
+	report(localizedProgress(locale, "verify_dependencies"))
 	if err := workspace.EnsureProjectDependencies(ctx, root); err != nil {
 		return nil, err
 	}
-	var checkBundle []func(context.Context) ([]tsc.DiagnosticItem, error)
 	if workspace.UsesExpo(root) {
-		checkBundle = append(checkBundle, func(ctx context.Context) ([]tsc.DiagnosticItem, error) {
-			report("Checking Expo Metro bundles…")
+		checks = append(checks, func(ctx context.Context) ([]tsc.DiagnosticItem, error) {
+			report(localizedProgress(locale, "verify_expo"))
 			return checkNativeBundle(ctx, root, bundlePlatform)
 		})
 	} else if workspace.UsesNext(root) {
-		checkBundle = append(checkBundle, func(ctx context.Context) ([]tsc.DiagnosticItem, error) {
-			report("Checking Next.js production build")
+		checks = append(checks, func(ctx context.Context) ([]tsc.DiagnosticItem, error) {
+			report(localizedProgress(locale, "verify_next"))
 			return checkNextBuild(ctx, root)
 		})
 	}
-	report("Checking project TypeScript…")
+	report(localizedProgress(locale, "verify_typescript"))
 	result, err := s.buildProblems.RunSelfHealingLoop(ctx, appID, nil, config.ModelBuildRepairAttempts, func(ctx context.Context, problems []tsc.DiagnosticItem) error {
 		if err := repair(ctx, problems); err != nil {
 			return err
 		}
-		report("Checking the repaired TypeScript…")
+		report(localizedProgress(locale, "verify_repaired"))
 		return nil
-	}, checkBundle...)
+	}, checks...)
 	if err != nil {
 		return nil, err
 	}
@@ -143,7 +156,7 @@ func (s *ChatService) verifyProjectBuild(ctx context.Context, appID int64, root,
 	return result, nil
 }
 
-func (s *ChatService) repairBuildProblems(ctx context.Context, chatID int64, root string, client *llm.OpenAIClient, request llm.ChatRequest, problems []tsc.DiagnosticItem, report func(string)) error {
+func (s *ChatService) repairBuildProblems(ctx context.Context, chatID int64, root, locale string, client *llm.OpenAIClient, request llm.ChatRequest, problems []tsc.DiagnosticItem, report func(string)) error {
 	paths, err := workspace.ListSources(root)
 	if err != nil {
 		return err
@@ -161,7 +174,7 @@ func (s *ChatService) repairBuildProblems(ctx context.Context, chatID int64, roo
 		byFile[name] = append(byFile[name], problem)
 	}
 	for files := range slices.Chunk(affected, config.ModelBuildRepairBatchSize) {
-		report(fmt.Sprintf("Repairing %s (files affected: %d)…", tsc.DiagnosticTool(problems), len(files)))
+		report(localizedProgress(locale, "verify_repairing", tsc.DiagnosticTool(problems), len(files)))
 		var batch []tsc.DiagnosticItem
 		for _, file := range files {
 			batch = append(batch, byFile[file]...)
@@ -171,7 +184,7 @@ func (s *ChatService) repairBuildProblems(ctx context.Context, chatID int64, roo
 			"Start with complete tool blocks. Preserve the existing design and behavior. Use the exact exports, property names, and function signatures from the source below. Update only files required to fix these diagnostics.\nAvailable source paths: " +
 			strings.Join(paths, ", ") + sourceFilesContext(root, sources)
 		request.Messages = []llm.ChatMessage{request.Messages[0], {Role: "user", Content: prompt}}
-		if _, err := s.streamBuildStep(ctx, chatID, root, client, request, nil, nil, nil); err != nil {
+		if _, err := s.streamBuildStepLocalized(ctx, chatID, locale, root, client, request, nil, nil, nil); err != nil {
 			return err
 		}
 	}

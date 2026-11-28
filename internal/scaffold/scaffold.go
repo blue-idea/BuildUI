@@ -12,7 +12,7 @@ import (
 	"buildui/internal/errs"
 )
 
-//go:embed all:template all:native-template all:next-template
+//go:embed all:template all:native-template all:next-template localization
 var templateFS embed.FS
 
 // Extract 将嵌入的脚手架模板解压写入目标目录
@@ -81,6 +81,19 @@ func extract(targetDir, appName, templateDir, originalName string) error {
 		return errs.NewInternalError(fmt.Sprintf("failed to extract scaffold to %s", targetDir), err)
 	}
 
+	localizationFiles := []string{"runtime.tsx"}
+	if templateDir != config.NativeTemplateDir {
+		localizationFiles = append(localizationFiles, "web.tsx")
+	}
+	for _, name := range localizationFiles {
+		data, err := templateFS.ReadFile("localization/" + name)
+		if err != nil {
+			return errs.NewInternalError("failed to read shared scaffold localization", err)
+		}
+		if err := os.WriteFile(filepath.Join(targetDir, filepath.Dir(config.LocalizationRuntimePath), name), data, 0644); err != nil {
+			return errs.NewInternalError("failed to write shared scaffold localization", err)
+		}
+	}
 	return nil
 }
 

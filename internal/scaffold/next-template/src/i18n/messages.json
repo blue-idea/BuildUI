@@ -1,0 +1,7 @@
+{
+  "en": {
+    "language.label": "Language",
+    "home.title": "Next.js Starter",
+    "home.description": "Edit src/app/page.tsx to start building."
+  }
+}

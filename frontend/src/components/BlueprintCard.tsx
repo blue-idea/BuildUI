@@ -17,6 +17,7 @@ export interface BlueprintDTO {
   themeId: string;
   visuals: VisualItem[];
   approved: boolean;
+  appLocales?: string[];
 }
 
 export interface BlueprintCardProps {

@@ -1,19 +1,24 @@
 package main
 
 import (
+	"archive/zip"
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
 	"buildui/internal/app"
 	"buildui/internal/app/runner"
 	"buildui/internal/blueprint"
+	"buildui/internal/config"
 	"buildui/internal/db"
+	"buildui/internal/llm"
 	"buildui/internal/theme"
 	"buildui/internal/verification/tsc"
 )
@@ -67,6 +72,36 @@ func TestApp_CreateAppWorkflow(t *testing.T) {
 		t.Fatalf("GetProjectChat failed: %v", err)
 	}
 	t.Logf("Chat created with ID: %d", chat.ChatID)
+
+	// v35.REQ-001-AC-001、004：应用绑定导出运行时，已审批项目的新会话继承语言。
+	a.blueprintService.SetEmitter(nil)
+	locales := []string{"en", "ja", "fr"}
+	if err := a.blueprintService.SaveBlueprint(t.Context(), blueprint.BlueprintDTO{ChatID: chat.ChatID, AppName: "Habit Tracker", AppLocales: locales}); err != nil {
+		t.Fatal(err)
+	}
+	if err := a.ApproveBlueprint(chat.ChatID); err != nil {
+		t.Fatal(err)
+	}
+	newChat, err := a.CreateProjectChat(res.AppID)
+	if err != nil || newChat.Blueprint == nil || !slices.Equal(newChat.Blueprint.AppLocales, locales) {
+		t.Fatalf("expected the new chat to inherit product languages: %+v, %v", newChat, err)
+	}
+	archivePath, err := a.ExportAppZip(res.AppID, filepath.Join(t.TempDir(), "habit-tracker.zip"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	archive, err := zip.OpenReader(archivePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer archive.Close()
+	for _, name := range []string{config.LocalizationRuntimePath, config.LocalizationMessagesPath} {
+		file, err := archive.Open(name)
+		if err != nil {
+			t.Fatalf("export is missing %s: %v", name, err)
+		}
+		file.Close()
+	}
 }
 
 func TestApp_ListProviderModels(t *testing.T) {
@@ -129,7 +164,7 @@ func TestApp_RunAppChecksAndRepairsBeforeOpeningPreview(t *testing.T) {
 	launcher := &previewTestLauncher{}
 	a.appService.SetRunner(runner.NewAppRunnerWithLauncher(launcher, nil))
 	a.chatService.SetBuildProblems(tsc.NewProblemsService(a.appRepo, previewTestTsc{}))
-	req := runner.RunAppRequest{AppID: projectID}
+	req := runner.RunAppRequest{AppID: projectID, Locale: "zh"}
 
 	first, err := a.RunApp(req)
 	if err != nil || first.PreviewURL == "" || launcher.launches != 1 {
@@ -145,7 +180,7 @@ func TestApp_RunAppChecksAndRepairsBeforeOpeningPreview(t *testing.T) {
 	if err := a.StopApp(runner.StopAppRequest{AppID: projectID}); err != nil {
 		t.Fatal(err)
 	}
-	if err := a.blueprintService.SaveBlueprint(ctx, blueprint.BlueprintDTO{ChatID: chat.ChatID, AppName: "Podcast"}); err != nil {
+	if err := a.blueprintService.SaveBlueprint(ctx, blueprint.BlueprintDTO{ChatID: chat.ChatID, AppName: "Podcast", AppLocales: []string{"en", "ja"}}); err != nil {
 		t.Fatal(err)
 	}
 	if err := a.ApproveBlueprint(chat.ChatID); err != nil {
@@ -157,7 +192,17 @@ func TestApp_RunAppChecksAndRepairsBeforeOpeningPreview(t *testing.T) {
 	if launcher.launches != 1 {
 		t.Fatal("有错误的工程不应启动新服务器")
 	}
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var request llm.ChatRequest
+		if err := json.NewDecoder(r.Body).Decode(&request); err != nil || len(request.Messages) < 2 {
+			http.Error(w, "Invalid repair request", http.StatusBadRequest)
+			return
+		}
+		// v35.REQ-002-AC-001：预览自动修复复用当前会话与项目的独立语言配置。
+		system := request.Messages[0].Content
+		if !strings.Contains(system, "Simplified Chinese") || !strings.Contains(system, `["en","ja"]`) {
+			t.Errorf("preview repair is missing language settings: %s", system)
+		}
 		w.Header().Set("Content-Type", "text/event-stream")
 		fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{\"content\":\"<dyad-write path=\\\"Index.tsx\\\">export const podcast = 'ready';</dyad-write>\"}}]}\n\ndata: [DONE]\n\n")
 	}))

@@ -49,6 +49,7 @@ CREATE TABLE IF NOT EXISTS blueprints (
     primary_color TEXT NOT NULL,
     theme_id TEXT NOT NULL DEFAULT 'default',
     visuals_json TEXT NOT NULL DEFAULT '[]',
+    app_locales_json TEXT,
     approved INTEGER NOT NULL DEFAULT 0,
     created_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now')),
     updated_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now'))

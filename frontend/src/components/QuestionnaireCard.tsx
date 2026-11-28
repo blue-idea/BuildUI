@@ -1,16 +1,9 @@
 import React, { useState } from 'react';
 import { Sparkles, Check, SkipForward, Layers, Palette, LayoutGrid, MessageSquarePlus } from 'lucide-react';
 import { useI18n } from '../i18n/I18nContext';
+import type { ClarificationQuestion } from '../services/wailsBridge';
 
-export interface QuestionItem {
-  id: string;
-  category?: 'features' | 'ui' | 'palette' | string;
-  question: string;
-  type: 'single_choice' | 'multi_choice' | 'text';
-  options?: string[];
-  allowCustom?: boolean;
-  placeholder?: string;
-}
+export type QuestionItem = ClarificationQuestion;
 
 export interface QuestionnaireProps {
   questions: QuestionItem[];
@@ -156,9 +149,10 @@ export const QuestionnaireCard: React.FC<QuestionnaireProps> = ({
                 <>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {q.options?.map((opt) => {
+                      const value = q.optionValues?.[opt] ?? opt;
                       const isSelected = isMulti
-                        ? ((answers[q.id] as string[]) || []).includes(opt)
-                        : answers[q.id] === opt;
+                        ? ((answers[q.id] as string[]) || []).includes(value)
+                        : answers[q.id] === value;
 
                       return (
                         <button
@@ -166,7 +160,7 @@ export const QuestionnaireCard: React.FC<QuestionnaireProps> = ({
                           key={opt}
                           disabled={disabled}
                           aria-pressed={isSelected}
-                          onClick={() => handleOptionSelect(q.id, opt, isMulti)}
+                          onClick={() => handleOptionSelect(q.id, value, isMulti)}
                           className={`group flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs font-medium transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${
                             isSelected
                               ? 'border-blue-500 bg-blue-50/90 text-blue-800 shadow-2xs ring-1 ring-blue-500/20 dark:border-blue-400 dark:bg-blue-950/50 dark:text-blue-200'

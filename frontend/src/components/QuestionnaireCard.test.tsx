@@ -4,6 +4,25 @@ import { QuestionnaireCard, QuestionItem } from './QuestionnaireCard';
 import { I18nProvider } from '../i18n/I18nContext';
 
 describe('QuestionnaireCard Component', () => {
+  // v35.REQ-001-AC-002：多选语言提交稳定标识，补充输入保持原样。
+  it('提交多个语言标识和自定义语言', () => {
+    const onSubmit = vi.fn();
+    const languageQuestion = {
+      id: 'product_languages',
+      question: 'Which additional languages should the app support?',
+      type: 'multi_choice' as const,
+      options: ['日本語', 'Français'],
+      optionValues: { 日本語: 'ja', Français: 'fr' },
+      allowCustom: true,
+    };
+    render(<QuestionnaireCard questions={[languageQuestion]} onSubmit={onSubmit} />);
+    fireEvent.click(screen.getByRole('button', { name: '日本語' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Français' }));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Italian' } });
+    fireEvent.click(screen.getByTestId('questionnaire-submit-btn'));
+    expect(onSubmit).toHaveBeenCalledWith({ product_languages: ['ja', 'fr'], product_languages__custom: 'Italian' });
+  });
+
   const mockQuestions: QuestionItem[] = [
     {
       id: 'q1',

@@ -450,14 +450,15 @@ func (r *BlueprintRepository) Upsert(ctx context.Context, bp *BlueprintEntity) e
 
 	now := time.Now().Unix()
 	query := `
-		INSERT INTO blueprints (chat_id, app_name, design_direction, primary_color, theme_id, visuals_json, approved, created_at, updated_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+		INSERT INTO blueprints (chat_id, app_name, design_direction, primary_color, theme_id, visuals_json, app_locales_json, approved, created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, NULLIF(?, ''), ?, ?, ?)
 		ON CONFLICT(chat_id) DO UPDATE SET
 			app_name = excluded.app_name,
 			design_direction = excluded.design_direction,
 			primary_color = excluded.primary_color,
 			theme_id = excluded.theme_id,
 			visuals_json = excluded.visuals_json,
+			app_locales_json = excluded.app_locales_json,
 			approved = excluded.approved,
 			updated_at = excluded.updated_at;
 	`
@@ -468,6 +469,7 @@ func (r *BlueprintRepository) Upsert(ctx context.Context, bp *BlueprintEntity) e
 		bp.PrimaryColor,
 		themeID,
 		visuals,
+		bp.AppLocalesJSON,
 		approvedInt,
 		now,
 		now,
@@ -484,7 +486,7 @@ func (r *BlueprintRepository) Upsert(ctx context.Context, bp *BlueprintEntity) e
 
 func (r *BlueprintRepository) GetByChatID(ctx context.Context, chatID int64) (*BlueprintEntity, error) {
 	query := `
-		SELECT id, chat_id, app_name, design_direction, primary_color, theme_id, visuals_json, approved, created_at, updated_at
+		SELECT id, chat_id, app_name, design_direction, primary_color, theme_id, visuals_json, COALESCE(app_locales_json, ''), approved, created_at, updated_at
 		FROM blueprints
 		WHERE chat_id = ?;
 	`
@@ -502,6 +504,7 @@ func (r *BlueprintRepository) GetByChatID(ctx context.Context, chatID int64) (*B
 		&bp.PrimaryColor,
 		&bp.ThemeID,
 		&bp.VisualsJSON,
+		&bp.AppLocalesJSON,
 		&approvedInt,
 		&createdAtSec,
 		&updatedAtSec,

@@ -9,14 +9,15 @@ import (
 
 // QuestionItem 单个澄清问题
 type QuestionItem struct {
-	ID          string   `json:"id"`
-	Category    string   `json:"category,omitempty"` // "features" | "ui" | "palette"
-	Question    string   `json:"question"`
-	Type        string   `json:"type"` // "single_choice" | "multi_choice" | "text"
-	Options     []string `json:"options,omitempty"`
-	AllowCustom bool     `json:"allowCustom,omitempty"`
-	Placeholder string   `json:"placeholder,omitempty"`
-	Required    bool     `json:"required,omitempty"`
+	ID           string            `json:"id"`
+	Category     string            `json:"category,omitempty"` // "features" | "ui" | "palette"
+	Question     string            `json:"question"`
+	Type         string            `json:"type"` // "single_choice" | "multi_choice" | "text"
+	Options      []string          `json:"options,omitempty"`
+	OptionValues map[string]string `json:"optionValues,omitempty"`
+	AllowCustom  bool              `json:"allowCustom,omitempty"`
+	Placeholder  string            `json:"placeholder,omitempty"`
+	Required     bool              `json:"required,omitempty"`
 }
 
 // Questionnaire 需求澄清问卷
@@ -85,4 +86,5 @@ type BlueprintDTO struct {
 	ThemeID         string       `json:"themeId"`
 	Visuals         []VisualItem `json:"visuals"`
 	Approved        bool         `json:"approved"`
+	AppLocales      []string     `json:"appLocales,omitempty"`
 }

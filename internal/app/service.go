@@ -63,7 +63,7 @@ type AppService struct {
 	workspaceRoot      string
 	thumbnailDir       string
 	screenshotCapturer ScreenshotCapturer
-	verifyPreview      func(context.Context, *db.AppEntity) (*tsc.RemediationResult, error)
+	verifyPreview      func(context.Context, *db.AppEntity, string) (*tsc.RemediationResult, error)
 	activePreviews     sync.Map
 	templates          *template.TemplateService
 	createMu           sync.Mutex
@@ -144,7 +144,7 @@ func (s *AppService) SetRunner(r *runner.AppRunner) {
 	s.runner = r
 }
 
-func (s *AppService) SetPreviewVerifier(verify func(context.Context, *db.AppEntity) (*tsc.RemediationResult, error)) {
+func (s *AppService) SetPreviewVerifier(verify func(context.Context, *db.AppEntity, string) (*tsc.RemediationResult, error)) {
 	s.verifyPreview = verify
 }
 
@@ -310,7 +310,7 @@ func (s *AppService) RunApp(ctx context.Context, req runner.RunAppRequest) (*run
 	defer s.activePreviews.Delete(req.AppID)
 	var verification *tsc.RemediationResult
 	if s.verifyPreview != nil {
-		verification, err = s.verifyPreview(previewCtx, app)
+		verification, err = s.verifyPreview(previewCtx, app, req.Locale)
 		if err != nil {
 			return nil, err
 		}

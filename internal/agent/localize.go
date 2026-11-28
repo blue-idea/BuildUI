@@ -26,9 +26,9 @@ func normalizeLocale(raw string) string {
 func llmLanguageDirective(locale string) string {
 	switch normalizeLocale(locale) {
 	case localeZH:
-		return "IMPORTANT: Respond strictly in Simplified Chinese (简体中文) for all user-facing text, questions, options, descriptions, UI labels, and explanations. Keep JSON keys, code identifiers, and file paths in English."
+		return "BuildUI conversation language: Simplified Chinese (简体中文). Use it for clarification questions, option labels, blueprint descriptions, plan summaries, and build feedback. Keep JSON keys, code identifiers, and file paths unchanged. Generated application copy follows the project's language configuration."
 	case localeEN:
-		return "IMPORTANT: Respond strictly in English for all user-facing text, questions, options, descriptions, UI labels, and explanations."
+		return "BuildUI conversation language: English. Use it for clarification questions, option labels, blueprint descriptions, plan summaries, and build feedback. Keep JSON keys, code identifiers, and file paths unchanged. Generated application copy follows the project's language configuration."
 	default:
 		return ""
 	}
@@ -113,6 +113,39 @@ func localizedProgress(locale, key string, args ...any) string {
 			return fmt.Sprintf("正在调用插件工具：%s", args...)
 		}
 		return fmt.Sprintf("Using plugin tool: %s", args...)
+	case "build_completed":
+		if isZH {
+			return fmt.Sprintf("已完成 %d 个构建步骤。", args...)
+		}
+		return fmt.Sprintf("Completed %d build steps.", args...)
+	case "verify_dependencies":
+		if isZH {
+			return "正在准备 TypeScript 检查所需依赖…"
+		}
+		return "Preparing dependencies for the TypeScript check…"
+	case "verify_expo":
+		if isZH {
+			return "正在检查 Expo Metro 构建产物…"
+		}
+		return "Checking Expo Metro bundles…"
+	case "verify_next":
+		if isZH {
+			return "正在检查 Next.js 生产构建…"
+		}
+		return "Checking Next.js production build"
+	case "verify_typescript", "verify_repaired":
+		if isZH {
+			return "正在检查项目 TypeScript…"
+		}
+		if key == "verify_repaired" {
+			return "Checking the repaired TypeScript…"
+		}
+		return "Checking project TypeScript…"
+	case "verify_repairing":
+		if isZH {
+			return fmt.Sprintf("正在修复 %s 问题，涉及 %d 个文件…", args...)
+		}
+		return fmt.Sprintf("Repairing %s (files affected: %d)…", args...)
 	default:
 		return key
 	}

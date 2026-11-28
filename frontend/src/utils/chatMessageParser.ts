@@ -142,7 +142,8 @@ export function formatClarificationAnswersPrompt(
     const customVal = answers[`${q.id}__custom`];
     const custom = typeof customVal === 'string' ? customVal.trim() : '';
     const sep = locale === 'zh' ? '、' : ', ';
-    let answerText = Array.isArray(val) ? val.filter(Boolean).join(sep) : (val || '').trim();
+    const labels = q.optionValues && new Map(Object.entries(q.optionValues).map(([label, value]) => [value, label]));
+    let answerText = Array.isArray(val) ? val.filter(Boolean).map((value) => labels?.get(value) ?? value).join(sep) : (val || '').trim();
     if (custom) {
       const note = locale === 'zh' ? `补充：${custom}` : `Note: ${custom}`;
       answerText = answerText ? `${answerText}（${note}）` : custom;

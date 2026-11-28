@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"strings"
 	"sync/atomic"
@@ -22,6 +23,7 @@ import (
 func TestStreamClarification_ScopeLocaleRetryAndPersistence(t *testing.T) {
 	ctx := context.Background()
 	root := t.TempDir()
+	writeLocaleScaffoldMarker(t, root)
 	database, err := db.Open(ctx, filepath.Join(t.TempDir(), "clarify-agent.db"))
 	if err != nil {
 		t.Fatal(err)
@@ -123,12 +125,17 @@ func TestStreamClarification_ScopeLocaleRetryAndPersistence(t *testing.T) {
 			}
 		}
 	}
-	if gotClarification == nil || len(gotClarification.Questions) != 4 || gotClarification.ChatID != chatID {
-		t.Fatalf("expected chat:clarification payload with 4 questions (including page structure), got %+v", gotClarification)
+	if gotClarification == nil || len(gotClarification.Questions) != 5 || gotClarification.ChatID != chatID {
+		t.Fatalf("expected page structure and product language questions, got %+v", gotClarification)
 	}
-	lastQ := gotClarification.Questions[len(gotClarification.Questions)-1]
+	lastQ := gotClarification.Questions[3]
 	if lastQ.ID != "page_structure" || !strings.Contains(strings.Join(lastQ.Options, ","), "单页") || !strings.Contains(strings.Join(lastQ.Options, ","), "多页") {
 		t.Fatalf("expected appended Chinese single/multi page question, got %+v", lastQ)
+	}
+	// v35.REQ-001-AC-002：系统补齐本地化的可选语言多选题。
+	languages := gotClarification.Questions[4]
+	if languages.ID != "product_languages" || languages.Type != "multi_choice" || !languages.AllowCustom || !strings.Contains(languages.Question, "英文") {
+		t.Fatalf("missing localized product languages question: %+v", languages)
 	}
 	if len(progressMsgs) == 0 || !strings.Contains(strings.Join(progressMsgs, "\n"), "澄清") {
 		t.Fatalf("expected localized Chinese progress message, got %v", progressMsgs)
@@ -153,6 +160,7 @@ func TestStreamClarification_ScopeLocaleRetryAndPersistence(t *testing.T) {
 func TestClarifyToBlueprintToBuild_PreservesPluginsAndDesignSystem(t *testing.T) {
 	ctx := context.Background()
 	root := t.TempDir()
+	writeLocaleScaffoldMarker(t, root)
 	database, err := db.Open(ctx, filepath.Join(t.TempDir(), "full-flow.db"))
 	if err != nil {
 		t.Fatal(err)
@@ -199,7 +207,7 @@ func TestClarifyToBlueprintToBuild_PreservesPluginsAndDesignSystem(t *testing.T)
 	}
 
 	const styleInjection = "Design System & Visual Language Specification: Cyberpunk Neon (#00ffcc on #0a0a12)."
-	initialPrompt := "Create a SaaS analytics studio\n\n[Design System Style Prompt]\n" + styleInjection
+	initialPrompt := "Create a SaaS analytics studio with Japanese interface support\n\n[Design System Style Prompt]\n" + styleInjection
 
 	var seenClarify, seenBlueprint, seenPlan, seenBuild atomic.Bool
 	model := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -215,8 +223,8 @@ func TestClarifyToBlueprintToBuild_PreservesPluginsAndDesignSystem(t *testing.T)
 		if len(req.Tools) != 1 || !strings.Contains(system, "Use the selected plugins") || !strings.Contains(system, "Mobbin Design") {
 			t.Errorf("missing selected plugin tools or instructions at stage; tools=%d", len(req.Tools))
 		}
-		if !strings.Contains(system, "Simplified Chinese") {
-			t.Errorf("missing Simplified Chinese directive in system prompt")
+		if !seenBlueprint.Load() && !strings.Contains(system, "Simplified Chinese") {
+			t.Errorf("missing Simplified Chinese directive in clarification or blueprint prompt")
 		}
 
 		allMessagesText := system
@@ -236,15 +244,20 @@ func TestClarifyToBlueprintToBuild_PreservesPluginsAndDesignSystem(t *testing.T)
 			writeBuildReply(w, `{"summary":"请确认需要展示的核心模块：","questions":[{"id":"q1","category":"features","question":"需要哪些核心功能？","type":"multi_choice","options":["实时看板","团队权限"],"allowCustom":true}]}`)
 		case strings.Contains(system, "Build planning protocol"):
 			seenPlan.Store(true)
+			assertProductLocalePrompt(t, system)
 			writeBuildReply(w, `{"objective":"构建SaaS工作室","steps":[{"title":"Create App","goal":"Create App page","files":["src/App.tsx"]}]}`)
 		case !seenBlueprint.Load():
 			seenBlueprint.Store(true)
 			if !strings.Contains(allMessagesText, "实时看板") {
 				t.Errorf("blueprint prompt missing user clarification answers")
 			}
-			writeBuildReply(w, `{"appName":"SaaS Studio","designDirection":"赛博霓虹暗黑仪表盘，含实时看板","primaryColor":"#00ffcc","themeId":"cyberpunk-neon","visuals":[]}`)
+			if !strings.Contains(system, "requestedLocales") || !strings.Contains(allMessagesText, "Japanese interface support") {
+				t.Errorf("blueprint prompt does not preserve explicit product language requirements")
+			}
+			writeBuildReply(w, `{"appName":"SaaS Studio","designDirection":"赛博霓虹暗黑仪表盘，含实时看板","primaryColor":"#00ffcc","themeId":"cyberpunk-neon","visuals":[],"requestedLocales":["ja","EN","invalid!","ja"]}`)
 		default:
 			seenBuild.Store(true)
+			assertProductLocalePrompt(t, system)
 			writeBuildReply(w, `<dyad-write path="src/App.tsx">export default function App() { return <div>SaaS</div>; }</dyad-write>`)
 		}
 	}))
@@ -275,14 +288,23 @@ func TestClarifyToBlueprintToBuild_PreservesPluginsAndDesignSystem(t *testing.T)
 
 	// 2. 提交澄清选项进入蓝图阶段（不重复传入 PluginAutomation，验证数据库自动恢复）
 	err = service.StreamChat(ctx, StreamChatRequest{
-		ChatID: chatID,
-		Mode:   "build",
-		Stage:  config.ChatStageBlueprint,
-		Locale: "zh",
-		Prompt: "[Clarification Answers]\n1. 需要哪些核心功能？: 实时看板",
+		ChatID:     chatID,
+		Mode:       "build",
+		Stage:      config.ChatStageBlueprint,
+		Locale:     "zh",
+		AppLocales: []string{"fr"},
+		Prompt:     "[Clarification Answers]\n1. 需要哪些核心功能？: 实时看板",
 	})
 	if err != nil {
 		t.Fatalf("blueprint stage failed: %v", err)
+	}
+	draft, err := bps.GetBlueprint(ctx, chatID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	encoded, err := json.Marshal(draft)
+	if err != nil || !strings.Contains(string(encoded), `"appLocales":["en","fr","ja"]`) {
+		t.Fatalf("expected normalized and persisted product languages, got %s, err=%v", encoded, err)
 	}
 
 	// 验证生成蓝图后自动清理澄清缓存
@@ -297,7 +319,7 @@ func TestClarifyToBlueprintToBuild_PreservesPluginsAndDesignSystem(t *testing.T)
 	err = service.StreamChat(ctx, StreamChatRequest{
 		ChatID: chatID,
 		Mode:   "build",
-		Locale: "zh",
+		Locale: "en",
 		Prompt: "Implement the approved blueprint and the original user request.",
 	})
 	if err != nil {
@@ -307,6 +329,25 @@ func TestClarifyToBlueprintToBuild_PreservesPluginsAndDesignSystem(t *testing.T)
 	if !seenClarify.Load() || !seenBlueprint.Load() || !seenPlan.Load() || !seenBuild.Load() {
 		t.Fatalf("not all stages executed: clarify=%v blueprint=%v plan=%v build=%v",
 			seenClarify.Load(), seenBlueprint.Load(), seenPlan.Load(), seenBuild.Load())
+	}
+}
+
+func writeLocaleScaffoldMarker(t *testing.T, root string) {
+	t.Helper()
+	dir := filepath.Join(root, "src", "i18n")
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "runtime.tsx"), nil, 0644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// v35.REQ-001-AC-004、v35.REQ-002-AC-001：重新组装提示词时仍独立保留两种语言。
+func assertProductLocalePrompt(t *testing.T, system string) {
+	t.Helper()
+	if !strings.Contains(system, "BuildUI conversation language: English") || !strings.Contains(system, `["en","fr","ja"]`) {
+		t.Errorf("missing separate conversation and product languages: %s", system)
 	}
 }
 

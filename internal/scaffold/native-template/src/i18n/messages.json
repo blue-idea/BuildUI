@@ -1,0 +1,10 @@
+{
+  "en": {
+    "language.label": "Language",
+    "home.title": "Home",
+    "home.description": "Your app is ready to build.",
+    "home.details": "View details",
+    "details.title": "Details",
+    "details.description": "Add content for this screen."
+  }
+}

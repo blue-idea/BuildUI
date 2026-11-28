@@ -1,0 +1,59 @@
+package agent
+
+import (
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+
+	"buildui/internal/blueprint"
+	"buildui/internal/config"
+)
+
+func TestProductLanguageQuestionKeepsPageStructure(t *testing.T) {
+	pageStructure := blueprint.QuestionItem{ID: "model-question", Question: "Single-page or multi-page?"}
+	q := &blueprint.Questionnaire{Questions: []blueprint.QuestionItem{{ID: "q1"}, {ID: "q2"}, {ID: "q3"}, {ID: "q4"}, pageStructure}}
+	addProductLanguageQuestion(q, "en")
+	if len(q.Questions) != 5 || q.Questions[3].ID != pageStructure.ID || q.Questions[4].ID != config.ProductLanguageQuestionID {
+		t.Fatalf("expected to keep the page structure question within the five-question limit: %+v", q.Questions)
+	}
+}
+
+// v35.REQ-001-AC-003：跳过澄清仍保留明确指定的语言，空清单保留英文。
+func TestProductLocalesDefaultsAndPreservesExplicitRequests(t *testing.T) {
+	if got := productLocales(nil, []string{"JA", "en", "ja", "not a language"}); !slices.Equal(got, []string{"en", "ja"}) {
+		t.Fatalf("unexpected product locales: %v", got)
+	}
+	if got := productLocales(); !slices.Equal(got, []string{"en"}) {
+		t.Fatalf("unexpected default product locales: %v", got)
+	}
+}
+
+// v35.REQ-001-AC-005：验证产物包含项目的语言组，并允许局部漏译使用英文回退。
+func TestCheckProductLanguageResources(t *testing.T) {
+	root := t.TempDir()
+	file := filepath.Join(root, config.LocalizationMessagesPath)
+	if err := os.MkdirAll(filepath.Dir(file), 0755); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name, content, wantIssue string
+	}{
+		{"缺少语言组", `{"en":{"home.title":"Home"}}`, "ja"},
+		{"部分漏译回退", `{"en":{"home.title":"Home","home.details":"Details"},"ja":{"home.title":"ホーム"}}`, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if err := os.WriteFile(file, []byte(tc.content), 0644); err != nil {
+				t.Fatal(err)
+			}
+			issues, err := checkProductLanguageResources(root, []string{"en", "ja"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if tc.wantIssue == "" && len(issues) != 0 || tc.wantIssue != "" && (len(issues) == 0 || !strings.Contains(issues[0].Message, tc.wantIssue)) {
+				t.Fatalf("unexpected localization diagnostics: %+v", issues)
+			}
+		})
+	}
+}

@@ -76,7 +76,8 @@ it('手动启动预览时显示后端检查进度，修复完成后刷新源码�
     render(<App initialDockTab="builder" />);
     await waitFor(() => expect(listFiles).toHaveBeenCalledWith(41));
     fireEvent.click(screen.getByRole('button', { name: 'Start preview' }));
-    await waitFor(() => expect(runApp).toHaveBeenCalledWith({ appId: 41 }));
+    // v35.REQ-002-AC-001：预览触发模型修复时也携带构建会话语言。
+    await waitFor(() => expect(runApp).toHaveBeenCalledWith({ appId: 41, locale: 'en' }));
     act(() => handlers.get('preview:progress')?.({ appId: 41, message: 'Checking project TypeScript…' }));
     expect(await screen.findByText('Checking project TypeScript…')).toBeDefined();
     expect(screen.queryByTitle('App live preview')).toBeNull();
@@ -84,7 +85,7 @@ it('手动启动预览时显示后端检查进度，修复完成后刷新源码�
     expect((await screen.findByTitle('App live preview')).getAttribute('src')).toBe('http://localhost:8080');
     await waitFor(() => expect(listFiles).toHaveBeenCalledTimes(2));
     fireEvent.click(screen.getByRole('button', { name: 'Restart preview' }));
-    await waitFor(() => expect(runApp).toHaveBeenLastCalledWith({ appId: 41, restart: true }));
+    await waitFor(() => expect(runApp).toHaveBeenLastCalledWith({ appId: 41, restart: true, locale: 'en' }));
     await act(async () => finishPreview({ previewUrl: 'http://localhost:8081', typeScriptChecked: true, repairAttempts: 0 }));
     expect((await screen.findByTitle('App live preview')).getAttribute('src')).toBe('http://localhost:8081');
   } finally {
@@ -159,7 +160,7 @@ it('从桌面会话恢复已保存的阶段并发送续建请求', async () => {
       resume: true,
     })));
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Resume build' })).toBeNull());
-    await waitFor(() => expect(runApp).toHaveBeenCalledWith({ appId: 41, restart: true }));
+    await waitFor(() => expect(runApp).toHaveBeenCalledWith({ appId: 41, restart: true, locale: 'en' }));
   } finally {
     vi.unstubAllGlobals();
   }

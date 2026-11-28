@@ -1,0 +1,9 @@
+{
+  "en": {
+    "language.label": "Language",
+    "home.title": "Welcome to Your Blank App",
+    "home.description": "Start building your amazing project here!",
+    "notFound.description": "Page not found",
+    "notFound.home": "Return to Home"
+  }
+}

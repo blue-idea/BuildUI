@@ -22,7 +22,7 @@ const buildPlanPrompt = `Build planning protocol
 Plan the latest user request. Use the approved blueprint and conversation history as background. For an edit, inspect the current source, list the files that actually render the requested behavior, and preserve unrelated features.
 For a request to remove a button, locate the visible label in the requested screen's navigation and content. Include button-styled links and desktop/mobile variants of the same control. Remove only the requested control and keep the surrounding sections and destinations. When a standalone link opens a form with its own submit button, remove the link and preserve the form unless the user specifically asks to change the form.
 Return one JSON object only, with this shape:
-{"objective":"Concise requirements for the whole build","steps":[{"title":"Short English action","goal":"Concrete scope and acceptance for this step","files":["relative/path/to/write"],"read":["related/existing/file"]}]}
+{"objective":"Concise requirements for the whole build","steps":[{"title":"Short action title","goal":"Concrete scope and acceptance for this step","files":["relative/path/to/write"],"read":["related/existing/file"]}]}
 Use between 1 and %d ordered steps. Use one step for a small change. Use the fewest steps that keep each response short enough to finish. Group closely related files and prefer one to three focused files per step. Each of the files and read lists can have up to %d entries per step. Put only files that must be written into files. Only include source files whose actual contents are necessary in read. Use [] for steps that need no file changes. Do not emit code or tool calls. Sequence the steps so later steps can reuse earlier work and the final step completes the requested behavior.`
 
 var errInvalidBuildPlan = errs.NewExternalError("The model did not return a valid build plan. Try again.", nil)
@@ -108,14 +108,14 @@ func (s *ChatService) streamPlannedBuild(ctx context.Context, req StreamChatRequ
 	}
 
 	if state.Changed {
-		if err := s.verifyPlannedBuild(ctx, req.ChatID, appID, root, client, request); err != nil {
+		if err := s.verifyPlannedBuild(ctx, req.ChatID, appID, root, req.Locale, client, request); err != nil {
 			return err
 		}
 	}
 	req.Prompt = state.Prompt
 	display := state.Reply
 	if display == "" {
-		display = fmt.Sprintf("Completed %d build steps.", len(state.Steps))
+		display = localizedProgress(req.Locale, "build_completed", len(state.Steps))
 	}
 	return s.finalizeModelBuild(ctx, req, root, request.Model, display, state.Changed, true)
 }

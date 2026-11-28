@@ -28,6 +28,7 @@ export interface ClarificationQuestion {
   question: string;
   type: 'single_choice' | 'multi_choice' | 'text';
   options?: string[];
+  optionValues?: Record<string, string>;
   allowCustom?: boolean;
   placeholder?: string;
 }
@@ -63,6 +64,7 @@ interface DesktopMethods {
     mode: 'build' | 'plan';
     stage?: 'clarify' | 'blueprint';
     locale?: 'en' | 'zh';
+    appLocales?: string[];
     attachments: string[];
     provider?: string;
     model?: string;
@@ -71,7 +73,7 @@ interface DesktopMethods {
   }) => Promise<void>;
   ListProviderModels?: (provider: string, baseURL: string, apiKey: string) => Promise<string[]>;
   CancelChat: (chatId: number) => Promise<void>;
-  RunApp: (req: { appId: number; restart?: boolean }) => Promise<{ previewUrl: string; typeScriptChecked?: boolean; repairAttempts?: number }>;
+  RunApp: (req: { appId: number; restart?: boolean; locale?: 'en' | 'zh' }) => Promise<{ previewUrl: string; typeScriptChecked?: boolean; repairAttempts?: number }>;
   StopApp?: (req: { appId: number }) => Promise<void>;
   CaptureAppScreenshot?: (appId: number, targetUrl: string) => Promise<string>;
   SaveAppThumbnail?: (appId: number, dataUrl: string) => Promise<string>;

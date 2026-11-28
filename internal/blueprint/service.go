@@ -73,6 +73,13 @@ func (s *BlueprintService) SaveBlueprint(ctx context.Context, dto BlueprintDTO) 
 		VisualsJSON:     string(visualsBytes),
 		Approved:        dto.Approved,
 	}
+	if len(dto.AppLocales) > 0 {
+		locales, err := json.Marshal(dto.AppLocales)
+		if err != nil {
+			return errs.NewInternalError("failed to serialize blueprint languages", err)
+		}
+		entity.AppLocalesJSON = string(locales)
+	}
 
 	if err := s.bpRepo.Upsert(ctx, entity); err != nil {
 		return err
@@ -96,6 +103,12 @@ func (s *BlueprintService) GetBlueprint(ctx context.Context, chatID int64) (*Blu
 	if entity.VisualsJSON != "" {
 		_ = json.Unmarshal([]byte(entity.VisualsJSON), &visuals)
 	}
+	var locales []string
+	if entity.AppLocalesJSON != "" {
+		if err := json.Unmarshal([]byte(entity.AppLocalesJSON), &locales); err != nil {
+			return nil, errs.NewInternalError("failed to decode blueprint languages", err)
+		}
+	}
 
 	return &BlueprintDTO{
 		ChatID:          entity.ChatID,
@@ -105,6 +118,7 @@ func (s *BlueprintService) GetBlueprint(ctx context.Context, chatID int64) (*Blu
 		ThemeID:         entity.ThemeID,
 		Visuals:         visuals,
 		Approved:        entity.Approved,
+		AppLocales:      locales,
 	}, nil
 }
 

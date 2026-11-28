@@ -30,7 +30,7 @@ const blueprintHeader = `Propose the blueprint for the user's requested app. Rep
 
 const blueprintFooter = `  ]
 }
-Use the language of the user's request for human-readable values. Do not write code or install dependencies. Approval is required before implementation.`
+Do not write code or install dependencies. Approval is required before implementation.`
 
 // BlueprintPrompt 规定蓝图 JSON 格式并提供 Web 视觉素材示例。
 const BlueprintPrompt = blueprintHeader + `
@@ -155,6 +155,7 @@ func (s *ChatService) streamModel(ctx context.Context, req StreamChatRequest) er
 	isClarify := req.Stage == config.ChatStageClarify && (bp == nil || !bp.Approved)
 	langDirective := llmLanguageDirective(req.Locale)
 	stackContext := projectStackContext(app.Path)
+	localizedScaffold := hasLocalizationScaffold(app.Path)
 
 	system := BlueprintPrompt
 	switch {
@@ -168,8 +169,13 @@ func (s *ChatService) streamModel(ctx context.Context, req StreamChatRequest) er
 			system += stackContext
 		}
 		system += "\nSynthesize the user's original requirements (including any [Design System Style Prompt] palette/style specification) together with their clarification answers into a cohesive blueprint."
+		if localizedScaffold {
+			system += "\n" + blueprintLocaleDirective
+		}
 		if langDirective != "" {
 			system += "\n" + langDirective
+		} else {
+			system += "\nUse the language of the user's request for human-readable blueprint values."
 		}
 	case req.Mode == "plan":
 		system = "Discuss the user's project and describe a plan. Do not emit file-writing markup or change any files." + stackContext
@@ -177,7 +183,10 @@ func (s *ChatService) streamModel(ctx context.Context, req StreamChatRequest) er
 			system += "\n" + langDirective
 		}
 	default:
-		system = assembler.assembleProjectSystemPrompt(app.Path) + "\nDo not use Markdown fences around tool output. For an app implementation, emit complete files with dyad-write. Use the language of the user's request for the interface and explanations."
+		system = assembler.assembleProjectSystemPrompt(app.Path) + "\nDo not use Markdown fences around tool output. For an app implementation, emit complete files with dyad-write."
+		if len(bp.AppLocales) == 0 {
+			system += "\nFollow the existing project's language conventions and the user's requirements for application copy."
+		}
 		if langDirective != "" {
 			system += "\n" + langDirective
 		}
@@ -199,6 +208,9 @@ func (s *ChatService) streamModel(ctx context.Context, req StreamChatRequest) er
 		}
 	}
 	contextPrompt := assembler.AssembleContextPrompt(project)
+	if bp != nil && bp.Approved {
+		contextPrompt += productLocalizationPrompt(bp.AppLocales)
+	}
 	system += "\n" + contextPrompt
 	if bp != nil && bp.Approved && req.Mode != "build" {
 		system += sourceContext(app.Path, req.Prompt)
@@ -211,7 +223,7 @@ func (s *ChatService) streamModel(ctx context.Context, req StreamChatRequest) er
 	closePluginTools := s.attachPluginTools(ctx, app.ID, req.ChatID, app.Path, req.Locale, automation, &request)
 	defer closePluginTools()
 	if isClarify {
-		return s.streamClarification(ctx, req, model, client, request)
+		return s.streamClarification(ctx, req, model, client, request, localizedScaffold)
 	}
 	supportsThinking := config.SupportsDeepSeekThinking(model)
 	if bp != nil && bp.Approved && req.Mode != "plan" {
@@ -256,14 +268,21 @@ func (s *ChatService) streamModel(ctx context.Context, req StreamChatRequest) er
 	if drafting {
 		// 兼容服务商附带的 Markdown 围栏，蓝图内容仍须是有效 JSON。
 		start, end := strings.IndexByte(display, '{'), strings.LastIndexByte(display, '}')
-		var draft blueprint.BlueprintDTO
+		var draft struct {
+			blueprint.BlueprintDTO
+			RequestedLocales []string `json:"requestedLocales"`
+		}
 		if start < 0 || end < start || json.Unmarshal([]byte(display[start:end+1]), &draft) != nil ||
 			strings.TrimSpace(draft.AppName) == "" || strings.TrimSpace(draft.DesignDirection) == "" {
 			return errs.NewExternalError("The model did not return a valid blueprint. Try again.", nil)
 		}
 		draft.ChatID = req.ChatID
 		draft.Approved = false
-		if err := s.bpService.SaveBlueprint(ctx, draft); err != nil {
+		draft.AppLocales = nil
+		if localizedScaffold {
+			draft.AppLocales = productLocales(req.AppLocales, draft.RequestedLocales)
+		}
+		if err := s.bpService.SaveBlueprint(ctx, draft.BlueprintDTO); err != nil {
 			return err
 		}
 		_ = s.messageRepo.DeleteClarification(ctx, req.ChatID)
@@ -300,8 +319,8 @@ func (s *ChatService) streamBuild(ctx context.Context, req StreamChatRequest, ap
 	if err != nil {
 		return err
 	}
-	if changed && (workspace.UsesExpo(root) || workspace.UsesNext(root)) {
-		if err := s.verifyPlannedBuild(ctx, req.ChatID, appID, root, client, request); err != nil {
+	if changed && (workspace.UsesExpo(root) || workspace.UsesNext(root) || hasLocalizationScaffold(root)) {
+		if err := s.verifyPlannedBuild(ctx, req.ChatID, appID, root, req.Locale, client, request); err != nil {
 			return err
 		}
 	}
