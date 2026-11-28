@@ -108,6 +108,11 @@ func localizedProgress(locale, key string, args ...any) string {
 			return "正在检查 Next.js 生产构建…"
 		}
 		return "Checking Next.js production build"
+	case "verify_vite":
+		if isZH {
+			return "正在检查 Vite 生产构建…"
+		}
+		return "Checking Vite production build…"
 	case "verify_typescript", "verify_repaired":
 		if isZH {
 			return "正在检查项目 TypeScript…"

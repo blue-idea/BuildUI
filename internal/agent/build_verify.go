@@ -138,6 +138,11 @@ func (s *ChatService) verifyProjectBuild(ctx context.Context, appID int64, root,
 			report(localizedProgress(locale, "verify_next"))
 			return checkNextBuild(ctx, root)
 		})
+	} else if workspace.UsesVite(root) {
+		checks = append(checks, func(ctx context.Context) ([]tsc.DiagnosticItem, error) {
+			report(localizedProgress(locale, "verify_vite"))
+			return checkViteBuild(ctx, root)
+		})
 	}
 	report(localizedProgress(locale, "verify_typescript"))
 	result, err := s.buildProblems.RunSelfHealingLoop(ctx, appID, nil, config.ModelBuildRepairAttempts, func(ctx context.Context, problems []tsc.DiagnosticItem) error {

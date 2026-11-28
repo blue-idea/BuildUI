@@ -23,6 +23,8 @@ const (
 	NextPreviewLogLimit      = 4 << 10
 	ReactTemplateDir         = "template"
 	ReactTemplatePackageName = "vite_react_shadcn_ts"
+	ViteBuildTimeout         = 3 * time.Minute
+	ViteBuildDiagnosticLimit = 8 << 10
 	NativeTemplateDir        = "native-template"
 	CommunityTemplateURL     = "https://api.dyad.sh/v1/templates"
 	CommunityTemplateTimeout = 8 * time.Second

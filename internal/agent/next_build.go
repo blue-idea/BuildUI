@@ -85,7 +85,7 @@ func parseNextBuildDiagnostics(root, output string) []tsc.DiagnosticItem {
 		}
 		if match := nextBuildLocation.FindStringSubmatch(line); len(match) == 4 {
 			flush()
-			currentFile = normalizeNextBuildFile(root, match[1], defaultFile)
+			currentFile = normalizeBuildSourceFile(root, match[1], defaultFile)
 			lineNumber, columnNumber = 1, 1
 			if match[2] != "" {
 				lineNumber, _ = strconv.Atoi(match[2])
@@ -136,7 +136,7 @@ func isNextBuildProgressLine(line string) bool {
 		strings.HasPrefix(line, "at ")
 }
 
-func normalizeNextBuildFile(root, name, fallback string) string {
+func normalizeBuildSourceFile(root, name, fallback string) string {
 	name = strings.TrimPrefix(filepath.ToSlash(strings.TrimSpace(name)), "./")
 	if filepath.IsAbs(name) {
 		if relative, err := filepath.Rel(root, name); err == nil {
