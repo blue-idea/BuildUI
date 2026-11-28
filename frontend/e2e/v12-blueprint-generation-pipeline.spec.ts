@@ -24,6 +24,7 @@ test.describe('Blot-UI v12 Blueprint & Generation Pipeline E2E', () => {
     // 验证问卷卡片渲染
     await expect(page.getByText('Project Clarification Questionnaire')).toBeVisible();
     await expect(page.getByText('1. What is the primary target audience?')).toBeVisible();
+    await expect(page.getByText('0/6 answered')).toBeVisible();
 
     // 截图 01: 需求澄清问卷呈现
     await page.screenshot({
@@ -39,7 +40,7 @@ test.describe('Blot-UI v12 Blueprint & Generation Pipeline E2E', () => {
     await submitBtn.click();
 
     // 4. 验证问卷提交后生成应用蓝图卡片
-    await expect(page.getByText('Submitted questionnaire answers')).toBeVisible();
+    await expect(page.getByText('Clarification Preferences Confirmed')).toBeVisible();
     await expect(page.getByText('Pending Approval')).toBeVisible();
     await expect(page.getByText('Design Direction')).toBeVisible();
     await expect(page.getByText('brand-logo')).toBeVisible();
@@ -56,7 +57,7 @@ test.describe('Blot-UI v12 Blueprint & Generation Pipeline E2E', () => {
     await approveBtn.click();
 
     // 验证审批通过状态
-    await expect(page.getByText('Approved', { exact: true })).toBeVisible();
+    await expect(page.getByTestId('blueprint-card').getByText('Approved', { exact: true })).toBeVisible();
     await expect(page.getByText('Blueprint approved. Code implementation unlocked.', { exact: false })).toBeVisible();
 
     // 截图 03: 蓝图审批通过与写盘工具解锁

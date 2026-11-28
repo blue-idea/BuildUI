@@ -9,19 +9,19 @@ import (
 	"buildui/internal/errs"
 )
 
-// v1.REQ-002-AC-001: 需求澄清问卷 1~5 个问题校验
+// v38.AC-003：需求澄清问卷题数校验。
 func TestBlueprintService_ValidateQuestionnaire(t *testing.T) {
-	// 空问卷或超过5个问题必须被拒绝
+	// 空问卷或超过 10 个问题必须被拒绝。
 	emptyQ := blueprint.Questionnaire{Questions: []blueprint.QuestionItem{}}
 	if err := emptyQ.Validate(); err == nil {
 		t.Fatal("expected error for empty questionnaire, got nil")
 	}
 
 	tooManyQ := blueprint.Questionnaire{
-		Questions: make([]blueprint.QuestionItem, 6),
+		Questions: make([]blueprint.QuestionItem, 11),
 	}
 	if err := tooManyQ.Validate(); err == nil {
-		t.Fatal("expected error for questionnaire with >5 questions, got nil")
+		t.Fatal("expected error for questionnaire with >10 questions, got nil")
 	}
 
 	validQ := blueprint.Questionnaire{
@@ -38,6 +38,10 @@ func TestBlueprintService_ValidateQuestionnaire(t *testing.T) {
 				Type:     "single_choice",
 				Options:  []string{"Yes", "No"},
 			},
+			{Question: "Which pages should be generated?"},
+			{Question: "Which notification settings are needed?"},
+			{Question: "What information should the dashboard show?"},
+			{Question: "What should the main workflow be?"},
 		},
 	}
 	if err := validQ.Validate(); err != nil {

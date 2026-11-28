@@ -22,12 +22,28 @@ func TestConversationLocaleCatalogNormalizesAllApplicationLanguages(t *testing.T
 	}
 }
 
-func TestProductLanguageQuestionKeepsPageStructure(t *testing.T) {
-	pageStructure := blueprint.QuestionItem{ID: "model-question", Question: "Single-page or multi-page?"}
-	q := &blueprint.Questionnaire{Questions: []blueprint.QuestionItem{{ID: "q1"}, {ID: "q2"}, {ID: "q3"}, {ID: "q4"}, pageStructure}}
-	addProductLanguageQuestion(q, "en")
-	if len(q.Questions) != 5 || q.Questions[3].ID != pageStructure.ID || q.Questions[4].ID != config.ProductLanguageQuestionID {
-		t.Fatalf("expected to keep the page structure question within the five-question limit: %+v", q.Questions)
+func TestProductLanguageQuestionUsesApplicationLanguage(t *testing.T) {
+	for _, tc := range []struct{ locale, promptPart, frenchLabel string }{
+		{"en", "English", "French"},
+		{"zh", "英文", "法语"},
+		{"ja-JP", "英語", "フランス語"},
+		{"es", "inglés", "francés"},
+		{"pt", "inglês", "francês"},
+		{"fr", "anglais", "français"},
+		{"de", "Englisch", "Französisch"},
+		{"ko", "영어", "프랑스어"},
+		{"ar", "الإنجليزية", "الفرنسية"},
+		{"id", "Inggris", "Prancis"},
+	} {
+		t.Run(tc.locale, func(t *testing.T) {
+			q := &blueprint.Questionnaire{Questions: make([]blueprint.QuestionItem, 9)}
+			addProductLanguageQuestion(q, tc.locale)
+			last := q.Questions[len(q.Questions)-1]
+			if len(q.Questions) != 10 || !strings.Contains(last.Question, tc.promptPart) ||
+				len(last.OptionValues) != 9 || last.OptionValues[tc.frenchLabel] != "fr" {
+				t.Fatalf("expected nine localized choices and ten total questions: %+v", last)
+			}
+		})
 	}
 }
 

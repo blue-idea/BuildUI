@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { BlueprintCard, BlueprintDTO } from './components/BlueprintCard';
 import { QuestionnaireCard, QuestionItem } from './components/QuestionnaireCard';
 import { PRODUCT_LANGUAGE_QUESTION_ID } from './config/productLocalization';
+import { getDemoClarification } from './config/demoClarification';
 import { SettingsModal } from './components/SettingsModal';
 import { ModelSelector } from './components/ModelSelector';
 import { VersionTimelineModal, VersionItem } from './components/VersionTimelineModal';
@@ -180,7 +181,7 @@ const getBuiltinThemePresets = (): ThemePreset[] => [
 ];
 
 const AppContent: React.FC<AppProps> = ({ initialDockTab = 'home' }) => {
-  const { locale, t } = useI18n();
+  const { locale, configuredLocale, t } = useI18n();
   const desktop = isWailsAvailable();
 
   const [activeDockTab, setActiveDockTab] = useState<DockTab>(initialDockTab);
@@ -680,7 +681,7 @@ const AppContent: React.FC<AppProps> = ({ initialDockTab = 'home' }) => {
         prompt,
         mode,
         ...(stage && { stage }),
-        locale,
+        locale: configuredLocale,
         attachments: images,
         ...(appLocales && { appLocales }),
         provider: reqProvider,
@@ -1075,7 +1076,7 @@ const AppContent: React.FC<AppProps> = ({ initialDockTab = 'home' }) => {
 
   const handleSubmitClarification = (answers: Record<string, string | string[]>) => {
     if (!questionnaire) return;
-    const answerPrompt = formatClarificationAnswersPrompt(questionnaire, answers, locale);
+    const answerPrompt = formatClarificationAnswersPrompt(questionnaire, answers, configuredLocale);
     const selectedLocales = answers[PRODUCT_LANGUAGE_QUESTION_ID];
     setQuestionnaire(null);
     setClarificationSummary('');
@@ -1240,64 +1241,8 @@ const AppContent: React.FC<AppProps> = ({ initialDockTab = 'home' }) => {
   };
 
   const handleMockQuestionnaire = () => {
-    if (locale === 'zh') {
-      setClarificationSummary('请确认以下功能模块、页面结构与配色倾向：');
-      setQuestionnaire([
-        {
-          id: 'q1',
-          category: 'features',
-          question: '核心界面最需要突出哪些功能模块？',
-          type: 'multi_choice',
-          options: ['首页总览看板', '交互式任务清单', '数据趋势分析'],
-          allowCustom: true,
-        },
-        {
-          id: 'page_structure',
-          category: 'ui',
-          question: '页面结构偏好哪种形式？',
-          type: 'single_choice',
-          options: ['单页集中展示（一页内完成核心交互）', '多页分栏导航（按功能模块拆分独立页面）'],
-          allowCustom: true,
-        },
-        {
-          id: 'q2',
-          category: 'palette',
-          question: '您期望整体呈现怎样的界面配色与氛围？',
-          type: 'single_choice',
-          options: ['极简纯净浅色', '深邃科技暗黑', '暖意自然柔和'],
-          allowCustom: true,
-        },
-      ]);
-      return;
-    }
-    setClarificationSummary('Please clarify your preferred features, page structure, and color mood:');
-    setQuestionnaire([
-      {
-        id: 'q1',
-        category: 'features',
-        question: 'What is the primary target audience?',
-        type: 'single_choice',
-        options: ['Developers', 'Enterprise Teams', 'End Users'],
-        allowCustom: true,
-      },
-      {
-        id: 'page_structure',
-        category: 'ui',
-        question: 'How should the application pages be structured?',
-        type: 'single_choice',
-        options: [
-          'Single-page layout (all core sections on one page)',
-          'Multi-page navigation (separate pages per section)',
-        ],
-        allowCustom: true,
-      },
-      {
-        id: 'q2',
-        category: 'palette',
-        question: 'Any specific design preferences or color palettes?',
-        type: 'text',
-      },
-    ]);
+    setClarificationSummary('');
+    setQuestionnaire(getDemoClarification(configuredLocale));
   };
 
   const handleSelectTemplate = async (templateId: string) => {

@@ -6,7 +6,7 @@ import (
 )
 
 const (
-	ModelClarificationMaxTokens = 2048
+	ModelClarificationMaxTokens = 4096
 	ModelBlueprintMaxTokens     = 4096
 	ModelBuildMaxTokens         = 12288
 	ModelDeepSeekBuildMaxTokens = 32768

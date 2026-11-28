@@ -15,11 +15,11 @@ import (
 )
 
 const clarificationSystemPrompt = `Clarification Protocol
-Before generating the application design blueprint, analyze the user's request and propose 3 to 4 concise clarification questions in option-card format.
+Before generating the application design blueprint, analyze the user's request and propose concise clarification questions in option-card format.
 
 Focus ONLY on product features and visual/UI design:
 1. "features": Core user-facing features, page sections, or key interactive workflows to include.
-2. "ui": Page structure (single-page vs multi-page layout), visual layout style, navigation structure, card/information density, or aesthetic tone. Always include one clear single_choice question letting the user choose between single-page and multi-page structure (from a user/UX perspective, without mentioning router libraries).
+2. "ui": Pages or screens to generate, visual layout, navigation, information density, or aesthetic tone.
 3. "palette": Color palette mood, contrast preference, or primary accent direction.
 
 STRICT EXCLUSIONS:
@@ -40,7 +40,9 @@ STRICT EXCLUSIONS:
   ]
 }
 Rules:
-- Provide 3 to 4 questions in total.
+- Include exactly one "multi_choice" question with id "project_pages", category "ui", and "allowCustom": true. Ask which pages to generate and offer concrete page or screen names inferred from the user's project and target platform. Do not offer fixed page-count or navigation-mode options.
+- Do not generate a language selection question; BuildUI inserts one when the project supports it.
+- Each question must have a unique id.
 - Allowed question types: "single_choice", "multi_choice", "text". Prefer "single_choice" or "multi_choice" with 3-4 concrete, mutually helpful options, and set "allowCustom": true so users can optionally add details.
 - Do not write code, tool tags, or install dependencies.`
 
@@ -85,9 +87,19 @@ func extractDesignSystemPrompt(prompt string, history []llm.ChatMessage) string 
 	return ""
 }
 
-func buildClarificationPrompt(locale string, hasStylePreset bool, stackContext string) string {
+func clarificationQuestionCountGuidance(localizedScaffold bool) string {
+	minimum, maximum := config.ClarificationMinQuestions, config.ClarificationMaxQuestions
+	if localizedScaffold {
+		minimum--
+		maximum--
+	}
+	return fmt.Sprintf("Return %d to %d questions, including the project_pages question.", minimum, maximum)
+}
+
+func buildClarificationPrompt(locale string, hasStylePreset bool, stackContext string, localizedScaffold bool) string {
 	var sb strings.Builder
 	sb.WriteString(clarificationSystemPrompt)
+	sb.WriteString("\n- " + clarificationQuestionCountGuidance(localizedScaffold))
 	if hasStylePreset {
 		sb.WriteString(stylePresetClarifyGuidance)
 	} else {
@@ -104,7 +116,7 @@ func buildClarificationPrompt(locale string, hasStylePreset bool, stackContext s
 	return sb.String()
 }
 
-func decodeClarification(raw string) (*blueprint.Questionnaire, error) {
+func decodeClarification(raw, locale string, localizedScaffold bool) (*blueprint.Questionnaire, error) {
 	trimmed := strings.TrimSpace(raw)
 	start, end := strings.IndexByte(trimmed, '{'), strings.LastIndexByte(trimmed, '}')
 	if start < 0 || end < start {
@@ -114,45 +126,38 @@ func decodeClarification(raw string) (*blueprint.Questionnaire, error) {
 	if err := json.Unmarshal([]byte(trimmed[start:end+1]), &q); err != nil {
 		return nil, errInvalidClarification
 	}
+	q.Questions = slices.DeleteFunc(q.Questions, func(item blueprint.QuestionItem) bool {
+		return item.ID == config.ProductLanguageQuestionID || item.Category == "languages" ||
+			item.ID == "page_structure" || isLegacyPageModeQuestion(item)
+	})
+	if localizedScaffold {
+		addProductLanguageQuestion(&q, locale)
+	}
 	if err := q.Validate(); err != nil {
+		return nil, errInvalidClarification
+	}
+	// 模型负责项目候选页面；系统统一题干，并保留自定义页面入口。
+	pageCount := 0
+	for i := range q.Questions {
+		item := &q.Questions[i]
+		if item.ID != config.ProjectPagesQuestionID {
+			continue
+		}
+		if item.Type != "multi_choice" {
+			return nil, errInvalidClarification
+		}
+		pageCount++
+		item.Question = clarificationCopy(locale).Pages
+		item.Category = "ui"
+		item.AllowCustom = true
+	}
+	if pageCount != 1 {
 		return nil, errInvalidClarification
 	}
 	return &q, nil
 }
 
-// ensurePageStructureQuestion 确保澄清问卷中必定包含“单页 / 多页”页面结构单选卡片
-func ensurePageStructureQuestion(q *blueprint.Questionnaire, locale string) {
-	if q == nil {
-		return
-	}
-	for _, item := range q.Questions {
-		if isPageStructureQuestion(item) {
-			return
-		}
-	}
-
-	pageQuestion := blueprint.QuestionItem{
-		ID:          "page_structure",
-		Category:    "ui",
-		Question:    "How should the application pages be structured?",
-		Type:        "single_choice",
-		Options:     []string{"Single-page layout (all core sections on one page)", "Multi-page navigation (separate pages per section)"},
-		AllowCustom: true,
-	}
-	if normalizeLocale(locale) == localeZH {
-		pageQuestion.Question = "页面结构偏好哪种形式？"
-		pageQuestion.Options = []string{"单页集中展示（一页内完成核心交互）", "多页分栏导航（按功能模块拆分独立页面）"}
-	}
-
-	// 保持 1~5 题合法上限：未满 5 题直接追加，已满 5 题时替换第 5 题
-	if len(q.Questions) >= 5 {
-		q.Questions[4] = pageQuestion
-		return
-	}
-	q.Questions = append(q.Questions, pageQuestion)
-}
-
-func isPageStructureQuestion(item blueprint.QuestionItem) bool {
+func isLegacyPageModeQuestion(item blueprint.QuestionItem) bool {
 	combined := strings.ToLower(item.Question + " " + strings.Join(item.Options, " "))
 	hasSingle := strings.Contains(combined, "单页") || strings.Contains(combined, "single-page") || strings.Contains(combined, "single page")
 	hasMulti := strings.Contains(combined, "多页") || strings.Contains(combined, "multi-page") || strings.Contains(combined, "multi page")
@@ -194,7 +199,7 @@ func (s *ChatService) streamClarification(
 		if err != nil {
 			return nil, err
 		}
-		return decodeClarification(reply.String())
+		return decodeClarification(reply.String(), req.Locale, localizedScaffold)
 	}
 
 	questionnaire, err := readOnce(request)
@@ -204,17 +209,13 @@ func (s *ChatService) streamClarification(
 		retryReq.Messages = slices.Clone(request.Messages)
 		retryReq.DisableThinking = config.SupportsDeepSeekThinking(model)
 		last := &retryReq.Messages[len(retryReq.Messages)-1]
-		last.Content += "\nReturn strictly one valid JSON object with summary and 3 concise questions (features, ui, palette), without Markdown fences."
+		last.Content += "\nReturn only one valid JSON object without Markdown fences. " + clarificationQuestionCountGuidance(localizedScaffold)
 		questionnaire, err = readOnce(retryReq)
 	}
 	if err != nil {
 		return err
 	}
 
-	ensurePageStructureQuestion(questionnaire, req.Locale)
-	if localizedScaffold {
-		addProductLanguageQuestion(questionnaire, req.Locale)
-	}
 	questionnaire.ChatID = req.ChatID
 	payloadBytes, err := json.Marshal(questionnaire)
 	if err != nil {

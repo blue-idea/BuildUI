@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"buildui/internal/config"
 	"buildui/internal/errs"
 )
 
@@ -27,11 +28,11 @@ type Questionnaire struct {
 	Questions []QuestionItem `json:"questions"`
 }
 
-// Validate 校验并规范化澄清问卷（1~5 个问题）
+// Validate 校验并规范化最终澄清问卷。
 func (q *Questionnaire) Validate() error {
 	count := len(q.Questions)
-	if count < 1 || count > 5 {
-		return errs.NewValidationError("questionnaire must contain between 1 and 5 questions", nil)
+	if count < config.ClarificationMinQuestions || count > config.ClarificationMaxQuestions {
+		return errs.NewValidationError(fmt.Sprintf("Questionnaire must contain between %d and %d questions.", config.ClarificationMinQuestions, config.ClarificationMaxQuestions), nil)
 	}
 	q.Summary = strings.TrimSpace(q.Summary)
 	for i := range q.Questions {

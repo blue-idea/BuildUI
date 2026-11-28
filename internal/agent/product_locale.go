@@ -12,6 +12,7 @@ import (
 	"buildui/internal/config"
 	"buildui/internal/verification/tsc"
 	"golang.org/x/text/language"
+	"golang.org/x/text/language/display"
 )
 
 func hasLocalizationScaffold(root string) bool {
@@ -19,29 +20,29 @@ func hasLocalizationScaffold(root string) bool {
 	return err == nil && !info.IsDir()
 }
 
+func clarificationCopy(locale string) (copy struct{ Languages, Pages string }) {
+	if localized, ok := config.ClarificationCopy[normalizeLocale(locale)]; ok {
+		return localized
+	}
+	return config.ClarificationCopy[localeEN]
+}
+
 func addProductLanguageQuestion(q *blueprint.Questionnaire, locale string) {
 	item := blueprint.QuestionItem{
 		ID: config.ProductLanguageQuestionID, Category: "languages", Type: "multi_choice", AllowCustom: true,
-		Question:     "Which additional languages should the app support? English is always included.",
+		Question:     clarificationCopy(locale).Languages,
 		OptionValues: make(map[string]string, len(config.ProductLanguageOptions)),
 	}
-	if normalizeLocale(locale) == localeZH {
-		item.Question = "应用还需要支持哪些语言？英文始终内置。"
-	}
+	names := display.Languages(language.Make(normalizeLocale(locale)))
+	english := display.Languages(language.English)
 	for _, option := range config.ProductLanguageOptions {
-		item.Options = append(item.Options, option.Name)
-		item.OptionValues[option.Name] = option.Tag
-	}
-	q.Questions = slices.DeleteFunc(q.Questions, func(question blueprint.QuestionItem) bool {
-		return question.ID == item.ID || question.Category == item.Category
-	})
-	// 给系统语言题留一位，优先保留页面结构题。
-	for len(q.Questions) >= 5 {
-		index := len(q.Questions) - 1
-		if isPageStructureQuestion(q.Questions[index]) {
-			index--
+		tag := language.Make(option.Tag)
+		label := names.Name(tag)
+		if label == "" {
+			label = english.Name(tag)
 		}
-		q.Questions = slices.Delete(q.Questions, index, index+1)
+		item.Options = append(item.Options, label)
+		item.OptionValues[label] = option.Tag
 	}
 	q.Questions = append(q.Questions, item)
 }

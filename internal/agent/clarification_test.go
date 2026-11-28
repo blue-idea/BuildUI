@@ -55,8 +55,8 @@ func TestStreamClarification_ScopeLocaleRetryAndPersistence(t *testing.T) {
 		attempt := calls.Add(1)
 		seenSystem = req.Messages[0].Content
 		if attempt == 1 {
-			// 第一次返回非 JSON 触发自动重试
-			writeBuildReply(w, "I will think about your habit tracker.")
+			// 结构正确但题数不足时也应自动重试。
+			writeBuildReply(w, `{"questions":[{"id":"project_pages","category":"ui","question":"需要哪些页面？","type":"multi_choice","options":["首页","统计"]}]}`)
 			return
 		}
 		writeBuildReply(w, "```json\n"+`{
@@ -64,7 +64,9 @@ func TestStreamClarification_ScopeLocaleRetryAndPersistence(t *testing.T) {
 			"questions": [
 				{"id": "q1", "category": "features", "question": "核心页面需要包含哪些功能模块？", "type": "multi_choice", "options": ["今日打卡看板", "习惯连击日历", "数据统计图表"], "allowCustom": true},
 				{"id": "q2", "category": "ui", "question": "偏好哪种界面布局风格？", "type": "single_choice", "options": ["极简卡片流", "侧栏工作台"], "allowCustom": true},
-				{"id": "q3", "category": "palette", "question": "希望采用什么主色调氛围？", "type": "single_choice", "options": ["柔和森林绿", "暖阳琥珀橙"], "allowCustom": true}
+				{"id": "q3", "category": "palette", "question": "希望采用什么主色调氛围？", "type": "single_choice", "options": ["柔和森林绿", "暖阳琥珀橙"], "allowCustom": true},
+				{"id": "q4", "category": "features", "question": "怎样提醒打卡？", "type": "text"},
+				{"id": "project_pages", "category": "ui", "question": "需要哪些页面？", "type": "multi_choice", "options": ["打卡首页", "习惯统计"]}
 			]
 		}`+"\n```")
 	}))
@@ -96,17 +98,17 @@ func TestStreamClarification_ScopeLocaleRetryAndPersistence(t *testing.T) {
 		t.Fatalf("expected 2 attempts (1 retry), got %d", calls.Load())
 	}
 
-	// 验证系统提示词包含中文语言约束、聚焦功能/UI/配色（含单页/多页引导）且禁止技术架构提问
+	// 验证模型收到中文语言、动态页面选项和题数要求。
 	if !strings.Contains(seenSystem, "Simplified Chinese") ||
 		!strings.Contains(seenSystem, "features") ||
 		!strings.Contains(seenSystem, "palette") ||
-		!strings.Contains(seenSystem, "single-page") ||
-		!strings.Contains(seenSystem, "multi-page") ||
+		!strings.Contains(seenSystem, "project_pages") ||
+		!strings.Contains(seenSystem, "5 to 9") ||
 		!strings.Contains(seenSystem, "Do NOT ask about technical architecture") {
 		t.Fatalf("clarification system prompt missing expected guardrails:\n%s", seenSystem)
 	}
 
-	// 验证事件广播了 chat:clarification（含自动补齐的中文单页/多页题）与中文化 progress
+	// 验证事件广播包含页面选择题和语言题。
 	var gotClarification *blueprint.Questionnaire
 	var progressMsgs []string
 	for _, ev := range emitter.events {
@@ -125,15 +127,16 @@ func TestStreamClarification_ScopeLocaleRetryAndPersistence(t *testing.T) {
 			}
 		}
 	}
-	if gotClarification == nil || len(gotClarification.Questions) != 5 || gotClarification.ChatID != chatID {
+	if gotClarification == nil || len(gotClarification.Questions) != 6 || gotClarification.ChatID != chatID {
 		t.Fatalf("expected page structure and product language questions, got %+v", gotClarification)
 	}
-	lastQ := gotClarification.Questions[3]
-	if lastQ.ID != "page_structure" || !strings.Contains(strings.Join(lastQ.Options, ","), "单页") || !strings.Contains(strings.Join(lastQ.Options, ","), "多页") {
-		t.Fatalf("expected appended Chinese single/multi page question, got %+v", lastQ)
+	pages := gotClarification.Questions[4]
+	if pages.ID != "project_pages" || pages.Type != "multi_choice" || !pages.AllowCustom || pages.Question != "需要生成哪些页面？" ||
+		strings.Join(pages.Options, ",") != "打卡首页,习惯统计" {
+		t.Fatalf("expected localized project-specific page choices, got %+v", pages)
 	}
 	// v35.REQ-001-AC-002：系统补齐本地化的可选语言多选题。
-	languages := gotClarification.Questions[4]
+	languages := gotClarification.Questions[5]
 	if languages.ID != "product_languages" || languages.Type != "multi_choice" || !languages.AllowCustom || !strings.Contains(languages.Question, "英文") {
 		t.Fatalf("missing localized product languages question: %+v", languages)
 	}
@@ -241,7 +244,12 @@ func TestClarifyToBlueprintToBuild_PreservesPluginsAndDesignSystem(t *testing.T)
 			if !strings.Contains(system, "already selected a Design System") {
 				t.Errorf("clarify prompt should recognize existing Design System preset")
 			}
-			writeBuildReply(w, `{"summary":"请确认需要展示的核心模块：","questions":[{"id":"q1","category":"features","question":"需要哪些核心功能？","type":"multi_choice","options":["实时看板","团队权限"],"allowCustom":true}]}`)
+			writeBuildReply(w, `{"summary":"请确认需要展示的核心模块：","questions":[
+				{"id":"q1","category":"features","question":"需要哪些核心功能？","type":"multi_choice","options":["实时看板","团队权限"],"allowCustom":true},
+				{"id":"project_pages","category":"ui","question":"需要生成哪些页面？","type":"multi_choice","options":["实时看板","团队管理"]},
+				{"id":"q2","category":"ui","question":"看板的信息密度如何？","type":"text"},
+				{"id":"q3","category":"features","question":"需要展示哪些指标？","type":"text"},
+				{"id":"q4","category":"features","question":"用户需要哪些筛选条件？","type":"text"}]}`)
 		case strings.Contains(system, "Build planning protocol"):
 			seenPlan.Store(true)
 			assertProductLocalePrompt(t, system)
@@ -351,48 +359,30 @@ func assertProductLocalePrompt(t *testing.T, system string) {
 	}
 }
 
-func TestEnsurePageStructureQuestion_LocaleAndDeduplication(t *testing.T) {
-	// 1. 英文模式下缺省时自动补入英文单页/多页选项卡片
-	qEN := &blueprint.Questionnaire{
-		Questions: []blueprint.QuestionItem{
-			{ID: "q1", Category: "features", Question: "Which modules?", Type: "multi_choice", Options: []string{"A", "B"}},
-		},
+func TestDecodeClarificationNormalizesJapanesePages(t *testing.T) {
+	raw := `{"questions":[
+		{"id":"project_pages","question":"Which pages?", "type":"multi_choice","options":["ダッシュボード","習慣の統計"]},
+		{"id":"page_structure","question":"Single-page or multi-page?","options":["Single page","Multi page"]},
+		{"id":"q1","question":"優先する機能は？"},
+		{"id":"q2","question":"通知の頻度は？"},
+		{"id":"q3","question":"好みの配色は？"},
+		{"id":"q4","question":"表示する指標は？"}
+	]}`
+	q, err := decodeClarification(raw, "ja", true)
+	if err != nil || len(q.Questions) != 6 {
+		t.Fatalf("expected six questions including the system language question, got %+v, %v", q, err)
 	}
-	ensurePageStructureQuestion(qEN, "en")
-	if len(qEN.Questions) != 2 {
-		t.Fatalf("expected 2 questions after appending page structure, got %d", len(qEN.Questions))
+	if page := q.Questions[0]; page.Question != "どのページを生成しますか？" ||
+		!page.AllowCustom || strings.Join(page.Options, ",") != "ダッシュボード,習慣の統計" {
+		t.Fatalf("expected localized project-specific choices, got %+v", page)
 	}
-	added := qEN.Questions[1]
-	if added.ID != "page_structure" || !strings.Contains(strings.Join(added.Options, "|"), "Single-page") || !strings.Contains(strings.Join(added.Options, "|"), "Multi-page") {
-		t.Fatalf("expected English single/multi page options, got %+v", added)
+	if _, err := decodeClarification(raw, "ja", false); err == nil {
+		t.Fatal("expected rejection when removing the legacy question leaves fewer than six questions")
 	}
-
-	// 2. 若模型已自带单页/多页问题则不重复追加
-	qAlready := &blueprint.Questionnaire{
-		Questions: []blueprint.QuestionItem{
-			{ID: "q1", Category: "ui", Question: "倾向单页还是多页结构？", Type: "single_choice", Options: []string{"单页布局", "多页导航"}},
-		},
+	if _, err := decodeClarification(strings.Replace(raw, "page_structure", "q5", 1), "ja", false); err == nil {
+		t.Fatal("expected legacy page-mode question to be filtered even without the legacy ID")
 	}
-	ensurePageStructureQuestion(qAlready, "zh")
-	if len(qAlready.Questions) != 1 {
-		t.Fatalf("expected no duplicate page structure question, got %d", len(qAlready.Questions))
-	}
-
-	// 3. 若已有 5 题且未含单页/多页，替换第 5 题以保持 1~5 题合法上限
-	qFull := &blueprint.Questionnaire{
-		Questions: []blueprint.QuestionItem{
-			{ID: "q1", Question: "Q1", Type: "single_choice", Options: []string{"A", "B"}},
-			{ID: "q2", Question: "Q2", Type: "single_choice", Options: []string{"A", "B"}},
-			{ID: "q3", Question: "Q3", Type: "single_choice", Options: []string{"A", "B"}},
-			{ID: "q4", Question: "Q4", Type: "single_choice", Options: []string{"A", "B"}},
-			{ID: "q5", Question: "Q5", Type: "single_choice", Options: []string{"A", "B"}},
-		},
-	}
-	ensurePageStructureQuestion(qFull, "zh")
-	if err := qFull.Validate(); err != nil {
-		t.Fatalf("expected valid <=5 questions after capping, got %v", err)
-	}
-	if qFull.Questions[4].ID != "page_structure" {
-		t.Fatalf("expected 5th question replaced with page_structure, got %+v", qFull.Questions[4])
+	if _, err := decodeClarification(strings.Replace(raw, "project_pages", "q6", 1), "ja", true); err == nil {
+		t.Fatal("expected rejection when the page selection question is missing")
 	}
 }

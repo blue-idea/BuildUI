@@ -160,7 +160,7 @@ func (s *ChatService) streamModel(ctx context.Context, req StreamChatRequest) er
 	system := BlueprintPrompt
 	switch {
 	case isClarify:
-		system = buildClarificationPrompt(req.Locale, hasDesignSystemPrompt(req.Prompt, chatHistory), stackContext)
+		system = buildClarificationPrompt(req.Locale, hasDesignSystemPrompt(req.Prompt, chatHistory), stackContext, localizedScaffold)
 	case bp == nil || !bp.Approved:
 		if stackContext != "" {
 			if workspace.UsesExpo(app.Path) {
