@@ -1,7 +1,15 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import { Locale, I18nDictionary } from './types';
 import { en } from './locales/en';
 import { zh } from './locales/zh';
+import { es } from './locales/es';
+import { pt } from './locales/pt';
+import { fr } from './locales/fr';
+import { ja } from './locales/ja';
+import { de } from './locales/de';
+import { ko } from './locales/ko';
+import { ar } from './locales/ar';
+import { id } from './locales/id';
 import { detectLocale, isSupportedLocale } from './localeCatalog';
 
 const LOCALE_STORAGE_KEY = 'blot_locale';
@@ -9,15 +17,14 @@ const LOCALE_STORAGE_KEY = 'blot_locale';
 const dictionaries: Record<Locale, I18nDictionary> = {
   en,
   zh,
-  // 其余语言字典补齐前，明确回退到英文。
-  es: en,
-  pt: en,
-  fr: en,
-  ja: en,
-  de: en,
-  ko: en,
-  ar: en,
-  id: en,
+  es,
+  pt,
+  fr,
+  ja,
+  de,
+  ko,
+  ar,
+  id,
 };
 
 interface I18nContextValue {
@@ -75,6 +82,13 @@ export const I18nProvider: React.FC<I18nProviderProps> = ({ children, initialLoc
   };
 
   const currentDict = dictionaries[locale] || dictionaries.en;
+
+  // 将应用语言同步到文档，阿拉伯语界面需要 RTL 排版方向。
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.documentElement.lang = locale;
+    document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
+  }, [locale]);
 
   const t = (
     path: string,

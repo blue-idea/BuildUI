@@ -28,7 +28,8 @@ test('设置页展示十种应用语言并保存选择', async ({ page }) => {
   await page.getByRole('button', { name: 'Open settings' }).click();
   await page.getByTestId('settings-nav-general').click();
 
-  const select = page.getByRole('combobox', { name: 'Application language' });
+  // 语言切换后 aria-label 会随界面语言变化，使用稳定的 combobox 角色定位。
+  const select = page.getByRole('combobox').first();
   await expect(select.locator('option')).toHaveCount(10);
   await page.screenshot({ path: resolve(evidence, 'language-settings-baseline.png'), animations: 'disabled' });
 

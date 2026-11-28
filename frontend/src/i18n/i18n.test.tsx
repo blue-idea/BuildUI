@@ -2,6 +2,14 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { en } from './locales/en';
 import { zh } from './locales/zh';
+import { es } from './locales/es';
+import { pt } from './locales/pt';
+import { fr } from './locales/fr';
+import { ja } from './locales/ja';
+import { de } from './locales/de';
+import { ko } from './locales/ko';
+import { ar } from './locales/ar';
+import { id } from './locales/id';
 import { I18nProvider, useI18n } from './I18nContext';
 import { detectLocale, SUPPORTED_LOCALES } from './localeCatalog';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
@@ -9,6 +17,8 @@ import { LanguageSwitcher } from '../components/LanguageSwitcher';
 describe('TASK-026: i18n Localization Engine and Dictionaries', () => {
   beforeEach(() => {
     localStorage.clear();
+    document.documentElement.lang = '';
+    document.documentElement.dir = '';
   });
 
   it('should have 100% key parity between en and zh dictionaries', () => {
@@ -31,6 +41,17 @@ describe('TASK-026: i18n Localization Engine and Dictionaries', () => {
     expect(enKeys).toEqual(zhKeys);
   });
 
+  it('十种语言字典与英文基准保持完整键集合一致', () => {
+    const getKeys = (obj: Record<string, any>, prefix = ''): string[] => Object.entries(obj).flatMap(([key, value]) => {
+      const fullKey = prefix ? `${prefix}.${key}` : key;
+      return value && typeof value === 'object' ? getKeys(value, fullKey) : [fullKey];
+    });
+    const expected = getKeys(en).sort();
+    for (const dictionary of [zh, es, pt, fr, ja, de, ko, ar, id]) {
+      expect(getKeys(dictionary).sort()).toEqual(expected);
+    }
+  });
+
   const TestConsumer = () => {
     const { locale, setLocale, t } = useI18n();
     return (
@@ -40,6 +61,17 @@ describe('TASK-026: i18n Localization Engine and Dictionaries', () => {
         <span data-testid="fallback">{t('non.existent.key', 'FallbackText')}</span>
         <button onClick={() => setLocale('zh')}>SetZH</button>
         <button onClick={() => setLocale('en')}>SetEN</button>
+      </div>
+    );
+  };
+
+  const LocaleCopyProbe = () => {
+    const { t } = useI18n();
+    return (
+      <div>
+        <span data-testid="locale-home">{t('dock.home')}</span>
+        <span data-testid="locale-settings">{t('settingsModal.title')}</span>
+        <span data-testid="locale-language">{t('language.select')}</span>
       </div>
     );
   };
@@ -82,7 +114,7 @@ describe('TASK-026: i18n Localization Engine and Dictionaries', () => {
     expect(screen.getByTestId('translated-home').textContent).toBe('首页');
   });
 
-  it('支持十种应用语言设置，并为未提供字典的语言回退到英文', () => {
+  it('支持十种应用语言设置，并为每种语言使用对应的界面字典', () => {
     expect(SUPPORTED_LOCALES).toEqual(['en', 'zh', 'es', 'pt', 'fr', 'ja', 'de', 'ko', 'ar', 'id']);
     expect(detectLocale('id_ID')).toBe('id');
     render(
@@ -92,7 +124,54 @@ describe('TASK-026: i18n Localization Engine and Dictionaries', () => {
     );
 
     expect(screen.getByTestId('current-locale').textContent).toBe('id');
-    expect(screen.getByTestId('translated-home').textContent).toBe('Home');
+    expect(screen.getByTestId('translated-home').textContent).toBe('Beranda');
+  });
+
+  it('十种应用语言均提供本地化主导航、设置标题和语言标签', () => {
+    const expected: Record<string, { home: string; settings: string; language: string }> = {
+      en: { home: 'Home', settings: 'Preferences & Settings', language: 'Application language' },
+      zh: { home: '首页', settings: '系统设置', language: '应用语言' },
+      es: { home: 'Inicio', settings: 'Preferencias y configuración', language: 'Idioma de la aplicación' },
+      pt: { home: 'Início', settings: 'Preferências e configurações', language: 'Idioma do aplicativo' },
+      fr: { home: 'Accueil', settings: 'Préférences et paramètres', language: 'Langue de l’application' },
+      ja: { home: 'ホーム', settings: '環境設定と設定', language: 'アプリケーションの言語' },
+      de: { home: 'Startseite', settings: 'Einstellungen', language: 'Anwendungssprache' },
+      ko: { home: '홈', settings: '환경설정 및 설정', language: '애플리케이션 언어' },
+      ar: { home: 'الرئيسية', settings: 'التفضيلات والإعدادات', language: 'لغة التطبيق' },
+      id: { home: 'Beranda', settings: 'Preferensi & Pengaturan', language: 'Bahasa aplikasi' },
+    };
+
+    for (const [locale, copy] of Object.entries(expected)) {
+      const { unmount } = render(
+        <I18nProvider initialLocale={locale as any}>
+          <LocaleCopyProbe />
+        </I18nProvider>
+      );
+
+      expect(screen.getByTestId('locale-home').textContent).toBe(copy.home);
+      expect(screen.getByTestId('locale-settings').textContent).toBe(copy.settings);
+      expect(screen.getByTestId('locale-language').textContent).toBe(copy.language);
+      unmount();
+    }
+  });
+
+  it('切换语言时同步 HTML lang 与文档方向', () => {
+    const DirectionProbe = () => {
+      const { setLocale } = useI18n();
+      return <button onClick={() => setLocale('ar')}>Arabic</button>;
+    };
+
+    render(
+      <I18nProvider initialLocale="en">
+        <DirectionProbe />
+      </I18nProvider>
+    );
+
+    expect(document.documentElement.lang).toBe('en');
+    expect(document.documentElement.dir).toBe('ltr');
+    fireEvent.click(screen.getByRole('button', { name: 'Arabic' }));
+    expect(document.documentElement.lang).toBe('ar');
+    expect(document.documentElement.dir).toBe('rtl');
   });
 
   it('LanguageSwitcher component switches locale when clicked', () => {
