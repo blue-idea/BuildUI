@@ -66,7 +66,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onCheckForUpdates,
   onOpenExternalUrl,
 }) => {
-  const { t, locale, setLocale } = useI18n();
+  const { t, configuredLocale, setLocale } = useI18n();
   const { isDark, toggleTheme } = useMacOSTheme();
 
   const serializedSettings = useMemo(() => JSON.stringify(initialSettings || {}), [initialSettings]);
@@ -911,8 +911,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       </label>
                       <select
                         aria-label={t('language.select')}
-                        value={locale}
-                        onChange={(event) => setLocale(event.target.value as typeof locale)}
+                        value={configuredLocale}
+                        onChange={(event) => setLocale(event.target.value as typeof configuredLocale)}
                         className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
                       >
                         {SUPPORTED_LOCALES.map((supportedLocale) => (

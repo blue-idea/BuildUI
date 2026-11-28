@@ -32,6 +32,19 @@ test('日语界面显示本地化文案并保持设置页语言选择', async ({
   await page.screenshot({ path: resolve(evidence, 'japanese-home-baseline.png'), animations: 'disabled' });
   await page.screenshot({ path: resolve(evidence, 'japanese-home-current.png'), animations: 'disabled' });
 
+  // TASK-173：快捷切换到英文后，设置页仍显示已配置的日语。
+  await page.screenshot({ path: resolve(evidence, 'quick-switch-baseline.png'), animations: 'disabled' });
+  await page.getByRole('button', { name: 'Switch to English' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByTestId('dock-home')).toHaveAttribute('title', 'Home');
+  await page.screenshot({ path: resolve(evidence, 'quick-switch-english.png'), animations: 'disabled' });
+  await page.getByRole('button', { name: 'Open settings' }).click();
+  await page.getByTestId('settings-nav-general').click();
+  await expect(page.getByRole('combobox', { name: 'Application language' })).toHaveValue('ja');
+  await page.getByRole('button', { name: 'Close settings', exact: true }).click();
+  await page.getByRole('button', { name: 'Switch to 日本語' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
+
   await page.getByTestId('dock-settings').click();
   await page.getByTestId('settings-nav-general').click();
   await expect(page.getByRole('combobox', { name: 'アプリケーションの言語' })).toHaveValue('ja');

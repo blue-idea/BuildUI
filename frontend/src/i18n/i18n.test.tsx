@@ -174,7 +174,12 @@ describe('TASK-026: i18n Localization Engine and Dictionaries', () => {
     expect(document.documentElement.dir).toBe('rtl');
   });
 
-  it('LanguageSwitcher component switches locale when clicked', () => {
+  it.each([
+    ['ja', '日本語'],
+    ['zh', '中文'],
+    ['ar', 'العربية'],
+  ] as const)('设置语言为 %s 时在该语言与英文之间切换', (configuredLocale, label) => {
+    localStorage.setItem('blot_locale', configuredLocale);
     render(
       <I18nProvider>
         <LanguageSwitcher />
@@ -182,14 +187,17 @@ describe('TASK-026: i18n Localization Engine and Dictionaries', () => {
       </I18nProvider>
     );
 
-    const switchBtn = screen.getByRole('button', { name: /switch to chinese|switch to english|language/i });
-    expect(switchBtn).toBeDefined();
-
-    fireEvent.click(switchBtn);
-    expect(screen.getByTestId('current-locale').textContent).toBe('zh');
-
-    fireEvent.click(switchBtn);
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to English' }));
     expect(screen.getByTestId('current-locale').textContent).toBe('en');
+    expect(localStorage.getItem('blot_locale')).toBe(configuredLocale);
+
+    fireEvent.click(screen.getByRole('button', { name: `Switch to ${label}` }));
+    expect(screen.getByTestId('current-locale').textContent).toBe(configuredLocale);
+  });
+
+  it('设置语言为英文时停用快捷切换', () => {
+    render(<I18nProvider initialLocale="en"><LanguageSwitcher /></I18nProvider>);
+    expect(screen.getByRole('button', { name: 'Application language: English' }).hasAttribute('disabled')).toBe(true);
   });
 
   it('generateSandboxDoc renders full Chinese content when locale is zh', async () => {

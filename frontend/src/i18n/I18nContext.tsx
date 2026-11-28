@@ -29,6 +29,8 @@ const dictionaries: Record<Locale, I18nDictionary> = {
 
 interface I18nContextValue {
   locale: Locale;
+  configuredLocale: Locale;
+  toggleTarget: Locale | null;
   setLocale: (locale: Locale) => void;
   toggleLocale: () => void;
   t: (path: string, paramsOrFallback?: Record<string, string | number> | string, fallback?: string) => string;
@@ -55,7 +57,7 @@ const interpolate = (
 };
 
 export const I18nProvider: React.FC<I18nProviderProps> = ({ children, initialLocale }) => {
-  const [locale, setLocaleState] = useState<Locale>(() => {
+  const [configuredLocale, setConfiguredLocale] = useState<Locale>(() => {
     if (initialLocale) return initialLocale;
     if (typeof window !== 'undefined') {
       const persisted = localStorage.getItem(LOCALE_STORAGE_KEY) as Locale | null;
@@ -69,16 +71,21 @@ export const I18nProvider: React.FC<I18nProviderProps> = ({ children, initialLoc
     }
     return 'en';
   });
+  // 快捷切换仅影响当前界面，设置页保存的语言仍作为启动语言。
+  const [showEnglish, setShowEnglish] = useState(false);
+  const locale = showEnglish ? 'en' : configuredLocale;
+  const toggleTarget = configuredLocale === 'en' ? null : showEnglish ? configuredLocale : 'en';
 
   const setLocale = (newLocale: Locale) => {
-    setLocaleState(newLocale);
+    setConfiguredLocale(newLocale);
+    setShowEnglish(false);
     if (typeof window !== 'undefined') {
       localStorage.setItem(LOCALE_STORAGE_KEY, newLocale);
     }
   };
 
   const toggleLocale = () => {
-    setLocale(locale === 'en' ? 'zh' : 'en');
+    if (toggleTarget !== null) setShowEnglish((current) => !current);
   };
 
   const currentDict = dictionaries[locale] || dictionaries.en;
@@ -124,6 +131,8 @@ export const I18nProvider: React.FC<I18nProviderProps> = ({ children, initialLoc
 
   const value: I18nContextValue = {
     locale,
+    configuredLocale,
+    toggleTarget,
     setLocale,
     toggleLocale,
     t,
@@ -135,6 +144,8 @@ export const I18nProvider: React.FC<I18nProviderProps> = ({ children, initialLoc
 
 const defaultContextValue: I18nContextValue = {
   locale: 'en',
+  configuredLocale: 'en',
+  toggleTarget: null,
   setLocale: () => {},
   toggleLocale: () => {},
   t: (
