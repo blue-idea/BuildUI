@@ -3,7 +3,7 @@ import { en } from './en';
 
 /**
  * 以英文完整字典作为结构基准合并目标语言覆盖，确保所有 locale 始终共享同一套键。
- * 未覆盖的低频诊断文案仍通过 I18nContext 的显式英文 fallback 保持可用，不会造成渲染错误。
+ * 协议名和技术品牌名保留行业惯用写法，其余用户可见文案由各语言文件提供覆盖。
  */
 export type LocaleOverrides = {
   [Section in keyof I18nDictionary]?: Partial<I18nDictionary[Section]>;
