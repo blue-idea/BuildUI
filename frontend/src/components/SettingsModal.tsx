@@ -10,7 +10,6 @@ import {
   FolderOpen,
   Sun,
   Moon,
-  Globe,
   Plus,
   Trash2,
   Server,
@@ -22,6 +21,7 @@ import {
   Copy,
 } from 'lucide-react';
 import { useI18n } from '../i18n/I18nContext';
+import { LOCALE_LABELS, SUPPORTED_LOCALES } from '../i18n/localeCatalog';
 import { useMacOSTheme } from '../context/ThemeContext';
 import {
   selectDirectory,
@@ -907,34 +907,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
                     <div className="space-y-3">
                       <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300">
-                        {t('language.toggle')}
+                        {t('language.select')}
                       </label>
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setLocale('zh')}
-                          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
-                            locale === 'zh'
-                              ? 'bg-blue-600 text-white shadow-2xs'
-                              : 'bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 hover:bg-slate-200 dark:hover:bg-zinc-700'
-                          }`}
-                        >
-                          <Globe className="w-3.5 h-3.5" />
-                          <span>中文 (简体)</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setLocale('en')}
-                          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
-                            locale === 'en'
-                              ? 'bg-blue-600 text-white shadow-2xs'
-                              : 'bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 hover:bg-slate-200 dark:hover:bg-zinc-700'
-                          }`}
-                        >
-                          <Globe className="w-3.5 h-3.5" />
-                          <span>English</span>
-                        </button>
-                      </div>
+                      <select
+                        aria-label={t('language.select')}
+                        value={locale}
+                        onChange={(event) => setLocale(event.target.value as typeof locale)}
+                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+                      >
+                        {SUPPORTED_LOCALES.map((supportedLocale) => (
+                          <option key={supportedLocale} value={supportedLocale}>
+                            {LOCALE_LABELS[supportedLocale]}
+                          </option>
+                        ))}
+                      </select>
                     </div>
 
                     <div className="pt-4 border-t border-slate-200 dark:border-zinc-800 flex items-center justify-between">

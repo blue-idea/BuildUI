@@ -7,9 +7,30 @@ const (
 	LocalizationMessagesPath  = "src/i18n/messages.json"
 )
 
-// ProductLanguageOptions 使用语言自称，让不同会话语言下的选项保持一致。
+// ProductLanguageOptions 是澄清阶段提供的非默认应用语言选项。
+// 英文始终作为默认语言和回退语言包含在项目中。
 var ProductLanguageOptions = []struct{ Name, Tag string }{
-	{"简体中文", "zh-Hans"}, {"繁體中文", "zh-Hant"}, {"日本語", "ja"},
-	{"한국어", "ko"}, {"Español", "es"}, {"Français", "fr"}, {"Deutsch", "de"},
-	{"Português", "pt"}, {"العربية", "ar"},
+	{"中文", "zh"},
+	{"Español", "es"},
+	{"Português", "pt"},
+	{"Français", "fr"},
+	{"日本語", "ja"},
+	{"Deutsch", "de"},
+	{"한국어", "ko"},
+	{"العربية", "ar"},
+	{"Bahasa Indonesia", "id"},
+}
+
+// ConversationLanguageNames 是构建会话提示词使用的英文语言名称。
+var ConversationLanguageNames = map[string]string{
+	"en": "English",
+	"zh": "Simplified Chinese",
+	"es": "Spanish",
+	"pt": "Portuguese",
+	"fr": "French",
+	"ja": "Japanese",
+	"de": "German",
+	"ko": "Korean",
+	"ar": "Arabic",
+	"id": "Indonesian",
 }

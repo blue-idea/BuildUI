@@ -11,12 +11,35 @@ import (
 	"buildui/internal/config"
 )
 
+func TestConversationLocaleCatalogNormalizesAllApplicationLanguages(t *testing.T) {
+	for _, tag := range []string{"en", "zh", "es", "pt", "fr", "ja", "de", "ko", "ar", "id"} {
+		if got := normalizeLocale(tag + "-demo"); got != tag {
+			t.Fatalf("normalizeLocale(%q) = %q, want %q", tag+"-demo", got, tag)
+		}
+		if directive := llmLanguageDirective(tag); !strings.Contains(directive, "BuildUI conversation language:") {
+			t.Fatalf("missing conversation language directive for %q: %s", tag, directive)
+		}
+	}
+}
+
 func TestProductLanguageQuestionKeepsPageStructure(t *testing.T) {
 	pageStructure := blueprint.QuestionItem{ID: "model-question", Question: "Single-page or multi-page?"}
 	q := &blueprint.Questionnaire{Questions: []blueprint.QuestionItem{{ID: "q1"}, {ID: "q2"}, {ID: "q3"}, {ID: "q4"}, pageStructure}}
 	addProductLanguageQuestion(q, "en")
 	if len(q.Questions) != 5 || q.Questions[3].ID != pageStructure.ID || q.Questions[4].ID != config.ProductLanguageQuestionID {
 		t.Fatalf("expected to keep the page structure question within the five-question limit: %+v", q.Questions)
+	}
+}
+
+func TestProductLanguageOptionsExposeTheTenApplicationLanguages(t *testing.T) {
+	got := make([]string, 0, len(config.ProductLanguageOptions)+1)
+	got = append(got, config.DefaultProductLocale)
+	for _, option := range config.ProductLanguageOptions {
+		got = append(got, option.Tag)
+	}
+	want := []string{"en", "zh", "es", "pt", "fr", "ja", "de", "ko", "ar", "id"}
+	if !slices.Equal(got, want) {
+		t.Fatalf("unexpected product language tags: got %v, want %v", got, want)
 	}
 }
 

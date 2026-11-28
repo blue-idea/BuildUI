@@ -253,6 +253,7 @@ export const zh: I18nDictionary = {
     en: '英文',
     zh: '中文',
     toggle: 'Switch to English',
+    select: '应用语言',
   },
   modals: {
     settingsTitle: '大模型 Provider 偏好设置',

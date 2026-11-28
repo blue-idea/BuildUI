@@ -253,6 +253,7 @@ export const en: I18nDictionary = {
     en: 'English',
     zh: 'Chinese',
     toggle: 'Switch to Chinese',
+    select: 'Application language',
   },
   modals: {
     settingsTitle: 'LLM Provider Settings',

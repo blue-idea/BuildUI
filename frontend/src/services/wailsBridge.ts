@@ -7,6 +7,7 @@ import type { AppItem } from '../components/AppDrawer';
 import type { InstalledPlugin, PluginAutomation, PluginConfig, PluginTool } from '../types/plugin';
 import type { BlueprintDTO } from '../components/BlueprintCard';
 import type { VersionItem, VersionDiffResult } from '../components/VersionTimelineModal';
+import type { Locale } from '../i18n/types';
 
 interface ActiveProject {
   appId: number;
@@ -63,7 +64,7 @@ interface DesktopMethods {
     prompt: string;
     mode: 'build' | 'plan';
     stage?: 'clarify' | 'blueprint';
-    locale?: 'en' | 'zh';
+    locale?: Locale;
     appLocales?: string[];
     attachments: string[];
     provider?: string;
@@ -73,7 +74,7 @@ interface DesktopMethods {
   }) => Promise<void>;
   ListProviderModels?: (provider: string, baseURL: string, apiKey: string) => Promise<string[]>;
   CancelChat: (chatId: number) => Promise<void>;
-  RunApp: (req: { appId: number; restart?: boolean; locale?: 'en' | 'zh' }) => Promise<{ previewUrl: string; typeScriptChecked?: boolean; repairAttempts?: number }>;
+  RunApp: (req: { appId: number; restart?: boolean; locale?: Locale }) => Promise<{ previewUrl: string; typeScriptChecked?: boolean; repairAttempts?: number }>;
   StopApp?: (req: { appId: number }) => Promise<void>;
   CaptureAppScreenshot?: (appId: number, targetUrl: string) => Promise<string>;
   SaveAppThumbnail?: (appId: number, dataUrl: string) => Promise<string>;

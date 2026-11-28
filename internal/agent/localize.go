@@ -2,37 +2,12 @@ package agent
 
 import (
 	"fmt"
-	"strings"
 )
 
 const (
 	localeZH = "zh"
 	localeEN = "en"
 )
-
-// normalizeLocale 将前端语言设置规范化为 "zh"、"en" 或 ""（未指定时保持旧兼容行为）
-func normalizeLocale(raw string) string {
-	trimmed := strings.ToLower(strings.TrimSpace(raw))
-	if trimmed == "" {
-		return ""
-	}
-	if strings.HasPrefix(trimmed, "zh") {
-		return localeZH
-	}
-	return localeEN
-}
-
-// llmLanguageDirective 生成注入大模型系统提示词的严格语言约束
-func llmLanguageDirective(locale string) string {
-	switch normalizeLocale(locale) {
-	case localeZH:
-		return "BuildUI conversation language: Simplified Chinese (简体中文). Use it for clarification questions, option labels, blueprint descriptions, plan summaries, and build feedback. Keep JSON keys, code identifiers, and file paths unchanged. Generated application copy follows the project's language configuration."
-	case localeEN:
-		return "BuildUI conversation language: English. Use it for clarification questions, option labels, blueprint descriptions, plan summaries, and build feedback. Keep JSON keys, code identifiers, and file paths unchanged. Generated application copy follows the project's language configuration."
-	default:
-		return ""
-	}
-}
 
 // localizedProgress 根据当前界面语言返回统一的阶段进度文案
 func localizedProgress(locale, key string, args ...any) string {

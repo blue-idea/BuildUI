@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { en } from './locales/en';
 import { zh } from './locales/zh';
 import { I18nProvider, useI18n } from './I18nContext';
+import { detectLocale, SUPPORTED_LOCALES } from './localeCatalog';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 
 describe('TASK-026: i18n Localization Engine and Dictionaries', () => {
@@ -79,6 +80,19 @@ describe('TASK-026: i18n Localization Engine and Dictionaries', () => {
 
     expect(screen.getByTestId('current-locale').textContent).toBe('zh');
     expect(screen.getByTestId('translated-home').textContent).toBe('首页');
+  });
+
+  it('支持十种应用语言设置，并为未提供字典的语言回退到英文', () => {
+    expect(SUPPORTED_LOCALES).toEqual(['en', 'zh', 'es', 'pt', 'fr', 'ja', 'de', 'ko', 'ar', 'id']);
+    expect(detectLocale('id_ID')).toBe('id');
+    render(
+      <I18nProvider initialLocale="id">
+        <TestConsumer />
+      </I18nProvider>
+    );
+
+    expect(screen.getByTestId('current-locale').textContent).toBe('id');
+    expect(screen.getByTestId('translated-home').textContent).toBe('Home');
   });
 
   it('LanguageSwitcher component switches locale when clicked', () => {

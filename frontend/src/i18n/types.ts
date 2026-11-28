@@ -1,4 +1,4 @@
-export type Locale = 'en' | 'zh';
+export type { Locale } from './localeCatalog';
 
 export interface I18nDictionary {
   common: {
@@ -253,6 +253,7 @@ export interface I18nDictionary {
     en: string;
     zh: string;
     toggle: string;
+    select: string;
   };
   modals: {
     settingsTitle: string;

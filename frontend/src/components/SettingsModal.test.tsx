@@ -2,8 +2,27 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { SettingsModal } from './SettingsModal';
 import { ThemeProvider } from '../context/ThemeContext';
+import { I18nProvider } from '../i18n/I18nContext';
 
 describe('SettingsModal', () => {
+  it('列出十种应用语言并持久化所选语言', () => {
+    render(
+      <I18nProvider>
+        <SettingsModal isOpen={true} onClose={vi.fn()} />
+      </I18nProvider>
+    );
+
+    fireEvent.click(screen.getByTestId('settings-nav-general'));
+    const languageSelect = screen.getByRole('combobox', { name: 'Application language' }) as HTMLSelectElement;
+    expect(Array.from(languageSelect.options).map((option) => option.value)).toEqual([
+      'en', 'zh', 'es', 'pt', 'fr', 'ja', 'de', 'ko', 'ar', 'id',
+    ]);
+
+    fireEvent.change(languageSelect, { target: { value: 'id' } });
+    expect(languageSelect.value).toBe('id');
+    expect(localStorage.getItem('blot_locale')).toBe('id');
+  });
+
   it('renders correctly when open and switches presets', async () => {
     const handleClose = vi.fn();
     const handleSave = vi.fn();

@@ -2,12 +2,22 @@ import React, { createContext, useContext, useState } from 'react';
 import { Locale, I18nDictionary } from './types';
 import { en } from './locales/en';
 import { zh } from './locales/zh';
+import { detectLocale, isSupportedLocale } from './localeCatalog';
 
 const LOCALE_STORAGE_KEY = 'blot_locale';
 
 const dictionaries: Record<Locale, I18nDictionary> = {
   en,
   zh,
+  // 其余语言字典补齐前，明确回退到英文。
+  es: en,
+  pt: en,
+  fr: en,
+  ja: en,
+  de: en,
+  ko: en,
+  ar: en,
+  id: en,
 };
 
 interface I18nContextValue {
@@ -42,15 +52,12 @@ export const I18nProvider: React.FC<I18nProviderProps> = ({ children, initialLoc
     if (initialLocale) return initialLocale;
     if (typeof window !== 'undefined') {
       const persisted = localStorage.getItem(LOCALE_STORAGE_KEY) as Locale | null;
-      if (persisted === 'en' || persisted === 'zh') {
+      if (isSupportedLocale(persisted)) {
         return persisted;
       }
       // 首次加载且无本地持久化记录时，根据系统语言环境自适应选择
       if (typeof navigator !== 'undefined' && navigator.language) {
-        const sysLang = navigator.language.toLowerCase();
-        if (sysLang.startsWith('zh')) {
-          return 'zh';
-        }
+        return detectLocale(navigator.language);
       }
     }
     return 'en';
