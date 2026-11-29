@@ -61,6 +61,7 @@
 ## 第三步：拆分任务清单
 
 1. 通读 `docs/spec/versions/{{VERSION}}/requirements.md` 和 `docs/spec/versions/{{VERSION}}/design.md`。
+   若数据或接口沿用旧版，按版本索引读取实际继承文件与本版变更，确认任务覆盖数据迁移、API 兼容性和相关契约测试；这些工作必须关联相应 REQ/AC。
 2. 按**功能模块**分组拆分任务，分配 `TASK-XXX` 编号。
 3. 每项任务必须包含：
    - 具体子步骤（可执行的操作）
@@ -113,5 +114,6 @@
 - [ ] `docs/spec/versions/{{VERSION}}/tasks.md` 已创建
 - [ ] 每项 TASK 均关联至少一条 REQ 和 AC 编号
 - [ ] 每项 TASK 均有 `_测试类型:` 标注
+- [ ] data/API 有跨版本变化时，迁移、兼容和契约测试已列入相关 TASK 与追溯矩阵
 - [ ] 每项 TASK 均有可执行的验证命令
 - [ ] 用户已确认任务拆分合理
