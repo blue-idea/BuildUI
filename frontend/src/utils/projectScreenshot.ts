@@ -10,6 +10,7 @@ import {
   SCREENSHOT_DEFAULT_WIDTH,
   SCREENSHOT_POSTMESSAGE_TIMEOUT_MS,
 } from '../config/screenshot';
+import { readMigratedStorage } from './storage';
 
 export interface CaptureScreenshotOptions {
   width?: number;
@@ -24,7 +25,7 @@ export function loadPersistedProjectThumbnails(): Record<number, string> {
     return {};
   }
   try {
-    const raw = localStorage.getItem(PROJECT_THUMBNAILS_STORAGE_KEY);
+    const raw = readMigratedStorage(PROJECT_THUMBNAILS_STORAGE_KEY, '_project_thumbnails');
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {

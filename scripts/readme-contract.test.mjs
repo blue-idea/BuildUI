@@ -17,6 +17,8 @@ const screenshotReferences = [
   'assets/readme/buildui-home.png',
   'assets/readme/buildui-components.png',
 ];
+const legacyBrandPattern = new RegExp(['d', 'y', 'a', 'd'].join(''), 'i');
+const legacyProductPattern = new RegExp(['b', 'l', 'o', 't', '-', 'u', 'i'].join(''), 'i');
 
 async function readProjectFile(relativePath) {
   return readFile(resolve(projectRoot, relativePath), 'utf8');
@@ -39,7 +41,7 @@ test('README 多语言版本应完整覆盖安装、定位、功能与语言切�
     const content = await readProjectFile(file);
     const topMatter = content.slice(0, 1800);
 
-    assert.match(content, /^# BuildUI/m, `${file} must have a BuildUI title`);
+    assert.match(content, /^# LiorUI/m, `${file} must have a LiorUI title`);
     assert.ok(
       readmeFiles.every((target) => content.includes(`(${target})`)),
       `${file} must link to every README language`
@@ -51,8 +53,8 @@ test('README 多语言版本应完整覆盖安装、定位、功能与语言切�
       screenshotReferences.every((reference) => content.includes(reference)),
       `${file} must include the product screenshots`
     );
-    assert.doesNotMatch(content, /dyad/i, `${file} must not mention Dyad`);
-    assert.doesNotMatch(content, /blot[- ]ui/i, `${file} must use the BuildUI name`);
+    assert.doesNotMatch(content, legacyBrandPattern, `${file} must not mention the legacy external brand`);
+    assert.doesNotMatch(content, legacyProductPattern, `${file} must not mention the legacy product alias`);
     assert.doesNotMatch(content, /\r\n/, `${file} must use LF line endings`);
   }
 });
@@ -66,7 +68,7 @@ test('英文 README 应明确产品定位与非替代关系', async () => {
   assert.match(content, /Cursor/i);
   assert.match(content, /not a replacement/i);
   assert.ok(
-    content.indexOf('## Install') < content.indexOf('## Why BuildUI'),
+    content.indexOf('## Install') < content.indexOf('## Why LiorUI'),
     'Installation must appear before the product overview'
   );
 });

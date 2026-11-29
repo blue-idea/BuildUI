@@ -11,6 +11,15 @@ import (
 	"testing"
 )
 
+func TestTemplateServiceWithoutCatalogURLUsesBuiltInTemplates(t *testing.T) {
+	t.Setenv("LIORUI_TEMPLATE_CATALOG_URL", "")
+
+	entries := NewTemplateService().List(context.Background())
+	if len(entries) != len(GetDefaultTemplates()) {
+		t.Fatalf("expected built-in templates without a remote catalog, got %d", len(entries))
+	}
+}
+
 func TestCatalogKeepsOfficialTemplatesAndRetriesCommunity(t *testing.T) {
 	var requests atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -18,7 +27,7 @@ func TestCatalogKeepsOfficialTemplatesAndRetriesCommunity(t *testing.T) {
 			w.WriteHeader(http.StatusServiceUnavailable)
 			return
 		}
-		_, _ = w.Write([]byte(`[{"githubOrg":"jeff-kazzee","githubRepo":"dyad-template-angular","title":"Angular"}]`))
+		_, _ = w.Write([]byte(`[{"githubOrg":"jeff-kazzee","githubRepo":"liorui-template-angular","title":"Angular"}]`))
 	}))
 	t.Cleanup(server.Close)
 	svc := NewTemplateService()
@@ -27,8 +36,8 @@ func TestCatalogKeepsOfficialTemplatesAndRetriesCommunity(t *testing.T) {
 	if offline := svc.List(ctx); len(offline) != len(GetDefaultTemplates()) {
 		t.Fatal("built-in templates must stay available when the community request fails")
 	}
-	entry, err := svc.Lookup(ctx, "jeff-kazzee/dyad-template-angular")
-	if err != nil || entry.Source != SourceCommunity || entry.GitHubURL != "https://github.com/jeff-kazzee/dyad-template-angular" {
+	entry, err := svc.Lookup(ctx, "jeff-kazzee/liorui-template-angular")
+	if err != nil || entry.Source != SourceCommunity || entry.GitHubURL != "https://github.com/jeff-kazzee/liorui-template-angular" {
 		t.Fatalf("unexpected community template: %+v (%v)", entry, err)
 	}
 	if entries := svc.List(ctx); len(entries) != len(GetDefaultTemplates())+1 || requests.Load() != 2 {

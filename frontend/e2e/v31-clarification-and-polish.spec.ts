@@ -4,7 +4,7 @@ import path from 'path';
 
 const screenshotsDir = path.resolve(process.cwd(), '../docs/spec/versions/v31/reports/screenshots');
 
-test.describe('BuildUI v31 Clarification, Left-Pane Polish, Local Edit & Locale Alignment', () => {
+test.describe('LiorUI v31 Clarification, Left-Pane Polish, Local Edit & Locale Alignment', () => {
   test.beforeAll(() => {
     fs.mkdirSync(screenshotsDir, { recursive: true });
   });
@@ -14,8 +14,8 @@ test.describe('BuildUI v31 Clarification, Left-Pane Polish, Local Edit & Locale 
   }) => {
     // 1. 中文模式下进入构建区，验证初始美化聊天气泡与空态/演示态
     await page.addInitScript(() => {
-      localStorage.setItem('blot_locale', 'zh');
-      localStorage.setItem('blot_theme_mode', 'light');
+      localStorage.setItem('liorui_locale', 'zh');
+      localStorage.setItem('liorui_theme_mode', 'light');
     });
 
     await page.goto('/');

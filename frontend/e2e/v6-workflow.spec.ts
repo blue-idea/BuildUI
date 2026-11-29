@@ -11,7 +11,7 @@ test.beforeAll(() => {
   }
 });
 
-test.describe('Blot-UI v6 macOS Aesthetic Workbench & Bilingual Theme System', () => {
+test.describe('LiorUI v6 macOS Aesthetic Workbench & Bilingual Theme System', () => {
   test('Complete v6 workflow: macOS Traffic Lights & Three-column Layout -> Light/Dark Theme Switching -> Bilingual i18n Localization', async ({
     page,
   }) => {
@@ -62,7 +62,7 @@ test.describe('Blot-UI v6 macOS Aesthetic Workbench & Bilingual Theme System', (
     await expect(page.getByText('新建对话')).toBeVisible();
     await expect(page.getByText('对话与蓝图')).toBeVisible();
     await expect(page.getByText('构建一个食材食谱规划器，根据我现有的食材推荐晚餐')).toBeVisible();
-    await expect(page.getByText(/欢迎使用 Blot-UI！已为您配置食材管理清单与晚餐推荐方案/)).toBeVisible();
+    await expect(page.getByText(/欢迎使用 LiorUI！已为您配置食材管理清单与晚餐推荐方案/)).toBeVisible();
     await expect(page.getByText('构建模式')).toBeVisible();
     await expect(page.getByText('模型: 自动')).toBeVisible();
     await expect(page.getByPlaceholder('输入您的开发需求或提问...')).toBeVisible();

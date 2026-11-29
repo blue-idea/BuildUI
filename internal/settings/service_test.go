@@ -86,10 +86,10 @@ func TestSettingsService_MultiProviderStorageAndFallback(t *testing.T) {
 
 	// 1. 保存多 Provider 隔离配置与 active_provider
 	cfg := map[string]string{
-		"llm.active_provider":            "deepseek",
-		"llm.providers.openai.base_url":  "https://api.openai.com/v1",
-		"llm.providers.openai.api_key":   "sk-openai-test",
-		"llm.providers.openai.model":     "gpt-4o",
+		"llm.active_provider":             "deepseek",
+		"llm.providers.openai.base_url":   "https://api.openai.com/v1",
+		"llm.providers.openai.api_key":    "sk-openai-test",
+		"llm.providers.openai.model":      "gpt-4o",
 		"llm.providers.deepseek.base_url": "https://api.deepseek.com/v1",
 		"llm.providers.deepseek.api_key":  "sk-deepseek-test",
 		"llm.providers.deepseek.model":    "deepseek-chat",

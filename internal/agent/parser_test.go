@@ -9,8 +9,8 @@ import (
 func TestXMLStreamParserPropagatesDependencyFailure(t *testing.T) {
 	failure := errors.New("Failed to install dependencies.")
 	for _, input := range []string{
-		`<dyad-add-dependency packages="lucide-react"/>`,
-		`<dyad-add-dependency packages="lucide-react"></dyad-add-dependency>`,
+		`<liorui-add-dependency packages="lucide-react"/>`,
+		`<liorui-add-dependency packages="lucide-react"></liorui-add-dependency>`,
 	} {
 		var events []ToolEndEvent
 		parser := NewXMLStreamParser(ParserCallbacks{
@@ -53,7 +53,7 @@ func TestXMLStreamParser_StreamingWriteFile(t *testing.T) {
 	// 模拟分块流式 Token 输入（在标签和属性中间切断）
 	tokens := []string{
 		"I will create a component for you.\n",
-		"<dyad-",
+		"<liorui-",
 		"write path=\"src/components/",
 		"Card.tsx\" description=\"Card component\">\n",
 		"```tsx\n",
@@ -62,7 +62,7 @@ func TestXMLStreamParser_StreamingWriteFile(t *testing.T) {
 		"  return <div>Card Content</div>;\n",
 		"}\n",
 		"```\n",
-		"</dyad-write>\n",
+		"</liorui-write>\n",
 		"已更新每日健身打卡。",
 	}
 
@@ -121,7 +121,7 @@ func TestXMLStreamParser_RejectsTruncatedFile(t *testing.T) {
 		written = true
 		return nil
 	}})
-	if err := parser.Feed(`<dyad-write path="src/pages/Index.tsx">export default function Index() {`); err != nil {
+	if err := parser.Feed(`<liorui-write path="src/pages/Index.tsx">export default function Index() {`); err != nil {
 		t.Fatal(err)
 	}
 	if err := parser.Flush(); err == nil || written {
@@ -129,7 +129,7 @@ func TestXMLStreamParser_RejectsTruncatedFile(t *testing.T) {
 	}
 }
 
-// v1.REQ-003-AC-002: 增量流式识别 <dyad-add-dependency>
+// v1.REQ-003-AC-002: 增量流式识别 <liorui-add-dependency>
 func TestXMLStreamParser_StreamingAddDependency(t *testing.T) {
 	var toolStarts []ToolStartEvent
 	var toolEnds []ToolEndEvent
@@ -149,7 +149,7 @@ func TestXMLStreamParser_StreamingAddDependency(t *testing.T) {
 	})
 
 	input := `Now installing icons:
-<dyad-add-dependency packages="lucide-react canvas-confetti"></dyad-add-dependency>
+<liorui-add-dependency packages="lucide-react canvas-confetti"></liorui-add-dependency>
 Dependencies added.`
 
 	err := parser.Feed(input)

@@ -2,6 +2,8 @@ package config
 
 import (
 	_ "embed"
+	"os"
+	"strings"
 	"time"
 )
 
@@ -9,34 +11,40 @@ import (
 var ProjectTemplateCatalog []byte
 
 const (
-	NextTemplateID           = "next"
-	NextTemplateDir          = "next-template"
-	NextTemplatePackageName  = "buildui-next-app"
-	NextTemplatePage         = "src/app/page.tsx"
-	NextTemplateLayout       = "src/app/layout.tsx"
-	NextTemplateConfig       = "next.config.ts"
-	NextBuildTimeout         = 3 * time.Minute
-	NextBuildDiagnosticLimit = 8 << 10
-	NextPreviewTimeout       = 90 * time.Second
-	NextPreviewReuseTimeout  = 15 * time.Second
-	NextPreviewRetryInterval = 200 * time.Millisecond
-	NextPreviewLogLimit      = 4 << 10
-	ReactTemplateDir         = "template"
-	ReactTemplatePackageName = "vite_react_shadcn_ts"
-	ViteBuildTimeout         = 3 * time.Minute
-	ViteBuildDiagnosticLimit = 8 << 10
-	NativeTemplateDir        = "native-template"
-	CommunityTemplateURL     = "https://api.dyad.sh/v1/templates"
-	CommunityTemplateTimeout = 8 * time.Second
-	CommunityTemplateLimit   = 2 << 20
-	CommunityTemplateCache   = "templates"
-	TemplateGitTimeout       = 15 * time.Second
-	TemplateArchiveBaseURL   = "https://codeload.github.com/"
-	TemplateArchiveTimeout   = 30 * time.Second
-	TemplateArchiveMaxSize   = 32 << 20
-	TemplateArchiveMaxFiles  = 20_000
-	TemplateArchiveMaxUnpack = 128 << 20
+	NextTemplateID              = "next"
+	NextTemplateDir             = "next-template"
+	NextTemplatePackageName     = "buildui-next-app"
+	NextTemplatePage            = "src/app/page.tsx"
+	NextTemplateLayout          = "src/app/layout.tsx"
+	NextTemplateConfig          = "next.config.ts"
+	NextBuildTimeout            = 3 * time.Minute
+	NextBuildDiagnosticLimit    = 8 << 10
+	NextPreviewTimeout          = 90 * time.Second
+	NextPreviewReuseTimeout     = 15 * time.Second
+	NextPreviewRetryInterval    = 200 * time.Millisecond
+	NextPreviewLogLimit         = 4 << 10
+	ReactTemplateDir            = "template"
+	ReactTemplatePackageName    = "vite_react_shadcn_ts"
+	ViteBuildTimeout            = 3 * time.Minute
+	ViteBuildDiagnosticLimit    = 8 << 10
+	NativeTemplateDir           = "native-template"
+	CommunityTemplateCatalogEnv = "LIORUI_TEMPLATE_CATALOG_URL"
+	CommunityTemplateTimeout    = 8 * time.Second
+	CommunityTemplateLimit      = 2 << 20
+	CommunityTemplateCache      = "templates"
+	TemplateGitTimeout          = 15 * time.Second
+	TemplateArchiveBaseURL      = "https://codeload.github.com/"
+	TemplateArchiveTimeout      = 30 * time.Second
+	TemplateArchiveMaxSize      = 32 << 20
+	TemplateArchiveMaxFiles     = 20_000
+	TemplateArchiveMaxUnpack    = 128 << 20
 )
+
+// CommunityTemplateCatalogURL 从环境变量读取可选的社区模板目录地址。
+// 未配置时只使用内置模板，避免依赖不存在或非自有的服务端点。
+func CommunityTemplateCatalogURL() string {
+	return strings.TrimSpace(os.Getenv(CommunityTemplateCatalogEnv))
+}
 
 const (
 	ReactPreviewInspectorPath  = "src/preview-inspector.js"

@@ -125,18 +125,18 @@ func TestNextBuildGenerationRepairsCompileFailure(t *testing.T) {
 		case strings.Contains(system, "Build planning protocol"):
 			writeBuildReply(w, fmt.Sprintf(`{"objective":"Build the dashboard","steps":[{"title":"Build home","goal":"Create the dashboard home","files":[%q]}]}`, config.NextTemplatePage))
 		case strings.Contains(last, "Current build step"):
-			writeBuildReply(w, fmt.Sprintf(`<dyad-write path="%s">export default function Home() { const value: number = "broken"; return <main>{value}</main>; }</dyad-write>`, config.NextTemplatePage))
+			writeBuildReply(w, fmt.Sprintf(`<liorui-write path="%s">export default function Home() { const value: number = "broken"; return <main>{value}</main>; }</liorui-write>`, config.NextTemplatePage))
 		case strings.Contains(last, "Build the Next.js dashboard"):
 			if len(request.ToolDefinitions) != 1 {
 				t.Error("generation should receive the selected plugin")
 			}
-			writeBuildReply(w, fmt.Sprintf(`<dyad-write path="%s">export default function Home() { const value: number = "broken"; return <main>{value}</main>; }</dyad-write>`, config.NextTemplatePage))
+			writeBuildReply(w, fmt.Sprintf(`<liorui-write path="%s">export default function Home() { const value: number = "broken"; return <main>{value}</main>; }</liorui-write>`, config.NextTemplatePage))
 		case strings.Contains(last, "Next.js compilation failed"):
 			repairs.Add(1)
 			if len(request.ToolDefinitions) != 0 || strings.Contains(system, "Use the selected plugins") {
 				t.Error("compiler repair should use local diagnostics without a new design lookup")
 			}
-			writeBuildReply(w, fmt.Sprintf(`<dyad-write path="%s">export default function Home() { const value: number = 1; return <main>{value}</main>; }</dyad-write>`, config.NextTemplatePage))
+			writeBuildReply(w, fmt.Sprintf(`<liorui-write path="%s">export default function Home() { const value: number = 1; return <main>{value}</main>; }</liorui-write>`, config.NextTemplatePage))
 		default:
 			http.Error(w, "Missing Next.js repair request", http.StatusBadRequest)
 		}

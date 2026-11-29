@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Blot-UI
+Name=LiorUI
 Comment=AI App Builder
 Exec=/usr/bin/buildui %U
 Icon=buildui

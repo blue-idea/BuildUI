@@ -82,7 +82,7 @@ func (s *Service) connect(ctx, processCtx context.Context, p Plugin, stored, dir
 		}
 		transport = &mcp.StreamableClientTransport{Endpoint: p.Endpoint, HTTPClient: client, DisableStandaloneSSE: true, OAuthHandler: handler}
 	}
-	session, err := mcp.NewClient(&mcp.Implementation{Name: "BuildUI", Version: "1.0.0"}, nil).Connect(ctx, transport, nil)
+	session, err := mcp.NewClient(&mcp.Implementation{Name: "LiorUI", Version: "1.0.0"}, nil).Connect(ctx, transport, nil)
 	if err != nil {
 		return nil, publicConnectionError(err)
 	}

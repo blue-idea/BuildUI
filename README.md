@@ -1,6 +1,6 @@
-# BuildUI
+# LiorUI
 
-> **Code builds everything.** BuildUI is a local-first desktop workspace for turning ideas, references, and conversations into working project prototypes.
+> **Code builds everything.** LiorUI is a local-first desktop workspace for turning ideas, references, and conversations into working project prototypes.
 
 [English](README.md) · [中文](README.zh-CN.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Français](README.fr.md) · [日本語](README.ja.md)
 
@@ -8,7 +8,7 @@
 
 ### macOS — Homebrew (recommended)
 
-BuildUI is distributed as a Homebrew Cask. Install or update it from Terminal:
+LiorUI is distributed as a Homebrew Cask. Install or update it from Terminal:
 
 ```bash
 brew update
@@ -48,19 +48,19 @@ Or use the repository installer, which downloads the latest release and installs
 
 Use a platform release when one is available, or build locally with the instructions in [Build from source](#build-from-source).
 
-## Why BuildUI
+## Why LiorUI
 
-BuildUI is for the fast, visual part of software creation: describe an idea, shape the product direction, generate a working prototype, and keep refining it through code and preview. It is designed in the same space as Google Stitch, Bolt.new, and v0, while keeping the project workspace on your machine.
+LiorUI is for the fast, visual part of software creation: describe an idea, shape the product direction, generate a working prototype, and keep refining it through code and preview. It is designed in the same space as Google Stitch, Bolt.new, and v0, while keeping the project workspace on your machine.
 
-BuildUI is **not a replacement for Claude Code, Cursor, or other coding agents**. It is a complementary prototyping layer for teams and individuals who want a local project, a live preview, and a short path from visual intent to editable code.
+LiorUI is **not a replacement for Claude Code, Cursor, or other coding agents**. It is a complementary prototyping layer for teams and individuals who want a local project, a live preview, and a short path from visual intent to editable code.
 
 ## Screenshots
 
-![BuildUI home with platform selection, style presets, and model selection](assets/readme/buildui-home.png)
+![LiorUI home with platform selection, style presets, and model selection](assets/readme/buildui-home.png)
 
 *Start a Web, Desktop, or App prototype from one focused workspace.*
 
-![BuildUI component and tool catalog](assets/readme/buildui-components.png)
+![LiorUI component and tool catalog](assets/readme/buildui-components.png)
 
 *Connect reusable tools and component resources from the component center.*
 
@@ -85,7 +85,7 @@ BuildUI is **not a replacement for Claude Code, Cursor, or other coding agents**
 1. **Describe the product.** Choose Web, Desktop, or App and describe the prototype in natural language.
 2. **Clarify the intent.** Answer optional questions about features, layout, colors, and mood.
 3. **Approve the blueprint.** Review the generated design direction before implementation starts.
-4. **Build in the local sandbox.** BuildUI writes the project, installs missing dependencies when needed, starts the preview, and verifies the code.
+4. **Build in the local sandbox.** LiorUI writes the project, installs missing dependencies when needed, starts the preview, and verifies the code.
 5. **Refine through conversation.** Ask for another page, a new interaction, a different visual direction, or a focused change to one selected component.
 6. **Extract and reuse style.** Save a design language as a preset and apply it to future prototypes.
 7. **Review and export.** Inspect the preview and source, capture a cover, roll back a snapshot, or export the project.
@@ -99,11 +99,11 @@ Open **Settings → Models** to configure a provider:
 - **Custom (OpenAI-compatible)** for self-hosted gateways, compatible proxies, or another provider.
 - A per-provider **Base URL**, **API key**, and **model name**, with a connection test before saving.
 
-BuildUI does not ship a model key. Use your own credentials and review the privacy policy of any hosted provider you select.
+LiorUI does not ship a model key. Use your own credentials and review the privacy policy of any hosted provider you select.
 
 ## Local editing and multi-turn changes
 
-In a live preview, turn on **Local Edit**, then select an element. BuildUI attaches the relevant component path, line range, source snippet, and box-model context to the next instruction. You can inspect the code, jump to the source view, use a quick action such as changing color or spacing, or write a custom request. The change then becomes a normal conversation turn and is verified through the same local build loop.
+In a live preview, turn on **Local Edit**, then select an element. LiorUI attaches the relevant component path, line range, source snippet, and box-model context to the next instruction. You can inspect the code, jump to the source view, use a quick action such as changing color or spacing, or write a custom request. The change then becomes a normal conversation turn and is verified through the same local build loop.
 
 ## Build from source
 
@@ -167,7 +167,7 @@ UI changes should also be verified with the repository Playwright flows and scre
 ## Repository layout
 
 ```text
-BuildUI/
+LiorUI/
 ├── assets/readme/       # README product screenshots
 ├── config/              # Shared application and release configuration
 ├── frontend/            # React + TypeScript desktop UI

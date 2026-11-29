@@ -2,7 +2,7 @@ import { I18nDictionary } from '../types';
 
 export const en: I18nDictionary = {
   common: {
-    appName: 'Blot-UI',
+    appName: 'LiorUI',
     proBadge: 'Pro',
     manageApp: 'Manage app',
     loading: 'Loading...',
@@ -31,7 +31,7 @@ export const en: I18nDictionary = {
     help: 'Help & Feedback',
   },
   homeGuide: {
-    welcome: 'Blot-UI · Define the frame, and let the light enter.',
+    welcome: 'LiorUI · Define the frame, and let the light enter.',
     placeholderWeb: 'What web application shall we design?',
     placeholderDesktop: 'What desktop client shall we design?',
     placeholderApp: 'What native mobile app shall we design?',
@@ -130,7 +130,7 @@ export const en: I18nDictionary = {
     stoppedByUser: 'Generation stopped by user.',
     codeGenSuccess: 'Application code generated and verified in local sandbox. You can see the live preview on the right.',
     userDemoPrompt: 'Build a pantry recipe planner that suggests dinners from what I have',
-    assistantDemoReply: "Welcome to Blot-UI. I'll set up your pantry planner with an ingredient list and dinner ideas ranked by what you can already make.",
+    assistantDemoReply: "Welcome to LiorUI. I'll set up your pantry planner with an ingredient list and dinner ideas ranked by what you can already make.",
     newChatWelcome: 'Started a new conversation for {app}. What would you like to build next?',
     approvingBlueprint: 'Approving the blueprint…',
     preparingRequest: 'Preparing the model request…',
@@ -152,7 +152,7 @@ export const en: I18nDictionary = {
     platformLabel: 'Platform',
     styleLabel: 'Design System',
     localEditTag: 'Local Edit',
-    assistantLabel: 'BuildUI Assistant',
+    assistantLabel: 'LiorUI Assistant',
     filesChangedCount: '{count} file(s) updated',
     writeFailed: 'Write failed',
     webUpdatedReply: 'Updated components based on your request: "{prompt}". Live preview refreshed.',
@@ -315,7 +315,7 @@ export const en: I18nDictionary = {
     currentVersionLabel: 'Current Version',
     checkUpdatesBtn: 'Check for Updates',
     checkingUpdates: 'Checking for updates...',
-    upToDate: "You're up to date! BuildUI v{version} is the latest version.",
+    upToDate: "You're up to date! LiorUI v{version} is the latest version.",
     updateAvailable: 'New version v{version} is available!',
     repoTitle: 'Open Source Repository',
     repoDesc: 'View source code, release notes, and report issues on GitHub.',

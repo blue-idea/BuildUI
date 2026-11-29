@@ -20,7 +20,7 @@ describe('SettingsModal', () => {
 
     fireEvent.change(languageSelect, { target: { value: 'id' } });
     expect(languageSelect.value).toBe('id');
-    expect(localStorage.getItem('blot_locale')).toBe('id');
+    expect(localStorage.getItem('liorui_locale')).toBe('id');
   });
 
   it('renders correctly when open and switches presets', async () => {

@@ -74,7 +74,7 @@ func GetAppDataDir() string {
 		configDir = "."
 	}
 	appDataDir := filepath.Join(configDir, "buildui")
-	if devDataDir := os.Getenv("BLOT_DEV_USER_DATA_DIR"); devDataDir != "" {
+	if devDataDir := os.Getenv("LIORUI_DEV_USER_DATA_DIR"); devDataDir != "" {
 		appDataDir = devDataDir
 	}
 	return appDataDir
@@ -283,7 +283,7 @@ func (a *App) GetProjectChat(appID int64) (*ProjectChat, error) {
 	}
 	id := chats[0].ID
 	bp, err := a.GetBlueprint(id)
-	var missing *errs.BlotError
+	var missing *errs.LiorUIError
 	if err != nil && !(errors.As(err, &missing) && missing.Kind == errs.KindNotFound) {
 		return nil, err
 	}

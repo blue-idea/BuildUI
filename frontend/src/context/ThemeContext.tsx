@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { ThemeMode, MacOSThemeColors, macosTokens, applyThemeToElement } from '../theme/macos';
+import { readMigratedStorage } from '../utils/storage';
 
-const THEME_STORAGE_KEY = 'blot_theme_mode';
+const THEME_STORAGE_KEY = 'liorui_theme_mode';
 
 interface ThemeContextValue {
   themeMode: ThemeMode;
@@ -22,7 +23,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children, initialM
   const [themeMode, setThemeModeState] = useState<ThemeMode>(() => {
     if (initialMode) return initialMode;
     if (typeof window !== 'undefined') {
-      const persisted = localStorage.getItem(THEME_STORAGE_KEY) as ThemeMode | null;
+      const persisted = readMigratedStorage(THEME_STORAGE_KEY, '_theme_mode') as ThemeMode | null;
       if (persisted === 'light' || persisted === 'dark') {
         return persisted;
       }

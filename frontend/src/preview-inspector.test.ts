@@ -7,8 +7,8 @@ describe('preview-inspector (TDD)', () => {
   beforeEach(() => {
     document.body.innerHTML = `
       <div id="root">
-        <header data-dyad-id="src/components/Header.tsx:10:2" class="p-4 bg-slate-100">
-          <button data-dyad-id="src/components/Header.tsx:12:4" class="px-4 py-2 bg-blue-600 text-white rounded">
+        <header data-liorui-id="src/components/Header.tsx:10:2" class="p-4 bg-slate-100">
+          <button data-liorui-id="src/components/Header.tsx:12:4" class="px-4 py-2 bg-blue-600 text-white rounded">
             Click Me
           </button>
         </header>
@@ -138,7 +138,7 @@ describe('preview-inspector (TDD)', () => {
     // 增加带 a 标签的 DOM 结构
     const container = document.createElement('div');
     container.innerHTML = `
-      <a href="https://example.com/checkout" data-dyad-id="src/components/Link.tsx:5:2" class="nav-link" style="margin: 10px; padding: 8px; border: 2px solid black;">
+      <a href="https://example.com/checkout" data-liorui-id="src/components/Link.tsx:5:2" class="nav-link" style="margin: 10px; padding: 8px; border: 2px solid black;">
         Go to Checkout
       </a>
     `;

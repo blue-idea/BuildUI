@@ -11,13 +11,13 @@ test.beforeAll(() => {
   }
 });
 
-test.describe('Blot-UI v4 Full Lifecycle E2E Workflow', () => {
+test.describe('LiorUI v4 Full Lifecycle E2E Workflow', () => {
   test('Complete v4 workflow: Theme Engine Switching -> Dynamic CSS Token Injection -> Sandbox Dependency Installation Feedback', async ({
     page,
   }) => {
     // 1. 访问首页，验证初始布局与导航栏 ThemeSelector
     await page.goto('/');
-    await expect(page.getByText('Blot-UI', { exact: true })).toBeVisible();
+    await expect(page.getByText('LiorUI', { exact: true })).toBeVisible();
     await expect(page.getByText('Wails v2 + React 19')).toBeVisible();
 
     // 2. 展开主题选择器并验证高质量预设集合

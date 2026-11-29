@@ -86,7 +86,7 @@ func TestOpenAIClient_StreamChat_Errors(t *testing.T) {
 			t.Fatal("expected error, got nil")
 		}
 
-		var bErr *errs.BlotError
+		var bErr *errs.LiorUIError
 		if !errors.As(err, &bErr) || bErr.Kind != errs.KindPrecondition {
 			t.Fatalf("expected KindPrecondition, got %v", err)
 		}
@@ -104,7 +104,7 @@ func TestOpenAIClient_StreamChat_Errors(t *testing.T) {
 			t.Fatal("expected error, got nil")
 		}
 
-		var bErr *errs.BlotError
+		var bErr *errs.LiorUIError
 		if !errors.As(err, &bErr) || bErr.Kind != errs.KindExternal {
 			t.Fatalf("expected KindExternal, got %v", err)
 		}

@@ -25,7 +25,7 @@ func TestWorkspaceRoot_DynamicSettingsBinding(t *testing.T) {
 	settingsRepo := db.NewSettingsRepository(database)
 	svc := app.NewAppService(appRepo, database)
 
-	tempDir, err := os.MkdirTemp("", "blot-ws-root-test-*")
+	tempDir, err := os.MkdirTemp("", "liorui-ws-root-test-*")
 	if err != nil {
 		t.Fatalf("failed to create temp dir: %v", err)
 	}

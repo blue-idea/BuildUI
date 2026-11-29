@@ -58,8 +58,8 @@ func testStreamChatContinuation(t *testing.T, finishReason string, dependency bo
 	}
 	replies := []string{
 		`{"appName":"Subscription SaaS","designDirection":"SaaS landing page with pricing and free trial","primaryColor":"#4f46e5","visuals":[]}`,
-		`<dyad-write path="src/Pricing.tsx">export const price = 49;</dyad-write><dyad-write path="src/App.tsx">truncated code`,
-		`<dyad-write path="src/App.tsx">import { price } from "./Pricing"; export default function App() { return price; }</dyad-write>`,
+		`<liorui-write path="src/Pricing.tsx">export const price = 49;</liorui-write><liorui-write path="src/App.tsx">truncated code`,
+		`<liorui-write path="src/App.tsx">import { price } from "./Pricing"; export default function App() { return price; }</liorui-write>`,
 	}
 	expectedTarget := `Files to rewrite in full first: ["src/App.tsx"]`
 	if dependency {
@@ -67,9 +67,9 @@ func testStreamChatContinuation(t *testing.T, finishReason string, dependency bo
 		if err := os.WriteFile(filepath.Join(root, "package.json"), []byte(`{"dependencies":{"lucide-react":"0.462.0"}}`), 0644); err != nil {
 			t.Fatal(err)
 		}
-		completedWrite, _, _ := strings.Cut(replies[1], "</dyad-write>")
-		replies[1] = completedWrite + `</dyad-write><dyad-add-dependency packages="lucide-react">`
-		replies[2] = `<dyad-add-dependency packages="lucide-react"></dyad-add-dependency>` + replies[2]
+		completedWrite, _, _ := strings.Cut(replies[1], "</liorui-write>")
+		replies[1] = completedWrite + `</liorui-write><liorui-add-dependency packages="lucide-react">`
+		replies[2] = `<liorui-add-dependency packages="lucide-react"></liorui-add-dependency>` + replies[2]
 		expectedTarget = `Dependencies to finish: ["lucide-react"]`
 	}
 	// 服务商第一次续写若只输出说明，应用仍需等到缺失文件真正写入后才结束。
@@ -194,7 +194,7 @@ func TestInterruptedProviderClosesPendingFileTool(t *testing.T) {
 	service := NewChatService(nil, nil, nil, emitter)
 	upstream := errors.New("The model reached its output limit.")
 	_, err := service.processChunks(context.Background(), 1, t.TempDir(), func(feed func(string) error) error {
-		if err := feed(`<dyad-write path="src/App.tsx">partial`); err != nil {
+		if err := feed(`<liorui-write path="src/App.tsx">partial`); err != nil {
 			return err
 		}
 		return upstream
@@ -219,8 +219,8 @@ func TestProcessChunksRetainsUnfinishedToolAtNormalEnd(t *testing.T) {
 		path  string
 		pkg   string
 	}{
-		{input: `<dyad-write path="src/App.tsx" description="SaaS page`, kind: writeFileTool, path: "src/App.tsx"},
-		{input: `<dyad-add-dependency packages="lucide-react">`, kind: addDependencyTool, pkg: "lucide-react"},
+		{input: `<liorui-write path="src/App.tsx" description="SaaS page`, kind: writeFileTool, path: "src/App.tsx"},
+		{input: `<liorui-add-dependency packages="lucide-react">`, kind: addDependencyTool, pkg: "lucide-react"},
 	} {
 		t.Run(tc.kind, func(t *testing.T) {
 			service := NewChatService(nil, nil, nil, nil)
@@ -287,9 +287,9 @@ func TestChatService_BlueprintGateAndEventStream(t *testing.T) {
 	chatService := NewChatService(chatRepo, appRepo, bpService, emitter)
 
 	// 场景 1: 未通过蓝图审批时，写盘被门禁拒绝并触发 chat:error
-	mockStreamContent := `<dyad-write path="src/App.tsx" description="update App">
+	mockStreamContent := `<liorui-write path="src/App.tsx" description="update App">
 export default function App() { return <div>Approved!</div>; }
-</dyad-write>`
+</liorui-write>`
 
 	err = chatService.ProcessStream(context.Background(), chatID, tempDir, strings.NewReader(mockStreamContent))
 	if err == nil {

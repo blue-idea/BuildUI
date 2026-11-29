@@ -11,13 +11,13 @@ test.beforeAll(() => {
   }
 });
 
-test.describe('Blot-UI v3 Full Lifecycle E2E Workflow', () => {
+test.describe('LiorUI v3 Full Lifecycle E2E Workflow', () => {
   test('Complete v3 workflow: Multi-App Drawer -> Component Inspector Prompt Injection -> Project ZIP Export & File Manager Reveal', async ({
     page,
   }) => {
     // 1. 访问首页，验证初始布局与头部导航按钮
     await page.goto('/');
-    await expect(page.getByText('Blot-UI', { exact: true })).toBeVisible();
+    await expect(page.getByText('LiorUI', { exact: true })).toBeVisible();
     await expect(page.getByText('Wails v2 + React 19')).toBeVisible();
 
     // 2. 打开多应用抽屉并验证现有应用列表与新建应用能力

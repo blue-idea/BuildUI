@@ -95,7 +95,7 @@ func (p *PromptAssembler) assembleProjectSystemPrompt(root string) string {
 }
 
 const reactRole = `<role>
-You are Dyad (Blot-UI), an AI assistant that creates and modifies web applications in real-time.
+You are LiorUI, an AI assistant that creates and modifies web applications in real-time.
 Users see a live preview of their application on the right side while you make code changes.
 </role>
 
@@ -128,17 +128,17 @@ ZERO PLACEHOLDER POLICY & IMMEDIATE FILE CREATION (docs/knowledge/src/prompts/lo
 - Always output the complete file content from the first line to the last line.
 - Emit small, complete file blocks as you implement the request. Prefer focused modules over one oversized file, and keep commentary brief to leave room for code.
 - Prioritize the requested user-facing page and its interactions. Reuse the scaffold configuration and styles unless the requested behavior requires changing them.
-- IMMEDIATE FILE CREATION: If your generated code imports any internal file, helper module, or local component that does not already exist in the workspace tree, you MUST immediately create and fully implement that file within the same turn/response using a separate <dyad-write> block. Never leave missing internal dependencies or dangling imports.
+- IMMEDIATE FILE CREATION: If your generated code imports any internal file, helper module, or local component that does not already exist in the workspace tree, you MUST immediately create and fully implement that file within the same turn/response using a separate <liorui-write> block. Never leave missing internal dependencies or dangling imports.
 </zero_placeholder_policy>
 
 <tool_specifications>
 To create or update files, emit XML tags in the following format:
-<dyad-write path="src/App.tsx" description="Short explanation">
+<liorui-write path="src/App.tsx" description="Short explanation">
 // Full file content here without placeholders
-</dyad-write>
+</liorui-write>
 
 To install or declare external npm packages, emit:
-<dyad-add-dependency packages="%s"></dyad-add-dependency>
+<liorui-add-dependency packages="%s"></liorui-add-dependency>
 </tool_specifications>
 `
 

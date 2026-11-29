@@ -42,7 +42,7 @@ export const MacOSWindowHeader: React.FC<MacOSWindowHeaderProps> = ({
 
   return (
     <header className="h-11 w-full bg-slate-100/90 dark:bg-zinc-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-zinc-800 flex items-center justify-between px-3 select-none z-30 transition-colors">
-      {/* 左侧：交通灯 + Blot-UI 标识 + Wails 徽章 + Manage app + 项目标签页 */}
+      {/* 左侧：交通灯 + LiorUI 标识 + Wails 徽章 + Manage app + 项目标签页 */}
       <div className="flex items-center gap-2">
         {/* macOS 经典红黄绿交通灯 */}
         <div className="flex items-center gap-2 pl-1 pr-1.5">
@@ -69,7 +69,7 @@ export const MacOSWindowHeader: React.FC<MacOSWindowHeaderProps> = ({
         {/* 品牌标识与技术栈标签 */}
         <div className="flex items-center gap-1.5 mr-1">
           <span className="font-semibold text-xs tracking-tight text-slate-700 dark:text-zinc-200">
-            Blot-UI
+            LiorUI
           </span>
           <span className="rounded bg-slate-200/80 dark:bg-zinc-800 px-1.5 py-0.5 text-[10px] text-slate-500 dark:text-zinc-400 font-mono">
             Wails v2 + React 19

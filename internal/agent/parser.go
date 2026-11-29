@@ -110,9 +110,9 @@ func (p *XMLStreamParser) Feed(token string) error {
 			p.buffer.WriteByte(char)
 			bufStr := p.buffer.String()
 
-			// 检查是否可能不是 dyad 标签，若是普通 html 标签且已闭合
+			// 检查是否可能不是 liorui 标签，若是普通 html 标签且已闭合
 			if char == '>' {
-				if strings.HasPrefix(bufStr, "<dyad-write") {
+				if strings.HasPrefix(bufStr, "<liorui-write") {
 					p.currPath = toolAttribute(attrPathRegex, bufStr)
 					p.currDesc = toolAttribute(attrDescriptionRegex, bufStr)
 
@@ -124,7 +124,7 @@ func (p *XMLStreamParser) Feed(token string) error {
 							Path: p.currPath,
 						})
 					}
-				} else if strings.HasPrefix(bufStr, "<dyad-add-dependency") {
+				} else if strings.HasPrefix(bufStr, "<liorui-add-dependency") {
 					p.currPackages = strings.Fields(toolAttribute(attrPackagesRegex, bufStr))
 
 					if p.callbacks.OnToolStart != nil {
@@ -133,7 +133,7 @@ func (p *XMLStreamParser) Feed(token string) error {
 						})
 					}
 
-					// 如果是单标签 <dyad-add-dependency ... /> 直接完成
+					// 如果是单标签 <liorui-add-dependency ... /> 直接完成
 					if strings.HasSuffix(strings.TrimSpace(bufStr), "/>") {
 						if err := p.completeAddDependency(); err != nil {
 							return err
@@ -143,15 +143,15 @@ func (p *XMLStreamParser) Feed(token string) error {
 						p.state = stateDepBody
 					}
 				} else {
-					// 并非 dyad 标签，回退为普通文本流
+					// 并非 liorui 标签，回退为普通文本流
 					if p.callbacks.OnChunk != nil {
 						p.callbacks.OnChunk(bufStr)
 					}
 					p.buffer.Reset()
 					p.state = stateText
 				}
-			} else if len(bufStr) > 12 && !strings.HasPrefix("<dyad-write", bufStr[:min(len(bufStr), 11)]) && !strings.HasPrefix("<dyad-add-dep", bufStr[:min(len(bufStr), 13)]) && !strings.HasPrefix("</dyad-", bufStr[:min(len(bufStr), 7)]) {
-				// 不匹配任何 dyad 标签前缀，直接当作文本流放出
+			} else if len(bufStr) > 12 && !strings.HasPrefix("<liorui-write", bufStr[:min(len(bufStr), 11)]) && !strings.HasPrefix("<liorui-add-dep", bufStr[:min(len(bufStr), 13)]) && !strings.HasPrefix("</liorui-", bufStr[:min(len(bufStr), 7)]) {
+				// 不匹配任何 liorui 标签前缀，直接当作文本流放出
 				if p.callbacks.OnChunk != nil {
 					p.callbacks.OnChunk(bufStr)
 				}
@@ -162,7 +162,7 @@ func (p *XMLStreamParser) Feed(token string) error {
 		case stateWriteBody:
 			p.buffer.WriteByte(char)
 			bufStr := p.buffer.String()
-			closeTag := "</dyad-write>"
+			closeTag := "</liorui-write>"
 			if strings.HasSuffix(bufStr, closeTag) {
 				content := bufStr[:len(bufStr)-len(closeTag)]
 				// 清除开头可能的换行
@@ -191,7 +191,7 @@ func (p *XMLStreamParser) Feed(token string) error {
 		case stateDepBody:
 			p.buffer.WriteByte(char)
 			bufStr := p.buffer.String()
-			closeTag := "</dyad-add-dependency>"
+			closeTag := "</liorui-add-dependency>"
 			if strings.HasSuffix(bufStr, closeTag) {
 				if err := p.completeAddDependency(); err != nil {
 					return err
@@ -257,9 +257,9 @@ func (p *XMLStreamParser) unfinished() unfinishedTool {
 	case stateTagOpen:
 		tag := p.buffer.String()
 		switch {
-		case strings.HasPrefix(tag, "<dyad-write"):
+		case strings.HasPrefix(tag, "<liorui-write"):
 			return unfinishedTool{kind: writeFileTool, path: toolAttribute(attrPathRegex, tag)}
-		case strings.HasPrefix(tag, "<dyad-add-dependency"):
+		case strings.HasPrefix(tag, "<liorui-add-dependency"):
 			return unfinishedTool{kind: addDependencyTool, packages: strings.Fields(toolAttribute(attrPackagesRegex, tag))}
 		}
 	}

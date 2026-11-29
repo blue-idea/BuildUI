@@ -74,7 +74,7 @@ Design System & Visual Language Specification: Cyberpunk Neon (#00ffcc).`;
       <I18nProvider initialLocale="zh">
         <ChatMessageBubble
           sender="assistant"
-          content={`已完成 **首页导航** 更新：\n- 增加深色模式切换\n<dyad-write path="src/App.tsx">console.log("hidden")</dyad-write>`}
+          content={`已完成 **首页导航** 更新：\n- 增加深色模式切换\n<liorui-write path="src/App.tsx">console.log("hidden")</liorui-write>`}
           fileChanges={[
             {
               id: 'fc-1',

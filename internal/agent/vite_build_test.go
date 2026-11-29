@@ -85,13 +85,13 @@ func TestViteBuildRepairsTailwindConfigDuringGenerationAndPreview(t *testing.T) 
 		case strings.Contains(request.Messages[0].Content, "Build planning protocol"):
 			writeBuildReply(w, `{"objective":"Build the travel site","steps":[{"title":"Theme","goal":"Configure the typography plugin","files":["tailwind.config.ts"]}]}`)
 		case strings.Contains(last, "Current build step"):
-			writeBuildReply(w, `<dyad-write path="tailwind.config.ts">`+brokenTailwindImport+`</dyad-write>`)
+			writeBuildReply(w, `<liorui-write path="tailwind.config.ts">`+brokenTailwindImport+`</liorui-write>`)
 		case strings.Contains(last, "Vite compilation failed"):
 			if !strings.Contains(last, "tailwind.config.ts:3:19") || !strings.Contains(last, "@tailailwindcss/typography") {
 				t.Errorf("Vite repair prompt lost the source location or import error: %s", last)
 			}
 			repairs.Add(1)
-			writeBuildReply(w, `<dyad-write path="tailwind.config.ts">`+validTailwindImport+`</dyad-write>`)
+			writeBuildReply(w, `<liorui-write path="tailwind.config.ts">`+validTailwindImport+`</liorui-write>`)
 		default:
 			http.Error(w, "Missing Vite repair request", http.StatusBadRequest)
 		}

@@ -495,7 +495,7 @@ describe('App Main Split Layout & Workflow', () => {
     renderBuilder();
 
     // 验证全局应用头部
-    expect(screen.getByText('Blot-UI')).toBeDefined();
+    expect(screen.getByText('LiorUI')).toBeDefined();
 
     // 验证左侧 Chat 交互区元素
     expect(screen.getByText(/Chat & Blueprint/i)).toBeDefined();
@@ -626,7 +626,7 @@ describe('App Main Split Layout & Workflow', () => {
     expect(workspaceBtn).toBeDefined();
 
     fireEvent.click(workspaceBtn);
-    expect(screen.getByText(/my-blot-app/i)).toBeDefined();
+    expect(screen.getByText(/my-liorui-app/i)).toBeDefined();
   });
 
   it('opens project management center from header manage app button and supports switching apps', () => {
@@ -1072,7 +1072,7 @@ describe('App Main Split Layout & Workflow', () => {
       border: '#00f0ff33',
       stylePrompt: 'Design System & Visual Language Specification: Custom Cyber Glow. High energy neon cyan accents.',
     };
-    localStorage.setItem('blot_style_templates', JSON.stringify([customTemplate]));
+    localStorage.setItem('liorui_style_templates', JSON.stringify([customTemplate]));
 
     try {
       render(<App initialDockTab="home" />);
@@ -1105,12 +1105,12 @@ describe('App Main Split Layout & Workflow', () => {
       fireEvent.click(screen.getByRole('button', { name: /View style prompt/i }));
       expect(screen.getByText(/Design System & Visual Language Specification: Custom Cyber Glow/i)).toBeDefined();
     } finally {
-      localStorage.removeItem('blot_style_templates');
+      localStorage.removeItem('liorui_style_templates');
     }
   });
 
   it('桌面端全流程：首页先触发大模型需求澄清选项卡片，再生成蓝图，且保持中文语言与设计系统/插件透传', async () => {
-    localStorage.setItem('blot_locale', 'zh');
+    localStorage.setItem('liorui_locale', 'zh');
     const handlers = new Map<string, (data: unknown) => void>();
     vi.stubGlobal('runtime', {
       EventsOn: (event: string, listener: (data: unknown) => void) => {
@@ -1201,7 +1201,7 @@ describe('App Main Split Layout & Workflow', () => {
       // 3. 展示待审批蓝图卡片
       expect(await screen.findByText('赛博霓虹播客站，包含节目单与播放器')).toBeDefined();
     } finally {
-      localStorage.removeItem('blot_locale');
+      localStorage.removeItem('liorui_locale');
       vi.unstubAllGlobals();
     }
   });

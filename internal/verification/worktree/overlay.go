@@ -10,7 +10,7 @@ import (
 
 const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 
-// GenerateWorktreeName 生成符合 ^.dyad-build-[A-Za-z0-9]{6}$ 规范的随机工作区名称
+// GenerateWorktreeName 生成符合 ^.liorui-build-[A-Za-z0-9]{6}$ 规范的随机工作区名称
 func GenerateWorktreeName() string {
 	b := make([]byte, 6)
 	_, _ = rand.Read(b)

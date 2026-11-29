@@ -161,8 +161,8 @@ export function formatClarificationAnswersPrompt(
  */
 export function sanitizeAssistantMessage(content: string): string {
   return content
-    .replace(/<dyad-write\b[^>]*>[\s\S]*?<\/dyad-write>/gi, '')
-    .replace(/<dyad-add-dependency\b[^>]*>[\s\S]*?<\/dyad-add-dependency>/gi, '')
+    .replace(/<liorui-write\b[^>]*>[\s\S]*?<\/liorui-write>/gi, '')
+    .replace(/<liorui-add-dependency\b[^>]*>[\s\S]*?<\/liorui-add-dependency>/gi, '')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 }

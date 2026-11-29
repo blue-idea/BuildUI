@@ -98,7 +98,7 @@ describe('TemplateCenterView - Normal Page with Web, Desktop, App Categories', (
     renderWithProviders(<TemplateCenterView templates={[
       mockTemplates[0],
       { ...mockTemplates[1], source: 'example' },
-      { ...mockTemplates[2], id: 'jeff-kazzee/dyad-template-angular', source: 'community' },
+      { ...mockTemplates[2], id: 'jeff-kazzee/liorui-template-angular', source: 'community' },
       { ...mockTemplates[3], source: undefined },
     ]} onSelectTemplate={vi.fn()} />);
 

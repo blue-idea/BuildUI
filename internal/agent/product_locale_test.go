@@ -16,7 +16,7 @@ func TestConversationLocaleCatalogNormalizesAllApplicationLanguages(t *testing.T
 		if got := normalizeLocale(tag + "-demo"); got != tag {
 			t.Fatalf("normalizeLocale(%q) = %q, want %q", tag+"-demo", got, tag)
 		}
-		if directive := llmLanguageDirective(tag); !strings.Contains(directive, "BuildUI conversation language:") {
+		if directive := llmLanguageDirective(tag); !strings.Contains(directive, "LiorUI conversation language:") {
 			t.Fatalf("missing conversation language directive for %q: %s", tag, directive)
 		}
 	}

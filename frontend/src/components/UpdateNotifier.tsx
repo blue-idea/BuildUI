@@ -94,7 +94,7 @@ export function UpdateNotifier({
             </h4>
           </div>
           <p className="mt-1 text-xs text-slate-600 dark:text-zinc-300 leading-relaxed">
-            A new version of BuildUI is ready. macOS users can upgrade seamlessly via Homebrew:
+            A new version of LiorUI is ready. macOS users can upgrade seamlessly via Homebrew:
           </p>
 
           <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl bg-slate-100/85 dark:bg-zinc-950/75 px-2.5 py-1.5 font-mono text-xs text-blue-700 dark:text-blue-300 border border-slate-200/80 dark:border-zinc-800">

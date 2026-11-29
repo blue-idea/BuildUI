@@ -31,5 +31,5 @@ func llmLanguageDirective(locale string) string {
 		return ""
 	}
 	name := config.ConversationLanguageNames[normalized]
-	return "BuildUI conversation language: " + name + ". Use it for clarification questions, option labels, blueprint descriptions, plan summaries, and build feedback. Keep JSON keys, code identifiers, and file paths unchanged. Generated application copy follows the project's language configuration."
+	return "LiorUI conversation language: " + name + ". Use it for clarification questions, option labels, blueprint descriptions, plan summaries, and build feedback. Keep JSON keys, code identifiers, and file paths unchanged. Generated application copy follows the project's language configuration."
 }

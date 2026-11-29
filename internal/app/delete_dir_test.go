@@ -25,7 +25,7 @@ func TestAppService_DeleteApp_DirectoryCleanAndSafety(t *testing.T) {
 	appRepo := db.NewAppRepository(database)
 	svc := app.NewAppService(appRepo, database)
 
-	tempDir, err := os.MkdirTemp("", "blot-delete-dir-test-*")
+	tempDir, err := os.MkdirTemp("", "liorui-delete-dir-test-*")
 	if err != nil {
 		t.Fatalf("failed to create temp dir: %v", err)
 	}
@@ -125,7 +125,7 @@ func TestAppService_DeleteApp_StopsRunner(t *testing.T) {
 	appRunner := runner.NewAppRunnerWithLauncher(mockLauncher, nil)
 	svc.SetRunner(appRunner)
 
-	tempDir, err := os.MkdirTemp("", "blot-delete-runner-test-*")
+	tempDir, err := os.MkdirTemp("", "liorui-delete-runner-test-*")
 	if err != nil {
 		t.Fatalf("failed to create temp dir: %v", err)
 	}

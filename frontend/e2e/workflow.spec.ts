@@ -4,12 +4,15 @@ import path from 'path';
 // process.cwd() 在运行测试时为 frontend 目录
 const screenshotsDir = path.resolve(process.cwd(), '../docs/spec/versions/v1-finished/reports/screenshots');
 
-test.describe('Blot-UI E2E Core Workflow', () => {
+test.describe('LiorUI E2E Core Workflow', () => {
   test('Complete workflow: Main layout -> Submit prompt -> Blueprint Approval -> Code Gen & Live Preview', async ({ page }) => {
     // 1. 访问首页，验证初始左右分栏与欢迎信息
+    // 固定 E2E 语言，避免运行环境的系统语言改变断言和交互文案。
+    await page.addInitScript(() => localStorage.setItem('liorui_locale', 'en'));
     await page.goto('/');
-    await expect(page.getByText('Blot-UI', { exact: true })).toBeVisible();
-    await expect(page.getByText('Welcome to Blot-UI', { exact: false })).toBeVisible();
+    await expect(page.getByText('LiorUI', { exact: true })).toBeVisible();
+    await expect(page.getByText(/LiorUI · Define the frame/)).toBeVisible();
+    await page.getByTestId('dock-builder').click();
     await expect(page.getByText('Preview', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Reload preview' })).toBeVisible();
 

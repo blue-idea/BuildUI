@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
-import dyadTagger from "@dyad-sh/react-vite-component-tagger";
+import lioruiTagger from "./vite-plugin-liorui-component-tagger.mjs";
 import path from "path";
 
 // https://vitejs.dev/config/
@@ -11,7 +11,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
-    dyadTagger(),
+    lioruiTagger(),
     {
       name: "buildui-preview-inspector",
       apply: "serve",

@@ -11,13 +11,13 @@ test.beforeAll(() => {
   }
 });
 
-test.describe('Blot-UI v5 Full Lifecycle E2E Workflow', () => {
+test.describe('LiorUI v5 Full Lifecycle E2E Workflow', () => {
   test('Complete v5 workflow: Template Center Instantiation -> Ctrl+K Command Palette -> Fuzzy Search & Quick Execution', async ({
     page,
   }) => {
     // 1. 访问首页，验证初始布局与头部导航栏 Commands 按钮
     await page.goto('/');
-    await expect(page.getByText('Blot-UI', { exact: true })).toBeVisible();
+    await expect(page.getByText('LiorUI', { exact: true })).toBeVisible();
     await expect(page.getByText('Wails v2 + React 19')).toBeVisible();
 
     const cmdBtn = page.getByRole('button', { name: /open command palette/i });

@@ -55,7 +55,7 @@ type TemplateService struct {
 
 func NewTemplateService() *TemplateService {
 	return &TemplateService{
-		catalogURL: config.CommunityTemplateURL,
+		catalogURL: config.CommunityTemplateCatalogURL(),
 		client:     &http.Client{Timeout: config.CommunityTemplateTimeout},
 	}
 }
@@ -98,6 +98,10 @@ func (s *TemplateService) communityCatalog(ctx context.Context) ([]AppTemplate, 
 	s.catalogMu.Lock()
 	defer s.catalogMu.Unlock()
 	if s.community != nil {
+		return s.community, nil
+	}
+	if s.catalogURL == "" {
+		s.community = []AppTemplate{}
 		return s.community, nil
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, s.catalogURL, nil)

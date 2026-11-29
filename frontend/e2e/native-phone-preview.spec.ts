@@ -24,7 +24,7 @@ const workoutPreview = `<!doctype html>
     <p>Mobility session · 20 min</p>
     <div id="scroll-region">
       <div id="scroll-content">
-        <button data-dyad-id="src/components/RecipeCard.tsx">Suggest Dinner</button>
+        <button data-liorui-id="src/components/RecipeCard.tsx">Suggest Dinner</button>
       </div>
     </div>
   </section>

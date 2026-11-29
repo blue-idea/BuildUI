@@ -3,7 +3,7 @@ import path from 'path';
 
 const screenshotsDir = path.resolve(process.cwd(), '../docs/spec/versions/v13/reports/screenshots');
 
-test.describe('Blot-UI v13 Visual Element Selection & Targeted Local AI Editing E2E', () => {
+test.describe('LiorUI v13 Visual Element Selection & Targeted Local AI Editing E2E', () => {
   test('Complete flow: Element Selection -> Code Region Localization -> Code View Jump -> Targeted AI Edit', async ({
     page,
   }) => {

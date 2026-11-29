@@ -3,7 +3,7 @@ import path from 'path';
 
 const screenshotsDir = path.resolve(process.cwd(), '../docs/spec/versions/v12/reports/screenshots');
 
-test.describe('Blot-UI v12 Blueprint & Generation Pipeline E2E', () => {
+test.describe('LiorUI v12 Blueprint & Generation Pipeline E2E', () => {
   test('Complete flow: Clarification Questionnaire -> Blueprint Card -> Approval -> Implementation Unlocked', async ({ page }) => {
     // 1. 进入构建器页面
     await page.goto('/');

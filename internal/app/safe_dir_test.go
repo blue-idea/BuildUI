@@ -60,7 +60,7 @@ func TestIsSafeProjectDirectory(t *testing.T) {
 	}
 
 	// 6. 安全的正常工程目录
-	safeTempDir := filepath.Join(os.TempDir(), "blot-test-projects", "my-cool-app")
+	safeTempDir := filepath.Join(os.TempDir(), "liorui-test-projects", "my-cool-app")
 	if !app.IsSafeProjectDirectory(safeTempDir) {
 		t.Errorf("expected %q to be a safe project directory", safeTempDir)
 	}

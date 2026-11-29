@@ -23,7 +23,7 @@ func TestAppService_SwitchAppAndDeleteApp(t *testing.T) {
 	appRepo := db.NewAppRepository(database)
 	svc := app.NewAppService(appRepo, database)
 
-	tempDir, err := os.MkdirTemp("", "blot-switch-test-*")
+	tempDir, err := os.MkdirTemp("", "liorui-switch-test-*")
 	if err != nil {
 		t.Fatalf("failed to create temp dir: %v", err)
 	}

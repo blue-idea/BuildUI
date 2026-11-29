@@ -34,6 +34,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import { I18nProvider, useI18n } from './i18n/I18nContext';
 import { generateSandboxDoc } from './utils/sandboxTemplate';
 import { generateSafeAppName } from './utils/appName';
+import { readMigratedStorage } from './utils/storage';
 import { parseConfiguredProviders } from './config/providers';
 import { DEFAULT_HOME_STYLE } from './config/homeStyle';
 import { SCREENSHOT_AUTO_CAPTURE_DELAY_MS } from './config/screenshot';
@@ -83,12 +84,12 @@ export interface AppProps {
   initialDockTab?: DockTab;
 }
 
-const STYLE_TEMPLATES_STORAGE_KEY = 'blot_style_templates';
-const DELETED_PRESETS_STORAGE_KEY = 'blot_deleted_preset_ids';
+const STYLE_TEMPLATES_STORAGE_KEY = 'liorui_style_templates';
+const DELETED_PRESETS_STORAGE_KEY = 'liorui_deleted_preset_ids';
 
 const loadPersistedStyleTemplates = (): ThemePreset[] => {
   try {
-    const raw = localStorage.getItem(STYLE_TEMPLATES_STORAGE_KEY);
+    const raw = readMigratedStorage(STYLE_TEMPLATES_STORAGE_KEY, '_style_templates');
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) return parsed;
@@ -112,7 +113,7 @@ const savePersistedStyleTemplates = (templates: ThemePreset[]) => {
 
 const loadDeletedPresetIds = (): Set<string> => {
   try {
-    const raw = localStorage.getItem(DELETED_PRESETS_STORAGE_KEY);
+    const raw = readMigratedStorage(DELETED_PRESETS_STORAGE_KEY, '_deleted_preset_ids');
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) return new Set(parsed);
@@ -227,7 +228,7 @@ const AppContent: React.FC<AppProps> = ({ initialDockTab = 'home' }) => {
     {
       id: 'msg-assistant-1',
       sender: 'assistant',
-      content: "Welcome to Blot-UI. I'll set up your pantry planner with an ingredient list and dinner ideas ranked by what you can already make.",
+      content: "Welcome to LiorUI. I'll set up your pantry planner with an ingredient list and dinner ideas ranked by what you can already make.",
       fileChanges: [
         {
           id: 'fc-1',
@@ -878,7 +879,7 @@ const AppContent: React.FC<AppProps> = ({ initialDockTab = 'home' }) => {
       }
       return;
     }
-    setWorkspaceDir('/workspace/my-blot-app');
+    setWorkspaceDir('/workspace/my-liorui-app');
     const selected = await selectDirectory('Select Workspace Directory');
     if (selected) {
       setWorkspaceDir(selected);
@@ -1059,7 +1060,7 @@ const AppContent: React.FC<AppProps> = ({ initialDockTab = 'home' }) => {
     }
 
     if (options?.category === 'app') {
-      setProjectError('Open BuildUI for desktop to generate a React Native app.');
+      setProjectError('Open LiorUI for desktop to generate a React Native app.');
       return;
     }
 

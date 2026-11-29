@@ -131,7 +131,7 @@ func (s *ChatService) streamModel(ctx context.Context, req StreamChatRequest) er
 		return err
 	}
 	bp, err := s.bpService.GetBlueprint(ctx, req.ChatID)
-	var missing *errs.BlotError
+	var missing *errs.LiorUIError
 	if err != nil && !(errors.As(err, &missing) && missing.Kind == errs.KindNotFound) {
 		return err
 	}
@@ -180,7 +180,7 @@ func (s *ChatService) streamModel(ctx context.Context, req StreamChatRequest) er
 			system += "\n" + langDirective
 		}
 	default:
-		system = assembler.assembleProjectSystemPrompt(app.Path) + "\nDo not use Markdown fences around tool output. For an app implementation, emit complete files with dyad-write."
+		system = assembler.assembleProjectSystemPrompt(app.Path) + "\nDo not use Markdown fences around tool output. For an app implementation, emit complete files with liorui-write."
 		if len(bp.AppLocales) == 0 {
 			system += "\nFollow the existing project's language conventions and the user's requirements for application copy."
 		}
@@ -461,7 +461,7 @@ func (s *ChatService) streamBuildStepLocalized(ctx context.Context, chatID int64
 			if !pendingFiles[name] {
 				name = pending[0]
 			}
-			lastMessage.Content += fmt.Sprintf("\nWrite only %q in this response using one complete dyad-write block. Output no other files, tool calls, or prose. Keep the implementation and sample data compact. The other files will be requested separately.", name)
+			lastMessage.Content += fmt.Sprintf("\nWrite only %q in this response using one complete liorui-write block. Output no other files, tool calls, or prose. Keep the implementation and sample data compact. The other files will be requested separately.", name)
 		}
 	}
 	return changed, nil

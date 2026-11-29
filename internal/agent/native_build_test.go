@@ -103,10 +103,10 @@ esac
 		case strings.Contains(system, "Build planning protocol"):
 			writeBuildReply(w, `{"objective":"Add workout tracker","steps":[{"title":"Build home","goal":"Show the workout tracker","files":["App.tsx"]}]}`)
 		case strings.Contains(user, "Current build step"):
-			writeBuildReply(w, `<dyad-write path="App.tsx">export default function App() { return require("./missing-asset.png"); }</dyad-write>`)
+			writeBuildReply(w, `<liorui-write path="App.tsx">export default function App() { return require("./missing-asset.png"); }</liorui-write>`)
 		case strings.Contains(user, "Metro") && strings.Contains(user, "Unable to resolve") && strings.Contains(user, "Current source: App.tsx"):
 			repairs.Add(1)
-			writeBuildReply(w, `<dyad-write path="App.tsx">export default function App() { return null; } // repaired</dyad-write>`)
+			writeBuildReply(w, `<liorui-write path="App.tsx">export default function App() { return null; } // repaired</liorui-write>`)
 		default:
 			http.Error(w, "Missing Metro diagnostic and source", http.StatusBadRequest)
 		}

@@ -1,6 +1,6 @@
-# BuildUI
+# LiorUI
 
-> **Le code construit tout.** BuildUI est un espace de travail desktop local-first qui transforme des idées, des références et des conversations en prototypes de projets fonctionnels.
+> **Le code construit tout.** LiorUI est un espace de travail desktop local-first qui transforme des idées, des références et des conversations en prototypes de projets fonctionnels.
 
 [English](README.md) · [中文](README.zh-CN.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Français](README.fr.md) · [日本語](README.ja.md)
 
@@ -8,7 +8,7 @@
 
 ### macOS — Homebrew (recommandé)
 
-BuildUI est distribué comme Homebrew Cask. Installez-le ou mettez-le à jour depuis le Terminal :
+LiorUI est distribué comme Homebrew Cask. Installez-le ou mettez-le à jour depuis le Terminal :
 
 ```bash
 brew update
@@ -48,19 +48,19 @@ Vous pouvez aussi utiliser l’installateur du dépôt :
 
 Utilisez une version publiée lorsqu’elle est disponible, ou suivez les instructions de [compilation depuis les sources](#compiler-depuis-les-sources).
 
-## Pourquoi BuildUI
+## Pourquoi LiorUI
 
-BuildUI s’adresse à la partie visuelle et rapide de la création logicielle : décrire une idée, définir la direction du produit, générer un prototype fonctionnel et l’affiner avec le code et la prévisualisation. Il se situe dans le même espace que Google Stitch, Bolt.new et v0, tout en gardant le projet et le flux de travail sur votre machine.
+LiorUI s’adresse à la partie visuelle et rapide de la création logicielle : décrire une idée, définir la direction du produit, générer un prototype fonctionnel et l’affiner avec le code et la prévisualisation. Il se situe dans le même espace que Google Stitch, Bolt.new et v0, tout en gardant le projet et le flux de travail sur votre machine.
 
-BuildUI **ne remplace pas Claude Code, Cursor ni les autres agents de programmation**. C’est une couche complémentaire de prototypage pour celles et ceux qui veulent un projet local, une prévisualisation en direct et un chemin court de l’intention visuelle au code éditable.
+LiorUI **ne remplace pas Claude Code, Cursor ni les autres agents de programmation**. C’est une couche complémentaire de prototypage pour celles et ceux qui veulent un projet local, une prévisualisation en direct et un chemin court de l’intention visuelle au code éditable.
 
 ## Captures d’écran
 
-![Accueil BuildUI avec plateforme, styles et modèle](assets/readme/buildui-home.png)
+![Accueil LiorUI avec plateforme, styles et modèle](assets/readme/buildui-home.png)
 
 *Commencez un prototype Web, Desktop ou App dans un espace de travail unique.*
 
-![Catalogue de composants et d’outils BuildUI](assets/readme/buildui-components.png)
+![Catalogue de composants et d’outils LiorUI](assets/readme/buildui-components.png)
 
 *Connectez des outils réutilisables et des ressources de composants depuis le centre des composants.*
 
@@ -85,7 +85,7 @@ BuildUI **ne remplace pas Claude Code, Cursor ni les autres agents de programmat
 1. **Décrivez le produit.** Choisissez Web, Desktop ou App et décrivez le prototype en langage naturel.
 2. **Clarifiez l’intention.** Répondez aux questions facultatives sur les fonctionnalités, la mise en page, les couleurs et l’ambiance.
 3. **Approuvez le blueprint.** Examinez la direction de conception avant de lancer l’implémentation.
-4. **Construisez dans le sandbox local.** BuildUI écrit le projet, installe les dépendances manquantes, lance la prévisualisation et vérifie le code.
+4. **Construisez dans le sandbox local.** LiorUI écrit le projet, installe les dépendances manquantes, lance la prévisualisation et vérifie le code.
 5. **Affinez par conversation.** Demandez une page, une interaction, une direction visuelle ou une modification d’un composant sélectionné.
 6. **Extrayez et réutilisez le style.** Enregistrez le langage visuel comme preset pour les prochains prototypes.
 7. **Vérifiez et exportez.** Inspectez la prévisualisation et le code, capturez une couverture, revenez à un snapshot ou exportez le projet.
@@ -99,7 +99,7 @@ Ouvrez **Settings → Models** pour configurer un fournisseur :
 - **Custom (OpenAI-compatible)** pour les gateways auto-hébergées et les proxys compatibles.
 - Une **Base URL**, une **API key** et un **model name** par fournisseur, avec test de connexion avant l’enregistrement.
 
-BuildUI ne fournit aucune clé de modèle. Utilisez vos propres identifiants et consultez la politique de confidentialité du fournisseur choisi.
+LiorUI ne fournit aucune clé de modèle. Utilisez vos propres identifiants et consultez la politique de confidentialité du fournisseur choisi.
 
 ## Compiler depuis les sources
 

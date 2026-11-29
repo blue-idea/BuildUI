@@ -9,8 +9,8 @@ test('日语界面显示本地化文案并保持设置页语言选择', async ({
   await mkdir(evidence, { recursive: true });
   await page.addInitScript(() => {
     const project = { appId: 37, name: 'Japanese UI', path: '/japanese-ui', blueprintApproved: false };
-    localStorage.setItem('blot_locale', 'ja');
-    localStorage.setItem('blot_theme_mode', 'light');
+    localStorage.setItem('liorui_locale', 'ja');
+    localStorage.setItem('liorui_theme_mode', 'light');
     const bindings = window as unknown as { go: unknown };
     bindings.go = { main: { App: {
       GetSettings: async () => ({}),
@@ -56,8 +56,8 @@ test('日语界面显示本地化文案并保持设置页语言选择', async ({
 // v37.REQ-172-002-AC-004：阿拉伯语同步 HTML lang 与 RTL 方向。
 test('阿拉伯语界面设置 RTL 文档方向', async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('blot_locale', 'ar');
-    localStorage.setItem('blot_theme_mode', 'light');
+    localStorage.setItem('liorui_locale', 'ar');
+    localStorage.setItem('liorui_theme_mode', 'light');
     const bindings = window as unknown as { go: unknown };
     bindings.go = { main: { App: {
       GetSettings: async () => ({}), ListApps: async () => [], GetActiveApp: async () => null,

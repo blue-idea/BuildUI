@@ -11,13 +11,13 @@ test.beforeAll(() => {
   }
 });
 
-test.describe('Blot-UI v2 Full Lifecycle E2E Workflow', () => {
+test.describe('LiorUI v2 Full Lifecycle E2E Workflow', () => {
   test('Complete v2 workflow: Workspace Picker -> Settings -> Multi-Turn Gen -> Time Machine Diff & Rollback', async ({
     page,
   }) => {
     // 1. 访问首页，验证初始布局与原生工作区选择器
     await page.goto('/');
-    await expect(page.getByText('Blot-UI', { exact: true })).toBeVisible();
+    await expect(page.getByText('LiorUI', { exact: true })).toBeVisible();
     await expect(page.getByText('Wails v2 + React 19')).toBeVisible();
 
     // 验证原生工作区目录选择器存在并测试点击切换目录

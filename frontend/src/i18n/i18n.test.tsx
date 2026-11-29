@@ -92,17 +92,17 @@ describe('TASK-026: i18n Localization Engine and Dictionaries', () => {
 
     expect(screen.getByTestId('current-locale').textContent).toBe('zh');
     expect(screen.getByTestId('translated-home').textContent).toBe('首页');
-    expect(localStorage.getItem('blot_locale')).toBe('zh');
+    expect(localStorage.getItem('liorui_locale')).toBe('zh');
 
     // Switch back to en
     fireEvent.click(screen.getByRole('button', { name: 'SetEN' }));
     expect(screen.getByTestId('current-locale').textContent).toBe('en');
     expect(screen.getByTestId('translated-home').textContent).toBe('Home');
-    expect(localStorage.getItem('blot_locale')).toBe('en');
+    expect(localStorage.getItem('liorui_locale')).toBe('en');
   });
 
   it('should load persisted locale from localStorage', () => {
-    localStorage.setItem('blot_locale', 'zh');
+    localStorage.setItem('liorui_locale', 'zh');
 
     render(
       <I18nProvider>
@@ -179,7 +179,7 @@ describe('TASK-026: i18n Localization Engine and Dictionaries', () => {
     ['zh', '中文'],
     ['ar', 'العربية'],
   ] as const)('设置语言为 %s 时在该语言与英文之间切换', (configuredLocale, label) => {
-    localStorage.setItem('blot_locale', configuredLocale);
+    localStorage.setItem('liorui_locale', configuredLocale);
     render(
       <I18nProvider>
         <LanguageSwitcher />
@@ -189,7 +189,7 @@ describe('TASK-026: i18n Localization Engine and Dictionaries', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Switch to English' }));
     expect(screen.getByTestId('current-locale').textContent).toBe('en');
-    expect(localStorage.getItem('blot_locale')).toBe(configuredLocale);
+    expect(localStorage.getItem('liorui_locale')).toBe(configuredLocale);
 
     fireEvent.click(screen.getByRole('button', { name: `Switch to ${label}` }));
     expect(screen.getByTestId('current-locale').textContent).toBe(configuredLocale);
@@ -214,8 +214,8 @@ describe('TASK-026: i18n Localization Engine and Dictionaries', () => {
     expect(enDoc).toContain('Live Sandbox');
   });
 
-  it('renders App in full Chinese when blot_locale is zh', async () => {
-    localStorage.setItem('blot_locale', 'zh');
+  it('renders App in full Chinese when liorui_locale is zh', async () => {
+    localStorage.setItem('liorui_locale', 'zh');
     const { App } = await import('../App');
     render(<App initialDockTab="builder" />);
 
@@ -228,7 +228,7 @@ describe('TASK-026: i18n Localization Engine and Dictionaries', () => {
     expect(screen.getByText('新建对话')).toBeDefined();
     expect(screen.getByText('对话与蓝图')).toBeDefined();
     expect(screen.getByText('构建一个食材食谱规划器，根据我现有的食材推荐晚餐')).toBeDefined();
-    expect(screen.getByText(/欢迎使用 Blot-UI！已为您配置食材管理清单与晚餐推荐方案/)).toBeDefined();
+    expect(screen.getByText(/欢迎使用 LiorUI！已为您配置食材管理清单与晚餐推荐方案/)).toBeDefined();
 
     // 模式与输入框验证
     expect(screen.getByText('构建模式')).toBeDefined();
@@ -241,12 +241,12 @@ describe('TASK-026: i18n Localization Engine and Dictionaries', () => {
     expect(screen.getByText('打包发布')).toBeDefined();
   });
 
-  it('renders Guided Mode Home in full Chinese when blot_locale is zh', async () => {
-    localStorage.setItem('blot_locale', 'zh');
+  it('renders Guided Mode Home in full Chinese when liorui_locale is zh', async () => {
+    localStorage.setItem('liorui_locale', 'zh');
     const { App } = await import('../App');
     render(<App initialDockTab="home" />);
 
-    expect(screen.getByText('Blot-UI · 你定义边界，光便落入其中。')).toBeDefined();
+    expect(screen.getByText('LiorUI · 你定义边界，光便落入其中。')).toBeDefined();
     expect(screen.getByText('Web')).toBeDefined();
     expect(screen.getByText('Desktop')).toBeDefined();
     expect(screen.getByText('App')).toBeDefined();

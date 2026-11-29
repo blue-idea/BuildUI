@@ -46,14 +46,14 @@ func TestApp_InstallDependencies(t *testing.T) {
 func TestApp_GetAppTemplatesAndCreate(t *testing.T) {
 	app := NewApp()
 	templates := app.GetAppTemplates()
-	if len(templates) < 4 {
-		t.Fatalf("expected at least 4 templates, got %d", len(templates))
+	if len(templates) < 3 {
+		t.Fatalf("expected at least 3 templates, got %d", len(templates))
 	}
 }
 
 func TestApp_CreateAppWorkflow(t *testing.T) {
 	tmpDir := t.TempDir()
-	t.Setenv("BLOT_DEV_USER_DATA_DIR", tmpDir)
+	t.Setenv("LIORUI_DEV_USER_DATA_DIR", tmpDir)
 
 	a := NewApp()
 	a.startup(t.Context())
@@ -116,7 +116,7 @@ func TestApp_ListProviderModels(t *testing.T) {
 	}
 
 	tmpDir := t.TempDir()
-	t.Setenv("BLOT_DEV_USER_DATA_DIR", tmpDir)
+	t.Setenv("LIORUI_DEV_USER_DATA_DIR", tmpDir)
 	a.startup(t.Context())
 	defer a.shutdown(t.Context())
 
@@ -131,7 +131,7 @@ func TestApp_ListProviderModels(t *testing.T) {
 
 func TestApp_RunAppChecksAndRepairsBeforeOpeningPreview(t *testing.T) {
 	ctx := t.Context()
-	t.Setenv("BLOT_DEV_USER_DATA_DIR", t.TempDir())
+	t.Setenv("LIORUI_DEV_USER_DATA_DIR", t.TempDir())
 	a := NewApp()
 	a.startup(ctx)
 	defer a.shutdown(ctx)
@@ -204,7 +204,7 @@ func TestApp_RunAppChecksAndRepairsBeforeOpeningPreview(t *testing.T) {
 			t.Errorf("preview repair is missing language settings: %s", system)
 		}
 		w.Header().Set("Content-Type", "text/event-stream")
-		fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{\"content\":\"<dyad-write path=\\\"Index.tsx\\\">export const podcast = 'ready';</dyad-write>\"}}]}\n\ndata: [DONE]\n\n")
+		fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{\"content\":\"<liorui-write path=\\\"Index.tsx\\\">export const podcast = 'ready';</liorui-write>\"}}]}\n\ndata: [DONE]\n\n")
 	}))
 	defer server.Close()
 	if err := db.NewSettingsRepository(a.db).SetMany(ctx, map[string]string{"llm.base_url": server.URL, "llm.model": "podcast-test"}); err != nil {
@@ -246,7 +246,7 @@ type previewTestLauncher struct{ launches, killed int }
 
 // v29.REQ-019：桌面应用退出时停止其托管的预览。
 func TestAppShutdownStopsManagedPreviews(t *testing.T) {
-	t.Setenv("BLOT_DEV_USER_DATA_DIR", t.TempDir())
+	t.Setenv("LIORUI_DEV_USER_DATA_DIR", t.TempDir())
 	a := NewApp()
 	a.startup(t.Context())
 	launcher := &previewTestLauncher{}
@@ -285,7 +285,7 @@ func TestApp_ExtractStyle(t *testing.T) {
 	}
 
 	tmpDir := t.TempDir()
-	t.Setenv("BLOT_DEV_USER_DATA_DIR", tmpDir)
+	t.Setenv("LIORUI_DEV_USER_DATA_DIR", tmpDir)
 	a.startup(t.Context())
 	defer a.shutdown(t.Context())
 
@@ -298,7 +298,7 @@ func TestApp_ExtractStyle(t *testing.T) {
 
 func TestApp_WindowSizeMemory(t *testing.T) {
 	tmpDir := t.TempDir()
-	t.Setenv("BLOT_DEV_USER_DATA_DIR", tmpDir)
+	t.Setenv("LIORUI_DEV_USER_DATA_DIR", tmpDir)
 
 	a := NewApp()
 

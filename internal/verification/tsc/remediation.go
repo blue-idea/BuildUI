@@ -20,9 +20,9 @@ Please resolve all reported %s errors in the affected files.
 Strictly adhere to the ZERO PLACEHOLDER POLICY:
 - Provide the complete, functional source code for each fixed file without TODO or placeholder comments.
 - Emit output using the structured tag:
-<dyad-write path="path/to/file.tsx" description="Fix %s compilation error">
+<liorui-write path="path/to/file.tsx" description="Fix %s compilation error">
 // Full corrected source code here
-</dyad-write>
+</liorui-write>
 `, tool, tool)
 
 	return sb.String()

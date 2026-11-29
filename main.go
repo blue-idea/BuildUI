@@ -16,7 +16,7 @@ func main() {
 	w, h := app.GetInitialWindowSize()
 
 	err := wails.Run(&options.App{
-		Title:  "Blot-UI",
+		Title:  "LiorUI",
 		Width:  w,
 		Height: h,
 		AssetServer: &assetserver.Options{

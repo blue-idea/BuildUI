@@ -85,9 +85,9 @@ func TestChatService_TurnLevelGitCommit(t *testing.T) {
 	chatService.SetVersionRepo(versionRepo)
 
 	// 模拟流式写入一个新文件
-	streamInput := `<dyad-write path="src/Hello.tsx" description="Add greeting component">
+	streamInput := `<liorui-write path="src/Hello.tsx" description="Add greeting component">
 export function Hello() { return <h1>Hello Git!</h1>; }
-</dyad-write>`
+</liorui-write>`
 
 	err = chatService.ProcessStream(context.Background(), chatID, tempDir, strings.NewReader(streamInput))
 	if err != nil {

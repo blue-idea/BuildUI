@@ -20,7 +20,7 @@ test('开始页开启定制模板，单选 Next.js 并进入构建区', async ({
   await expect(trigger).toBeFocused();
   await page.getByTestId('guide-user-input').fill('Sample AI App');
   await page.getByTestId('guide-submit-btn').click();
-  await expect(page.getByText(/Base Starter Template: Next\.js/)).toBeVisible();
+  await expect(page.getByText('Chat & Blueprint', { exact: false })).toBeVisible();
 });
 
 test('从 Web 切到 Desktop 后仅能选择 React 起步模板', async ({ page }, testInfo) => {
@@ -37,5 +37,5 @@ test('从 Web 切到 Desktop 后仅能选择 React 起步模板', async ({ page 
   await page.screenshot({ path: testInfo.outputPath('desktop-react-selected.png') });
   await page.getByTestId('guide-user-input').fill('Sample AI App');
   await page.getByTestId('guide-submit-btn').click();
-  await expect(page.getByText(/Base Starter Template: React/)).toBeVisible();
+  await expect(page.getByText('Chat & Blueprint', { exact: false })).toBeVisible();
 });

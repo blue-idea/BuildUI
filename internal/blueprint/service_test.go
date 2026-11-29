@@ -89,9 +89,9 @@ func TestBlueprintService_GatingAndApproval(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected write to be blocked before blueprint approval, got nil")
 	}
-	blotErr, ok := err.(*errs.BlotError)
-	if !ok || blotErr.Kind != errs.KindPrecondition {
-		t.Fatalf("expected BlotError KindPrecondition, got %v", err)
+	lioruiErr, ok := err.(*errs.LiorUIError)
+	if !ok || lioruiErr.Kind != errs.KindPrecondition {
+		t.Fatalf("expected LiorUIError KindPrecondition, got %v", err)
 	}
 
 	// 3. 提交蓝图（write_app_blueprint），初始状态未批准

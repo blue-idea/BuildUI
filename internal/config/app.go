@@ -22,5 +22,5 @@ const (
 
 // UserAgent 生成标准的 HTTP 请求 User-Agent
 func UserAgent() string {
-	return "BuildUI/" + AppVersion
+	return "LiorUI/" + AppVersion
 }

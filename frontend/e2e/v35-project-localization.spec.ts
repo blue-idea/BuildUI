@@ -11,8 +11,8 @@ test('日语澄清展示六题，提交页面选择与项目语言', async ({ pa
   await page.exposeFunction('recordBuildTurn', (request: unknown) => { requests.push(request); });
   await page.addInitScript(() => {
     const project = { appId: 35, name: 'Habit Tracker', path: '/habit-tracker', blueprintApproved: false };
-    localStorage.setItem('blot_locale', 'ja');
-    localStorage.setItem('blot_theme_mode', 'light');
+    localStorage.setItem('liorui_locale', 'ja');
+    localStorage.setItem('liorui_theme_mode', 'light');
     const bindings = window as unknown as { go: unknown; recordBuildTurn: (request: unknown) => Promise<void> };
     bindings.go = { main: { App: {
       GetSettings: async () => ({}),

@@ -513,7 +513,7 @@ describe('HomeGuideView - Minimalist Icon & Tab Guided Studio', () => {
 
     // 验证首页口号结合应用名称且随语言一致，同时标题与表单居中排版
     const heading = screen.getByRole('heading', { level: 1 });
-    expect(heading.textContent).toBe('Blot-UI · Define the frame, and let the light enter.');
+    expect(heading.textContent).toBe('LiorUI · Define the frame, and let the light enter.');
     expect(heading.className).toContain('text-center');
     expect(heading.className).toContain('home-sacred-title');
 

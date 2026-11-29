@@ -60,13 +60,13 @@ func TestPromptAssembler_AssembleSystemPrompt(t *testing.T) {
 	}
 
 	// 验证 XML 写盘标签语法说明
-	if !strings.Contains(systemPrompt, "<dyad-write") {
-		t.Errorf("system prompt missing <dyad-write> tag specification")
+	if !strings.Contains(systemPrompt, "<liorui-write") {
+		t.Errorf("system prompt missing <liorui-write> tag specification")
 	}
 
 	// 验证依赖自动安装说明
-	if !strings.Contains(systemPrompt, "<dyad-add-dependency") {
-		t.Errorf("system prompt missing <dyad-add-dependency> specification")
+	if !strings.Contains(systemPrompt, "<liorui-add-dependency") {
+		t.Errorf("system prompt missing <liorui-add-dependency> specification")
 	}
 }
 

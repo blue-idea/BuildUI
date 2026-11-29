@@ -16,7 +16,7 @@ func TestExportService_ExportAppZipAndReveal(t *testing.T) {
 	ctx := context.Background()
 
 	// 1. 创建模拟应用目录
-	tempAppDir, err := os.MkdirTemp("", "blot-export-src-*")
+	tempAppDir, err := os.MkdirTemp("", "liorui-export-src-*")
 	if err != nil {
 		t.Fatalf("failed to create temp dir: %v", err)
 	}

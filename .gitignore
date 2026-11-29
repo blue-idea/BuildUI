@@ -19,7 +19,11 @@ ehthumbs.db
 *.swo
 
 # Project documentation & specs
-docs/
+docs/*
+!docs/AGENTS.md
+!docs/spec/
+!docs/spec/**
+docs/spec/info.md
 
 # Project-level sensitive info & credentials
 .env
@@ -77,7 +81,7 @@ userData-test/
 *.sqlite-journal
 
 # Agent execution sandboxes & worktrees
-.dyad-build-*/
+.liorui-build-*/
 
 # Testing, Coverage & Playwright outputs
 *.test
@@ -89,4 +93,3 @@ test-results/
 playwright-report/
 blob-report/
 playwright/.cache/
-docs/

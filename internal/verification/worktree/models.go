@@ -4,12 +4,12 @@ import "regexp"
 
 const (
 	// WorktreePrefix 临时隔离构建工作区前缀
-	WorktreePrefix = ".dyad-build-"
+	WorktreePrefix = ".liorui-build-"
 )
 
 var (
-	// WorktreePattern 严格匹配 .dyad-build-[6位字母数字]
-	WorktreePattern = regexp.MustCompile(`^\.dyad-build-[A-Za-z0-9]{6}$`)
+	// WorktreePattern 严格匹配 .liorui-build-[6位字母数字]
+	WorktreePattern = regexp.MustCompile(`^\.liorui-build-[A-Za-z0-9]{6}$`)
 )
 
 // BuildResult 隔离生产构建结果

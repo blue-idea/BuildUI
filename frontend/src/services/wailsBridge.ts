@@ -8,6 +8,7 @@ import type { InstalledPlugin, PluginAutomation, PluginConfig, PluginTool } from
 import type { BlueprintDTO } from '../components/BlueprintCard';
 import type { VersionItem, VersionDiffResult } from '../components/VersionTimelineModal';
 import type { Locale } from '../i18n/types';
+import { readMigratedStorage } from '../utils/storage';
 
 interface ActiveProject {
   appId: number;
@@ -234,7 +235,7 @@ export async function fetchSettings(): Promise<Record<string, string>> {
     }
   }
   if (typeof window !== 'undefined') {
-    const raw = localStorage.getItem('blot_llm_settings');
+    const raw = readMigratedStorage('liorui_llm_settings', '_llm_settings');
     if (raw) {
       try {
         return JSON.parse(raw);
@@ -261,7 +262,7 @@ export async function saveSettings(settings: Record<string, string>): Promise<vo
     }
   }
   if (typeof window !== 'undefined') {
-    localStorage.setItem('blot_llm_settings', JSON.stringify(settings));
+    localStorage.setItem('liorui_llm_settings', JSON.stringify(settings));
   }
 }
 
@@ -292,7 +293,7 @@ export async function selectDirectory(title: string = 'Select Workspace Director
       // 降级
     }
   }
-  return '/workspace/my-blot-app';
+  return '/workspace/my-liorui-app';
 }
 
 /** 获取多应用列表 */

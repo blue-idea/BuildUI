@@ -7,11 +7,11 @@ import (
 	"buildui/internal/errs"
 )
 
-// v1.REQ-001: 基础领域错误类型 BlotError 及其分类测试
-func TestBlotError_FormattingAndKinds(t *testing.T) {
+// v1.REQ-001: 基础领域错误类型 LiorUIError 及其分类测试
+func TestLiorUIError_FormattingAndKinds(t *testing.T) {
 	cases := []struct {
 		name         string
-		err          *errs.BlotError
+		err          *errs.LiorUIError
 		expectedKind errs.ErrorKind
 		expectedStr  string
 	}{
@@ -59,23 +59,23 @@ func TestBlotError_FormattingAndKinds(t *testing.T) {
 	}
 }
 
-func TestBlotError_Unwrap(t *testing.T) {
+func TestLiorUIError_Unwrap(t *testing.T) {
 	cause := errors.New("underlying disk failure")
-	blotErr := errs.NewInternalError("failed to write file", cause)
+	lioruiErr := errs.NewInternalError("failed to write file", cause)
 
-	if !errors.Is(blotErr, cause) {
+	if !errors.Is(lioruiErr, cause) {
 		t.Fatalf("expected errors.Is to match underlying cause")
 	}
-	if blotErr.Unwrap() != cause {
+	if lioruiErr.Unwrap() != cause {
 		t.Fatalf("expected Unwrap to return original cause")
 	}
 }
 
-func TestBlotError_FormattingWithCause(t *testing.T) {
+func TestLiorUIError_FormattingWithCause(t *testing.T) {
 	cause := errors.New("underlying disk failure")
-	blotErr := errs.NewInternalError("failed to write file", cause)
+	lioruiErr := errs.NewInternalError("failed to write file", cause)
 	expected := "[Internal] failed to write file: underlying disk failure"
-	if blotErr.Error() != expected {
-		t.Fatalf("expected error string %q, got %q", expected, blotErr.Error())
+	if lioruiErr.Error() != expected {
+		t.Fatalf("expected error string %q, got %q", expected, lioruiErr.Error())
 	}
 }

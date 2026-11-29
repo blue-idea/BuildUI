@@ -1,6 +1,6 @@
-# BuildUI
+# LiorUI
 
-> **代码构建一切。** BuildUI 是一个本地优先的桌面工作区，用于把想法、参考设计和多轮对话快速变成可运行的项目原型。
+> **代码构建一切。** LiorUI 是一个本地优先的桌面工作区，用于把想法、参考设计和多轮对话快速变成可运行的项目原型。
 
 [English](README.md) · [中文](README.zh-CN.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Français](README.fr.md) · [日本語](README.ja.md)
 
@@ -8,7 +8,7 @@
 
 ### macOS — 使用 Homebrew（推荐）
 
-BuildUI 以 Homebrew Cask 形式发布。打开终端执行：
+LiorUI 以 Homebrew Cask 形式发布。打开终端执行：
 
 ```bash
 brew update
@@ -48,19 +48,19 @@ xattr -dr com.apple.quarantine /Applications/BuildUI.app
 
 如果对应平台已有发行包，请使用发行包；否则可以按照[从源码构建](#从源码构建)进行本地编译。
 
-## 为什么是 BuildUI
+## 为什么是 LiorUI
 
-BuildUI 面向软件创建中最需要快速反馈的阶段：描述想法、确定产品方向、生成可运行原型，再通过代码和实时预览持续迭代。它与 Google Stitch、Bolt.new、v0 处在相同的快速原型方向，但项目工作区和开发流程优先保留在本地。
+LiorUI 面向软件创建中最需要快速反馈的阶段：描述想法、确定产品方向、生成可运行原型，再通过代码和实时预览持续迭代。它与 Google Stitch、Bolt.new、v0 处在相同的快速原型方向，但项目工作区和开发流程优先保留在本地。
 
-BuildUI **不是 Claude Code、Cursor 或其他编码 Agent 的替代品**。它更像一个互补的原型构建层，适合需要本地项目、实时预览，以及从视觉意图快速落到可编辑代码的个人和团队。
+LiorUI **不是 Claude Code、Cursor 或其他编码 Agent 的替代品**。它更像一个互补的原型构建层，适合需要本地项目、实时预览，以及从视觉意图快速落到可编辑代码的个人和团队。
 
 ## 软件截图
 
-![BuildUI 首页：平台选择、风格预设与模型选择](assets/readme/buildui-home.png)
+![LiorUI 首页：平台选择、风格预设与模型选择](assets/readme/buildui-home.png)
 
 *在一个聚焦的工作区中开始 Web、Desktop 或 App 原型。*
 
-![BuildUI 组件与工具目录](assets/readme/buildui-components.png)
+![LiorUI 组件与工具目录](assets/readme/buildui-components.png)
 
 *通过组件中心连接可复用工具和组件资源。*
 
@@ -85,7 +85,7 @@ BuildUI **不是 Claude Code、Cursor 或其他编码 Agent 的替代品**。它
 1. **描述产品。** 选择 Web、Desktop 或 App，用自然语言描述原型。
 2. **澄清意图。** 可选回答功能、布局、颜色和氛围问题。
 3. **批准蓝图。** 在开始实现前审阅生成的设计方向。
-4. **在本地沙箱构建。** BuildUI 写入项目、按需安装缺失依赖、启动预览并验证代码。
+4. **在本地沙箱构建。** LiorUI 写入项目、按需安装缺失依赖、启动预览并验证代码。
 5. **通过对话迭代。** 添加页面、修改交互、替换视觉方向，或只改某个点选组件。
 6. **提取并复用风格。** 将设计语言保存为预设，应用到未来的原型。
 7. **审查与导出。** 查看预览和源码，截取封面，回退快照或导出项目。
@@ -99,11 +99,11 @@ BuildUI **不是 Claude Code、Cursor 或其他编码 Agent 的替代品**。它
 - **Custom (OpenAI-compatible)**：连接自托管网关、兼容代理或其他服务商。
 - 每个服务商都可以单独设置 **Base URL**、**API Key** 和 **Model Name**，保存前可以测试连接。
 
-BuildUI 不内置模型密钥。请使用自己的凭据，并阅读所选托管服务商的隐私政策。
+LiorUI 不内置模型密钥。请使用自己的凭据，并阅读所选托管服务商的隐私政策。
 
 ## 局部编辑与多轮修改
 
-在实时预览中开启 **Local Edit**，然后点选元素。BuildUI 会将相关组件路径、行范围、源码片段和盒模型上下文附加到下一条指令。你可以查看代码、跳转源码视图、使用“调整配色/间距”等快捷操作，或输入自定义需求。修改会成为普通对话轮次，并通过同一套本地构建循环进行验证。
+在实时预览中开启 **Local Edit**，然后点选元素。LiorUI 会将相关组件路径、行范围、源码片段和盒模型上下文附加到下一条指令。你可以查看代码、跳转源码视图、使用“调整配色/间距”等快捷操作，或输入自定义需求。修改会成为普通对话轮次，并通过同一套本地构建循环进行验证。
 
 ## 从源码构建
 

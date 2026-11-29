@@ -145,7 +145,7 @@ func (s *VersionService) RollbackVersion(ctx context.Context, appID int64, commi
 			Message:    rollbackMsg,
 			CreatedAt:  time.Now(),
 		}); err != nil {
-			var bErr *errs.BlotError
+			var bErr *errs.LiorUIError
 			cause := err.Error()
 			if errors.As(err, &bErr) && bErr.Cause != nil {
 				cause = bErr.Cause.Error()

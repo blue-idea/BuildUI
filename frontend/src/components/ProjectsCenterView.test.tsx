@@ -23,7 +23,7 @@ const mockApps: AppItem[] = [
 ];
 
 const renderWithProviders = (ui: React.ReactElement, initialLocale: 'en' | 'zh' = 'en') => {
-  localStorage.setItem('blot_locale', initialLocale);
+  localStorage.setItem('liorui_locale', initialLocale);
   return render(
     <ThemeProvider>
       <I18nProvider>{ui}</I18nProvider>

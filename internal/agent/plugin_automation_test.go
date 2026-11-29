@@ -102,7 +102,7 @@ func TestHomePluginSelectionPersistsThroughBlueprintAndBuild(t *testing.T) {
 			writeBuildReply(w, `{"appName":"Dashboard","designDirection":"Simple dashboard","primaryColor":"#334155","visuals":[]}`)
 		default:
 			seenBuild.Store(true)
-			writeBuildReply(w, `<dyad-write path="src/App.tsx">export default function App() { return null; }</dyad-write>`)
+			writeBuildReply(w, `<liorui-write path="src/App.tsx">export default function App() { return null; }</liorui-write>`)
 		}
 	}))
 	defer model.Close()

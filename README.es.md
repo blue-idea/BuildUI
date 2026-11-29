@@ -1,6 +1,6 @@
-# BuildUI
+# LiorUI
 
-> **El código lo construye todo.** BuildUI es un espacio de trabajo de escritorio local-first para convertir ideas, referencias y conversaciones en prototipos de proyectos funcionales.
+> **El código lo construye todo.** LiorUI es un espacio de trabajo de escritorio local-first para convertir ideas, referencias y conversaciones en prototipos de proyectos funcionales.
 
 [English](README.md) · [中文](README.zh-CN.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Français](README.fr.md) · [日本語](README.ja.md)
 
@@ -8,7 +8,7 @@
 
 ### macOS — Homebrew (recomendado)
 
-BuildUI se distribuye como un Homebrew Cask. Instálalo o actualízalo desde Terminal:
+LiorUI se distribuye como un Homebrew Cask. Instálalo o actualízalo desde Terminal:
 
 ```bash
 brew update
@@ -48,19 +48,19 @@ También puedes usar el instalador del repositorio:
 
 Usa una versión publicada cuando esté disponible o sigue las instrucciones de [compilación desde el código fuente](#compilar-desde-el-código-fuente).
 
-## Por qué BuildUI
+## Por qué LiorUI
 
-BuildUI está pensado para la parte visual y rápida de crear software: describir una idea, definir la dirección del producto, generar un prototipo funcional y refinarlo con código y vista previa. Comparte ese espacio con Google Stitch, Bolt.new y v0, pero mantiene el proyecto y el flujo de trabajo en tu equipo.
+LiorUI está pensado para la parte visual y rápida de crear software: describir una idea, definir la dirección del producto, generar un prototipo funcional y refinarlo con código y vista previa. Comparte ese espacio con Google Stitch, Bolt.new y v0, pero mantiene el proyecto y el flujo de trabajo en tu equipo.
 
-BuildUI **no sustituye a Claude Code, Cursor ni a otros agentes de programación**. Es una capa complementaria para crear prototipos con un proyecto local, una vista previa en vivo y un camino corto desde la intención visual hasta el código editable.
+LiorUI **no sustituye a Claude Code, Cursor ni a otros agentes de programación**. Es una capa complementaria para crear prototipos con un proyecto local, una vista previa en vivo y un camino corto desde la intención visual hasta el código editable.
 
 ## Capturas
 
-![Inicio de BuildUI con plataforma, estilos y modelo](assets/readme/buildui-home.png)
+![Inicio de LiorUI con plataforma, estilos y modelo](assets/readme/buildui-home.png)
 
 *Comienza un prototipo Web, Desktop o App desde un único espacio de trabajo.*
 
-![Catálogo de componentes y herramientas de BuildUI](assets/readme/buildui-components.png)
+![Catálogo de componentes y herramientas de LiorUI](assets/readme/buildui-components.png)
 
 *Conecta herramientas reutilizables y recursos de componentes desde el centro de componentes.*
 
@@ -85,7 +85,7 @@ BuildUI **no sustituye a Claude Code, Cursor ni a otros agentes de programación
 1. **Describe el producto.** Elige Web, Desktop o App y describe el prototipo con lenguaje natural.
 2. **Aclara la intención.** Responde preguntas opcionales sobre funciones, layout, colores y ambiente.
 3. **Aprueba el blueprint.** Revisa la dirección de diseño antes de iniciar la implementación.
-4. **Construye en el sandbox local.** BuildUI escribe el proyecto, instala dependencias faltantes, inicia la vista previa y verifica el código.
+4. **Construye en el sandbox local.** LiorUI escribe el proyecto, instala dependencias faltantes, inicia la vista previa y verifica el código.
 5. **Refina con conversación.** Pide otra página, una interacción, una dirección visual o un cambio en un componente seleccionado.
 6. **Extrae y reutiliza el estilo.** Guarda el lenguaje visual como preset para futuros prototipos.
 7. **Revisa y exporta.** Comprueba vista previa y código, captura una portada, vuelve a un snapshot o exporta el proyecto.
@@ -99,7 +99,7 @@ Abre **Settings → Models** para configurar un proveedor:
 - **Custom (OpenAI-compatible)** para gateways autoalojados y proxies compatibles.
 - **Base URL**, **API key** y **model name** por proveedor, con prueba de conexión antes de guardar.
 
-BuildUI no incluye ninguna clave de modelo. Usa tus propias credenciales y revisa la política de privacidad del proveedor elegido.
+LiorUI no incluye ninguna clave de modelo. Usa tus propias credenciales y revisa la política de privacidad del proveedor elegido.
 
 ## Compilar desde el código fuente
 

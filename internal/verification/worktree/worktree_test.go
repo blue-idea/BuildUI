@@ -9,18 +9,18 @@ import (
 	"testing"
 )
 
-// v1.REQ-005-AC-001: 校验临时隔离目录名称命名规范 (^.dyad-build-[A-Za-z0-9]{6}$)
+// v1.REQ-005-AC-001: 校验临时隔离目录名称命名规范 (^.liorui-build-[A-Za-z0-9]{6}$)
 func TestWorktreeNaming_Pattern(t *testing.T) {
 	for i := 0; i < 20; i++ {
 		name := GenerateWorktreeName()
 		if !WorktreePattern.MatchString(name) {
 			t.Fatalf("generated worktree name %q does not match pattern %s", name, WorktreePattern.String())
 		}
-		if !strings.HasPrefix(name, ".dyad-build-") {
-			t.Fatalf("generated worktree name %q must start with .dyad-build-", name)
+		if !strings.HasPrefix(name, ".liorui-build-") {
+			t.Fatalf("generated worktree name %q must start with .liorui-build-", name)
 		}
-		if len(name) != len(".dyad-build-")+6 {
-			t.Fatalf("expected length %d, got %d for name %s", len(".dyad-build-")+6, len(name), name)
+		if len(name) != len(".liorui-build-")+6 {
+			t.Fatalf("expected length %d, got %d for name %s", len(".liorui-build-")+6, len(name), name)
 		}
 	}
 }
@@ -55,8 +55,8 @@ func TestOverlay_CopyAndExclusions(t *testing.T) {
 	_ = os.MkdirAll(filepath.Join(sourceDir, "dist"), 0755)
 	_ = os.WriteFile(filepath.Join(sourceDir, "dist", "bundle.js"), []byte("dist file"), 0644)
 
-	_ = os.MkdirAll(filepath.Join(sourceDir, ".dyad-build-123456"), 0755)
-	_ = os.WriteFile(filepath.Join(sourceDir, ".dyad-build-123456", "tmp.txt"), []byte("tmp"), 0644)
+	_ = os.MkdirAll(filepath.Join(sourceDir, ".liorui-build-123456"), 0755)
+	_ = os.WriteFile(filepath.Join(sourceDir, ".liorui-build-123456", "tmp.txt"), []byte("tmp"), 0644)
 
 	// 执行 Overlay 复制
 	err = CopyOverlay(sourceDir, destDir)
@@ -84,8 +84,8 @@ func TestOverlay_CopyAndExclusions(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(destDir, "dist")); !os.IsNotExist(err) {
 		t.Errorf("dist should not be copied to destination")
 	}
-	if _, err := os.Stat(filepath.Join(destDir, ".dyad-build-123456")); !os.IsNotExist(err) {
-		t.Errorf(".dyad-build-123456 should not be copied to destination")
+	if _, err := os.Stat(filepath.Join(destDir, ".liorui-build-123456")); !os.IsNotExist(err) {
+		t.Errorf(".liorui-build-123456 should not be copied to destination")
 	}
 }
 

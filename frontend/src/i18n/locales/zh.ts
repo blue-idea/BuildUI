@@ -2,7 +2,7 @@ import { I18nDictionary } from '../types';
 
 export const zh: I18nDictionary = {
   common: {
-    appName: 'Blot-UI',
+    appName: 'LiorUI',
     proBadge: 'Pro 专业版',
     manageApp: '管理应用',
     loading: '加载中...',
@@ -31,7 +31,7 @@ export const zh: I18nDictionary = {
     help: '帮助与反馈',
   },
   homeGuide: {
-    welcome: 'Blot-UI · 你定义边界，光便落入其中。',
+    welcome: 'LiorUI · 你定义边界，光便落入其中。',
     placeholderWeb: '您想设计怎样的 Web 网页应用？',
     placeholderDesktop: '您想设计怎样的桌面端客户端应用？',
     placeholderApp: '您想设计怎样的原生移动端 App？',
@@ -130,7 +130,7 @@ export const zh: I18nDictionary = {
     stoppedByUser: '用户已中止生成。',
     codeGenSuccess: '应用程序代码已生成并在本地沙箱中验证通过，您可在右侧查看实时效果。',
     userDemoPrompt: '构建一个食材食谱规划器，根据我现有的食材推荐晚餐',
-    assistantDemoReply: '欢迎使用 Blot-UI！已为您配置食材管理清单与晚餐推荐方案，智能根据现有食材排序。',
+    assistantDemoReply: '欢迎使用 LiorUI！已为您配置食材管理清单与晚餐推荐方案，智能根据现有食材排序。',
     newChatWelcome: '已为项目「{app}」开启全新对话。接下来您想构建什么功能？',
     approvingBlueprint: '正在批准应用设计蓝图…',
     preparingRequest: '正在准备模型请求…',
@@ -152,7 +152,7 @@ export const zh: I18nDictionary = {
     platformLabel: '目标平台',
     styleLabel: '设计系统',
     localEditTag: '局部修改',
-    assistantLabel: 'BuildUI 智能助手',
+    assistantLabel: 'LiorUI 智能助手',
     filesChangedCount: '已更新 {count} 个文件',
     writeFailed: '写入失败',
     webUpdatedReply: '已根据您的需求「{prompt}」完成组件更新，右侧实时预览已刷新。',
@@ -315,7 +315,7 @@ export const zh: I18nDictionary = {
     currentVersionLabel: '当前版本',
     checkUpdatesBtn: '检查更新',
     checkingUpdates: '正在检查更新...',
-    upToDate: '当前已是最新版本（BuildUI v{version}）',
+    upToDate: '当前已是最新版本（LiorUI v{version}）',
     updateAvailable: '发现新版本 v{version} 可用！',
     repoTitle: '官方开源仓库',
     repoDesc: '在 GitHub 上查看源码、Release 发布日志及提交反馈。',

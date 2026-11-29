@@ -57,17 +57,17 @@ describe('TASK-025: macOS Theme Tokens and Context Engine', () => {
     expect(screen.getByTestId('theme-mode').textContent).toBe('dark');
     expect(screen.getByTestId('is-dark').textContent).toBe('true');
     expect(document.documentElement.classList.contains('dark')).toBe(true);
-    expect(localStorage.getItem('blot_theme_mode')).toBe('dark');
+    expect(localStorage.getItem('liorui_theme_mode')).toBe('dark');
 
     // Toggle back to light
     fireEvent.click(screen.getByRole('button', { name: 'Toggle' }));
     expect(screen.getByTestId('theme-mode').textContent).toBe('light');
     expect(document.documentElement.classList.contains('dark')).toBe(false);
-    expect(localStorage.getItem('blot_theme_mode')).toBe('light');
+    expect(localStorage.getItem('liorui_theme_mode')).toBe('light');
   });
 
   it('should initialize with persisted theme mode from localStorage', () => {
-    localStorage.setItem('blot_theme_mode', 'dark');
+    localStorage.setItem('liorui_theme_mode', 'dark');
 
     render(
       <ThemeProvider>

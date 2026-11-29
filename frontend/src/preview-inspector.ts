@@ -1,5 +1,5 @@
 /**
- * Blot-UI 预览沙箱审查模式脚本
+ * LiorUI 预览沙箱审查模式脚本
  * 支持元素仿浏览器 DevTools 悬停指示框、防跳转事件拦截、选中盒模型框（Margin/Border/Padding/Content）与 postMessage 通信
  */
 
@@ -136,6 +136,9 @@ export function setupPreviewInspector(win: Window = window) {
   const paddingBox = doc.getElementById('__buildui_box_padding__');
   const contentBox = doc.getElementById('__buildui_box_content__');
   const badge = doc.getElementById('__buildui_inspector_badge__');
+  const findMarkedElement = (target: Element) => target.closest('[data-liorui-id], [data-buildui-source]');
+  const getSource = (element: Element | null) =>
+    element?.getAttribute('data-liorui-id') ?? element?.getAttribute('data-buildui-source') ?? '';
 
   const updateOverlayGeometry = (targetEl: Element, locked = false) => {
     if (!overlay) return;
@@ -180,8 +183,8 @@ export function setupPreviewInspector(win: Window = window) {
 
     if (badge) {
       const tagName = targetEl.tagName.toLowerCase();
-      const dyadEl = targetEl.closest('[data-dyad-id]');
-      const source = dyadEl?.getAttribute('data-dyad-id') || '';
+      const markedElement = findMarkedElement(targetEl);
+      const source = getSource(markedElement);
       const sizeLabel = `${Math.round(rect.width)} × ${Math.round(rect.height)}`;
       const prefix = locked ? '🎯 [Selected] ' : '';
       const sourcePart = source ? ` (${source.replace(/:\d+$/, '')})` : '';
@@ -230,8 +233,8 @@ export function setupPreviewInspector(win: Window = window) {
       return;
     }
 
-    const dyadEl = target.closest('[data-dyad-id]');
-    const inspectTarget = dyadEl || target;
+    const markedElement = findMarkedElement(target);
+    const inspectTarget = markedElement || target;
     updateOverlayGeometry(inspectTarget, false);
   };
 
@@ -244,8 +247,8 @@ export function setupPreviewInspector(win: Window = window) {
     event.stopImmediatePropagation();
 
     const target = event.target;
-    const dyadEl = target.closest('[data-dyad-id]');
-    const source = dyadEl?.getAttribute('data-dyad-id') || '';
+    const markedElement = findMarkedElement(target);
+    const source = getSource(markedElement);
 
     const match = source.match(/^(.*?):(\d+):(\d+)$/);
     const componentPath = match ? match[1].replace(/\\/g, '/') : source.replace(/\\/g, '/');
@@ -256,7 +259,7 @@ export function setupPreviewInspector(win: Window = window) {
       (typeof target.className === 'string' ? target.className : target.getAttribute('class')) || '';
     const textSnippet = (target.textContent || '').trim().slice(0, 80);
 
-    const inspectTarget = dyadEl || target;
+    const inspectTarget = markedElement || target;
     const boxModel = getBoxModelMetrics(inspectTarget, win);
 
     const inspectedElement = {

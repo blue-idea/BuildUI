@@ -9,8 +9,8 @@ test('设置页展示十种应用语言并保存选择', async ({ page }) => {
   await mkdir(evidence, { recursive: true });
   await page.addInitScript(() => {
     const project = { appId: 36, name: 'Language Settings', path: '/language-settings', blueprintApproved: false };
-    localStorage.setItem('blot_locale', 'en');
-    localStorage.setItem('blot_theme_mode', 'light');
+    localStorage.setItem('liorui_locale', 'en');
+    localStorage.setItem('liorui_theme_mode', 'light');
     const bindings = window as unknown as { go: unknown };
     bindings.go = { main: { App: {
       GetSettings: async () => ({}),
@@ -35,6 +35,6 @@ test('设置页展示十种应用语言并保存选择', async ({ page }) => {
 
   await select.selectOption('id');
   await expect(select).toHaveValue('id');
-  await expect.poll(() => page.evaluate(() => localStorage.getItem('blot_locale'))).toBe('id');
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('liorui_locale'))).toBe('id');
   await page.screenshot({ path: resolve(evidence, 'language-settings-selected.png'), animations: 'disabled' });
 });

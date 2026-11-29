@@ -1,6 +1,6 @@
-# BuildUI
+# LiorUI
 
-> **Código constrói tudo.** BuildUI é um espaço de trabalho desktop local-first para transformar ideias, referências e conversas em protótipos de projetos funcionais.
+> **Código constrói tudo.** LiorUI é um espaço de trabalho desktop local-first para transformar ideias, referências e conversas em protótipos de projetos funcionais.
 
 [English](README.md) · [中文](README.zh-CN.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Français](README.fr.md) · [日本語](README.ja.md)
 
@@ -8,7 +8,7 @@
 
 ### macOS — Homebrew (recomendado)
 
-O BuildUI é distribuído como um Homebrew Cask. Instale ou atualize pelo Terminal:
+O LiorUI é distribuído como um Homebrew Cask. Instale ou atualize pelo Terminal:
 
 ```bash
 brew update
@@ -48,19 +48,19 @@ Também é possível usar o instalador do repositório:
 
 Use um pacote publicado quando disponível ou siga as instruções de [build a partir do código-fonte](#build-a-partir-do-código-fonte).
 
-## Por que BuildUI
+## Por que LiorUI
 
-O BuildUI foi criado para a parte visual e rápida da criação de software: descrever uma ideia, definir a direção do produto, gerar um protótipo funcional e refiná-lo com código e preview. Ele ocupa o mesmo espaço de Google Stitch, Bolt.new e v0, mantendo o projeto e o fluxo de trabalho na sua máquina.
+O LiorUI foi criado para a parte visual e rápida da criação de software: descrever uma ideia, definir a direção do produto, gerar um protótipo funcional e refiná-lo com código e preview. Ele ocupa o mesmo espaço de Google Stitch, Bolt.new e v0, mantendo o projeto e o fluxo de trabalho na sua máquina.
 
-O BuildUI **não substitui Claude Code, Cursor nem outros agentes de programação**. Ele é uma camada complementar de prototipagem para quem precisa de um projeto local, preview ao vivo e um caminho curto da intenção visual até o código editável.
+O LiorUI **não substitui Claude Code, Cursor nem outros agentes de programação**. Ele é uma camada complementar de prototipagem para quem precisa de um projeto local, preview ao vivo e um caminho curto da intenção visual até o código editável.
 
 ## Capturas de tela
 
-![Página inicial do BuildUI com plataforma, estilos e modelo](assets/readme/buildui-home.png)
+![Página inicial do LiorUI com plataforma, estilos e modelo](assets/readme/buildui-home.png)
 
 *Comece um protótipo Web, Desktop ou App em um único espaço de trabalho.*
 
-![Catálogo de componentes e ferramentas do BuildUI](assets/readme/buildui-components.png)
+![Catálogo de componentes e ferramentas do LiorUI](assets/readme/buildui-components.png)
 
 *Conecte ferramentas reutilizáveis e recursos de componentes pelo centro de componentes.*
 
@@ -85,7 +85,7 @@ O BuildUI **não substitui Claude Code, Cursor nem outros agentes de programaç�
 1. **Descreva o produto.** Escolha Web, Desktop ou App e descreva o protótipo em linguagem natural.
 2. **Esclareça a intenção.** Responda perguntas opcionais sobre funcionalidades, layout, cores e clima visual.
 3. **Aprove o blueprint.** Revise a direção de design antes de iniciar a implementação.
-4. **Construa no sandbox local.** O BuildUI grava o projeto, instala dependências ausentes, inicia o preview e verifica o código.
+4. **Construa no sandbox local.** O LiorUI grava o projeto, instala dependências ausentes, inicia o preview e verifica o código.
 5. **Refine pela conversa.** Peça outra página, uma interação, uma nova direção visual ou uma alteração em um componente selecionado.
 6. **Extraia e reutilize o estilo.** Salve a linguagem visual como preset para futuros protótipos.
 7. **Revise e exporte.** Confira preview e código, capture uma capa, volte a um snapshot ou exporte o projeto.
@@ -99,7 +99,7 @@ Abra **Settings → Models** para configurar um provedor:
 - **Custom (OpenAI-compatible)** para gateways próprios e proxies compatíveis.
 - **Base URL**, **API key** e **model name** por provedor, com teste de conexão antes de salvar.
 
-O BuildUI não inclui uma chave de modelo. Use suas próprias credenciais e consulte a política de privacidade do provedor escolhido.
+O LiorUI não inclui uma chave de modelo. Use suas próprias credenciais e consulte a política de privacidade do provedor escolhido.
 
 ## Build a partir do código-fonte
 

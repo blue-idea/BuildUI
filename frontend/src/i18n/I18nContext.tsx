@@ -11,8 +11,9 @@ import { ko } from './locales/ko';
 import { ar } from './locales/ar';
 import { id } from './locales/id';
 import { detectLocale, isSupportedLocale } from './localeCatalog';
+import { readMigratedStorage } from '../utils/storage';
 
-const LOCALE_STORAGE_KEY = 'blot_locale';
+const LOCALE_STORAGE_KEY = 'liorui_locale';
 
 const dictionaries: Record<Locale, I18nDictionary> = {
   en,
@@ -60,7 +61,7 @@ export const I18nProvider: React.FC<I18nProviderProps> = ({ children, initialLoc
   const [configuredLocale, setConfiguredLocale] = useState<Locale>(() => {
     if (initialLocale) return initialLocale;
     if (typeof window !== 'undefined') {
-      const persisted = localStorage.getItem(LOCALE_STORAGE_KEY) as Locale | null;
+      const persisted = readMigratedStorage(LOCALE_STORAGE_KEY, '_locale') as Locale | null;
       if (isSupportedLocale(persisted)) {
         return persisted;
       }

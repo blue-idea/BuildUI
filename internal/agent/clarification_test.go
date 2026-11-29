@@ -296,18 +296,18 @@ func testClarifyToBlueprintToBuild(t *testing.T, finish string) {
 			assertProductLocalePrompt(t, system)
 			switch buildAttempts.Add(1) {
 			case 1:
-				writeBuildReplyWithFinish(w, `<dyad-write path="src/App.tsx">export default function App() { return <div>SaaS</div>; }</dyad-write><dyad-write path="src/Dashboard.tsx">truncated`, "length")
+				writeBuildReplyWithFinish(w, `<liorui-write path="src/App.tsx">export default function App() { return <div>SaaS</div>; }</liorui-write><liorui-write path="src/Dashboard.tsx">truncated`, "length")
 			case 2:
 				if !strings.Contains(allMessagesText, `Files already written in this turn: ["src/App.tsx"]`) ||
 					!strings.Contains(allMessagesText, `Write only "src/Dashboard.tsx"`) || len(req.Tools) != 0 {
 					t.Error("continuation should preserve the completed file and focus on the interrupted file without a new lookup")
 				}
-				writeBuildReply(w, `<dyad-write path="src/Dashboard.tsx">export default function Dashboard() { return <main>Dashboard</main>; }</dyad-write>`)
+				writeBuildReply(w, `<liorui-write path="src/Dashboard.tsx">export default function Dashboard() { return <main>Dashboard</main>; }</liorui-write>`)
 			default:
 				if !strings.Contains(allMessagesText, `Write only "src/Settings.tsx"`) {
 					t.Error("continuation should move to the next required file")
 				}
-				writeBuildReply(w, `<dyad-write path="src/Settings.tsx">export default function Settings() { return <main>Settings</main>; }</dyad-write>`)
+				writeBuildReply(w, `<liorui-write path="src/Settings.tsx">export default function Settings() { return <main>Settings</main>; }</liorui-write>`)
 			}
 		}
 	}))
@@ -405,7 +405,7 @@ func writeLocaleScaffoldMarker(t *testing.T, root string) {
 // v35.REQ-001-AC-004、v35.REQ-002-AC-001：重新组装提示词时仍独立保留两种语言。
 func assertProductLocalePrompt(t *testing.T, system string) {
 	t.Helper()
-	if !strings.Contains(system, "BuildUI conversation language: English") || !strings.Contains(system, `["en","fr","ja"]`) {
+	if !strings.Contains(system, "LiorUI conversation language: English") || !strings.Contains(system, `["en","fr","ja"]`) {
 		t.Errorf("missing separate conversation and product languages: %s", system)
 	}
 }

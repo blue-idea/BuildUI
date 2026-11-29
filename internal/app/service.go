@@ -234,7 +234,7 @@ func (s *AppService) CreateApp(ctx context.Context, req CreateAppRequest) (*Crea
 	}
 	registered = true
 	if _, err := db.NewVersionRepository(s.db).Create(ctx, &db.VersionEntity{
-		AppID: appID, CommitHash: commitHash, Message: "Initial commit from Blot scaffold", CreatedAt: now,
+		AppID: appID, CommitHash: commitHash, Message: "Initial commit from LiorUI scaffold", CreatedAt: now,
 	}); err != nil {
 		return nil, err
 	}
@@ -476,8 +476,8 @@ func (s *AppService) initGitRepository(targetDir string) (string, error) {
 	}
 
 	// 配置本地 user.name / user.email 防御全局未配置 Git 的环境
-	_ = sysutil.Command("git", "-C", targetDir, "config", "user.name", "Blot-UI").Run()
-	_ = sysutil.Command("git", "-C", targetDir, "config", "user.email", "blot@local").Run()
+	_ = sysutil.Command("git", "-C", targetDir, "config", "user.name", "LiorUI").Run()
+	_ = sysutil.Command("git", "-C", targetDir, "config", "user.email", "liorui@local").Run()
 
 	// git add -A
 	addCmd := sysutil.Command("git", "add", "-A")
@@ -486,8 +486,8 @@ func (s *AppService) initGitRepository(targetDir string) (string, error) {
 		return "", fmt.Errorf("git add failed: %w", err)
 	}
 
-	// git commit -m "Initial commit from Blot scaffold"
-	commitCmd := sysutil.Command("git", "commit", "-m", "Initial commit from Blot scaffold")
+	// git commit -m "Initial commit from LiorUI scaffold"
+	commitCmd := sysutil.Command("git", "commit", "-m", "Initial commit from LiorUI scaffold")
 	commitCmd.Dir = targetDir
 	if out, err := commitCmd.CombinedOutput(); err != nil {
 		return "", fmt.Errorf("git commit failed: %w (%s)", err, strings.TrimSpace(string(out)))

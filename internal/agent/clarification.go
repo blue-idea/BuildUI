@@ -41,7 +41,7 @@ STRICT EXCLUSIONS:
 }
 Rules:
 - Include exactly one "multi_choice" question with id "project_pages", category "ui", and "allowCustom": true. Ask which pages to generate and offer concrete page or screen names inferred from the user's project and target platform. Do not offer fixed page-count or navigation-mode options.
-- Do not generate a language selection question; BuildUI inserts one when the project supports it.
+- Do not generate a language selection question; LiorUI inserts one when the project supports it.
 - Each question must have a unique id.
 - Allowed question types: "single_choice", "multi_choice", "text". Prefer "single_choice" or "multi_choice" with 3-4 concrete, mutually helpful options, and set "allowCustom": true so users can optionally add details.
 - Do not write code, tool tags, or install dependencies.`

@@ -436,7 +436,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
 
             <div className="px-2 py-1 text-[11px] text-slate-400 dark:text-zinc-500 font-mono">
-              BuildUI v{currentVersion}
+              LiorUI v{currentVersion}
             </div>
           </aside>
 
@@ -977,7 +977,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           </div>
                           <div className="flex items-center gap-2 mt-1">
                             <span className="text-base font-bold text-slate-900 dark:text-zinc-100">
-                              BuildUI
+                              LiorUI
                             </span>
                             <span
                               data-testid="current-version-badge"

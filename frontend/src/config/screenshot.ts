@@ -2,7 +2,7 @@
  * 项目封面截图集中配置常量
  */
 
-export const PROJECT_THUMBNAILS_STORAGE_KEY = 'blot_project_thumbnails';
+export const PROJECT_THUMBNAILS_STORAGE_KEY = 'liorui_project_thumbnails';
 
 export const SCREENSHOT_DEFAULT_WIDTH = 1280;
 export const SCREENSHOT_DEFAULT_HEIGHT = 800;

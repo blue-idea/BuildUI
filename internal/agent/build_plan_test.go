@@ -131,7 +131,7 @@ func TestPlannedHomepageEditRetriesInvalidPlan(t *testing.T) {
 						http.Error(w, "Expected only the planned component source", http.StatusBadRequest)
 						return
 					}
-					reply = fmt.Sprintf(`<dyad-write path="%s">%s</dyad-write>`, header, after)
+					reply = fmt.Sprintf(`<liorui-write path="%s">%s</liorui-write>`, header, after)
 				}
 				writeBuildReply(w, reply)
 			}))
@@ -225,13 +225,13 @@ func TestStagedSaaSBuildResumesAfterAServiceRestart(t *testing.T) {
 			reply = `{"objective":"Build the SaaS landing page","steps":[{"title":"Landing page","goal":"Build the page shell","files":["src/App.tsx"]},{"title":"Pricing","goal":"Add pricing cards","files":["src/Prices.ts","src/Pricing.tsx"],"read":["src/App.tsx"]},{"title":"Free trial","goal":"Add trial signup and wire the page","files":["src/Trial.tsx","src/App.tsx"],"read":["src/Pricing.tsx"]}]}`
 		case strings.Contains(last, "Current build step 1/3"):
 			calls <- "shell"
-			reply = `<dyad-write path="src/App.tsx">export default function App() { return "SaaS shell"; }</dyad-write>`
+			reply = `<liorui-write path="src/App.tsx">export default function App() { return "SaaS shell"; }</liorui-write>`
 		case strings.Contains(last, "Current build step 2/3"):
 			calls <- "pricing"
 			if pricingAttempts.Add(1) == 1 {
 				w.Header().Set("Content-Type", "text/event-stream")
 				delta, _ := json.Marshal(map[string]any{"choices": []any{map[string]any{"delta": map[string]string{
-					"content": `<dyad-write path="src/Prices.ts">export const starter = 19;</dyad-write><dyad-write path="src/Pricing.tsx">unfinished`,
+					"content": `<liorui-write path="src/Prices.ts">export const starter = 19;</liorui-write><liorui-write path="src/Pricing.tsx">unfinished`,
 				}}}})
 				fmt.Fprintf(w, "data: %s\n\n", delta)
 				return
@@ -242,10 +242,10 @@ func TestStagedSaaSBuildResumesAfterAServiceRestart(t *testing.T) {
 				http.Error(w, "Missing completed stage source", http.StatusBadRequest)
 				return
 			}
-			reply = `<dyad-write path="src/Pricing.tsx">export { starter as price } from "./Prices";</dyad-write>`
+			reply = `<liorui-write path="src/Pricing.tsx">export { starter as price } from "./Prices";</liorui-write>`
 		case strings.Contains(last, "Current build step 3/3"):
 			calls <- "trial"
-			reply = `<dyad-write path="src/Trial.tsx">export const trial = "Start free trial";</dyad-write><dyad-write path="src/App.tsx">import { price } from "./Pricing"; import { trial } from "./Trial"; export default function App() { return trial + price; }</dyad-write>`
+			reply = `<liorui-write path="src/Trial.tsx">export const trial = "Start free trial";</liorui-write><liorui-write path="src/App.tsx">import { price } from "./Pricing"; import { trial } from "./Trial"; export default function App() { return trial + price; }</liorui-write>`
 		case strings.Contains(last, "TypeScript compilation failed"):
 			calls <- "repair"
 			if repairAttempts.Add(1) == 1 {
@@ -256,7 +256,7 @@ func TestStagedSaaSBuildResumesAfterAServiceRestart(t *testing.T) {
 				http.Error(w, "Missing affected source or local imports", http.StatusBadRequest)
 				return
 			}
-			reply = `<dyad-write path="src/App.tsx">import { price } from "./Pricing"; import { trial } from "./Trial"; export default function App() { return trial + String(price); }</dyad-write>`
+			reply = `<liorui-write path="src/App.tsx">import { price } from "./Pricing"; import { trial } from "./Trial"; export default function App() { return trial + String(price); }</liorui-write>`
 		default:
 			calls <- "unexpected"
 			http.Error(w, "Expected a build plan or a single build step", http.StatusBadRequest)

@@ -109,13 +109,14 @@
   }
 
   function describe(target) {
-    const marked = target.closest('[data-buildui-source], [data-dyad-id]');
-    const source = marked?.getAttribute('data-buildui-source') ?? marked?.getAttribute('data-dyad-id') ?? '';
+    const marked = target.closest('[data-liorui-id], [data-buildui-source]');
+    const source = marked?.getAttribute('data-liorui-id') ?? marked?.getAttribute('data-buildui-source') ?? '';
+    const tagName = marked?.getAttribute('data-liorui-name') ?? marked?.getAttribute('data-buildui-tag') ?? target.tagName.toLowerCase();
     const element = marked ?? target;
     return {
       element,
       source,
-      tagName: marked?.getAttribute('data-buildui-tag') ?? target.tagName.toLowerCase(),
+      tagName,
       rect: element.getBoundingClientRect(),
     };
   }

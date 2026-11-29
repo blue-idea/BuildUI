@@ -116,7 +116,7 @@ func TestRemediation_BuildPrompt(t *testing.T) {
 	if !strings.Contains(prompt, "TS2322") {
 		t.Errorf("prompt missing TS error code")
 	}
-	if !strings.Contains(prompt, "<dyad-write") {
+	if !strings.Contains(prompt, "<liorui-write") {
 		t.Errorf("prompt missing instruction on how to write fixed files")
 	}
 }

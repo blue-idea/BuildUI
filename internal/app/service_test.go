@@ -75,7 +75,7 @@ func TestCreateAppRequiresCommunityConsent(t *testing.T) {
 	svc := app.NewAppService(db.NewAppRepository(database), database)
 	root := t.TempDir()
 	svc.SetWorkspaceRoot(root)
-	_, err = svc.CreateApp(ctx, app.CreateAppRequest{Name: "Angular", TemplateID: "jeff-kazzee/dyad-template-angular"})
+	_, err = svc.CreateApp(ctx, app.CreateAppRequest{Name: "Angular", TemplateID: "jeff-kazzee/liorui-template-angular"})
 	if err == nil || !strings.Contains(err.Error(), "Accept the community code notice") {
 		t.Fatalf("expected community consent requirement, got %v", err)
 	}
@@ -99,7 +99,7 @@ func TestAppService_CreateApp(t *testing.T) {
 	svc := app.NewAppService(appRepo, database)
 
 	// 2. 准备临时测试目录
-	tempDir, err := os.MkdirTemp("", "blot-test-app-*")
+	tempDir, err := os.MkdirTemp("", "liorui-test-app-*")
 	if err != nil {
 		t.Fatalf("failed to create temp dir: %v", err)
 	}
@@ -243,7 +243,7 @@ func TestAppService_RunAppAndStopApp(t *testing.T) {
 	appRepo := db.NewAppRepository(database)
 	svc := app.NewAppService(appRepo, database)
 
-	tempDir, err := os.MkdirTemp("", "blot-test-runapp-*")
+	tempDir, err := os.MkdirTemp("", "liorui-test-runapp-*")
 	if err != nil {
 		t.Fatalf("failed to create temp dir: %v", err)
 	}
