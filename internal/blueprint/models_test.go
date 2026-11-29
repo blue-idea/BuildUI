@@ -6,12 +6,12 @@ import (
 )
 
 func TestQuestionnaire_ValidateCount(t *testing.T) {
-	for _, count := range []int{5, 6, 10, 11} {
+	for _, count := range []int{4, 5, 6, 7, 8} {
 		q := Questionnaire{Questions: make([]QuestionItem, count)}
 		for i := range q.Questions {
 			q.Questions[i] = QuestionItem{Question: fmt.Sprintf("Clarification %d?", i+1)}
 		}
-		if err := q.Validate(); (err == nil) != (count >= 6 && count <= 10) {
+		if err := q.Validate(); (err == nil) != (count >= 5 && count <= 7) {
 			t.Errorf("unexpected validation result for %d questions: %v", count, err)
 		}
 	}

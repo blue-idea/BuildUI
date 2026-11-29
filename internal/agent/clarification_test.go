@@ -65,7 +65,6 @@ func TestStreamClarification_ScopeLocaleRetryAndPersistence(t *testing.T) {
 				{"id": "q1", "category": "features", "question": "核心页面需要包含哪些功能模块？", "type": "multi_choice", "options": ["今日打卡看板", "习惯连击日历", "数据统计图表"], "allowCustom": true},
 				{"id": "q2", "category": "ui", "question": "偏好哪种界面布局风格？", "type": "single_choice", "options": ["极简卡片流", "侧栏工作台"], "allowCustom": true},
 				{"id": "q3", "category": "palette", "question": "希望采用什么主色调氛围？", "type": "single_choice", "options": ["柔和森林绿", "暖阳琥珀橙"], "allowCustom": true},
-				{"id": "q4", "category": "features", "question": "怎样提醒打卡？", "type": "text"},
 				{"id": "project_pages", "category": "ui", "question": "需要哪些页面？", "type": "multi_choice", "options": ["打卡首页", "习惯统计"]}
 			]
 		}`+"\n```")
@@ -103,7 +102,7 @@ func TestStreamClarification_ScopeLocaleRetryAndPersistence(t *testing.T) {
 		!strings.Contains(seenSystem, "features") ||
 		!strings.Contains(seenSystem, "palette") ||
 		!strings.Contains(seenSystem, "project_pages") ||
-		!strings.Contains(seenSystem, "5 to 9") ||
+		!strings.Contains(seenSystem, "4 to 6") ||
 		!strings.Contains(seenSystem, "Do NOT ask about technical architecture") {
 		t.Fatalf("clarification system prompt missing expected guardrails:\n%s", seenSystem)
 	}
@@ -127,16 +126,16 @@ func TestStreamClarification_ScopeLocaleRetryAndPersistence(t *testing.T) {
 			}
 		}
 	}
-	if gotClarification == nil || len(gotClarification.Questions) != 6 || gotClarification.ChatID != chatID {
+	if gotClarification == nil || len(gotClarification.Questions) != 5 || gotClarification.ChatID != chatID {
 		t.Fatalf("expected page structure and product language questions, got %+v", gotClarification)
 	}
-	pages := gotClarification.Questions[4]
+	pages := gotClarification.Questions[3]
 	if pages.ID != "project_pages" || pages.Type != "multi_choice" || !pages.AllowCustom || pages.Question != "需要生成哪些页面？" ||
 		strings.Join(pages.Options, ",") != "打卡首页,习惯统计" {
 		t.Fatalf("expected localized project-specific page choices, got %+v", pages)
 	}
 	// v35.REQ-001-AC-002：系统补齐本地化的可选语言多选题。
-	languages := gotClarification.Questions[5]
+	languages := gotClarification.Questions[4]
 	if languages.ID != "product_languages" || languages.Type != "multi_choice" || !languages.AllowCustom || !strings.Contains(languages.Question, "英文") {
 		t.Fatalf("missing localized product languages question: %+v", languages)
 	}
@@ -365,19 +364,18 @@ func TestDecodeClarificationNormalizesJapanesePages(t *testing.T) {
 		{"id":"page_structure","question":"Single-page or multi-page?","options":["Single page","Multi page"]},
 		{"id":"q1","question":"優先する機能は？"},
 		{"id":"q2","question":"通知の頻度は？"},
-		{"id":"q3","question":"好みの配色は？"},
-		{"id":"q4","question":"表示する指標は？"}
+		{"id":"q3","question":"好みの配色は？"}
 	]}`
 	q, err := decodeClarification(raw, "ja", true)
-	if err != nil || len(q.Questions) != 6 {
-		t.Fatalf("expected six questions including the system language question, got %+v, %v", q, err)
+	if err != nil || len(q.Questions) != 5 {
+		t.Fatalf("expected five questions including the system language question, got %+v, %v", q, err)
 	}
 	if page := q.Questions[0]; page.Question != "どのページを生成しますか？" ||
 		!page.AllowCustom || strings.Join(page.Options, ",") != "ダッシュボード,習慣の統計" {
 		t.Fatalf("expected localized project-specific choices, got %+v", page)
 	}
 	if _, err := decodeClarification(raw, "ja", false); err == nil {
-		t.Fatal("expected rejection when removing the legacy question leaves fewer than six questions")
+		t.Fatal("expected rejection when removing the legacy question leaves fewer than five questions")
 	}
 	if _, err := decodeClarification(strings.Replace(raw, "page_structure", "q5", 1), "ja", false); err == nil {
 		t.Fatal("expected legacy page-mode question to be filtered even without the legacy ID")

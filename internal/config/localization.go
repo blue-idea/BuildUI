@@ -9,8 +9,8 @@ const (
 )
 
 const (
-	ClarificationMinQuestions = 6
-	ClarificationMaxQuestions = 10
+	ClarificationMinQuestions = 5
+	ClarificationMaxQuestions = 7
 )
 
 // ClarificationCopy 保存由系统控制的题干，候选页面由模型按项目需求生成。
