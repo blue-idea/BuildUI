@@ -26,10 +26,11 @@ import { ModelSelector } from './ModelSelector';
 import type { AttachmentItem } from '../App';
 import type { ProjectPlatform } from './AppDrawer';
 import type { ThemePreset } from './ThemeSelector';
+import './HomeGuideView.css';
 
 export type AppCategory = ProjectPlatform;
 
-const presetPopoverClass = 'absolute bottom-11 right-0 z-50 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 text-left shadow-xl dark:border-zinc-700/80 dark:bg-zinc-900';
+const presetPopoverClass = 'home-guide__popover absolute bottom-11 end-0 z-50 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 text-start shadow-xl dark:border-zinc-700/80 dark:bg-zinc-900';
 const presetRowClass = (selected: boolean) => `flex cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs transition-colors ${selected
   ? 'bg-blue-50/90 font-medium text-blue-600 dark:bg-blue-950/45 dark:text-blue-400'
   : 'text-slate-800 hover:bg-slate-100/80 dark:text-zinc-200 dark:hover:bg-zinc-800/80'
@@ -463,65 +464,26 @@ export const HomeGuideView: React.FC<HomeGuideViewProps> = ({
   };
 
   return (
-    <div className="relative isolate flex-1 h-full overflow-x-hidden overflow-y-auto bg-gradient-to-b from-[#f8fbff] via-[#f3f7fc] to-[#ebf1fa] dark:from-[#080a0f] dark:via-[#0b0e16] dark:to-[#07090e] text-slate-800 dark:text-zinc-100 flex flex-col items-center justify-center px-6 py-12 transition-colors select-none">
-      {/* 纯装饰性艺术画布背景层：建筑细线网格、有机极光光晕与雕塑感几何轨道 */}
-      <div
-        data-testid="home-artistic-backdrop"
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-      >
-        {/* 建筑感极细网格 + 中心径向渐变消融 */}
-        <div className="home-art-grid absolute inset-0" />
-
-        {/* 顶部柔光天幕光带 */}
-        <div className="absolute -top-32 left-1/2 h-72 w-[46rem] -translate-x-1/2 rounded-full bg-gradient-to-r from-sky-200/35 via-blue-200/45 to-cyan-200/30 dark:from-blue-600/15 dark:via-sky-500/15 dark:to-cyan-500/10 blur-3xl" />
-
-        {/* 流动极光光晕球 A（左上） */}
-        <div className="home-orb-a absolute -left-24 top-[12%] h-[28rem] w-[28rem] rounded-full bg-gradient-to-br from-sky-300/35 via-blue-200/25 to-transparent dark:from-blue-600/20 dark:via-sky-500/10 dark:to-transparent blur-3xl" />
-
-        {/* 流动极光光晕球 B（右下） */}
-        <div className="home-orb-b absolute -right-24 bottom-[8%] h-[30rem] w-[30rem] rounded-full bg-gradient-to-tl from-cyan-300/30 via-blue-300/25 to-transparent dark:from-cyan-500/15 dark:via-blue-600/15 dark:to-transparent blur-3xl" />
-
-        {/* 流动极光光晕球 C（中景温润微光，烘托主输入卡片纵深） */}
-        <div className="home-orb-c absolute left-1/2 top-[48%] h-[22rem] w-[42rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-r from-blue-200/25 via-white/50 to-sky-200/25 dark:from-blue-500/10 dark:via-sky-400/10 dark:to-cyan-500/10 blur-3xl" />
-
-        {/* 雕塑感精密几何轨道光环（外环） */}
-        <div className="home-orbit-slow absolute left-1/2 top-1/2 h-[44rem] w-[44rem] rounded-full border border-slate-900/[0.045] dark:border-white/[0.05]">
-          <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-blue-500/45 dark:bg-blue-400/55 shadow-[0_0_12px_rgba(37,99,235,0.45)]" />
-          <span className="absolute -bottom-0.5 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-sky-400/45 dark:bg-sky-300/45" />
-        </div>
-
-        {/* 雕塑感精密几何轨道光环（内环） */}
-        <div className="home-orbit-reverse absolute left-1/2 top-1/2 h-[30rem] w-[30rem] rounded-full border border-dashed border-blue-900/[0.055] dark:border-sky-200/[0.06]">
-          <span className="absolute top-1/2 -right-1 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-cyan-500/50 dark:bg-cyan-300/55 shadow-[0_0_10px_rgba(6,182,212,0.45)]" />
-        </div>
+    <main className="home-guide">
+      {/* 装饰层限制在首页中部，滚动时不会覆盖窗口栏和导航栏。 */}
+      <div data-testid="home-artistic-backdrop" aria-hidden="true" className="home-guide__backdrop">
+        <div className="home-guide__grid" />
+        <div className="home-guide__ring home-guide__ring--outer" />
+        <div className="home-guide__ring home-guide__ring--inner" />
       </div>
 
-      <div
-        data-testid="home-center-container"
-        className="relative z-10 max-w-3xl mx-auto w-full flex flex-col items-center gap-7"
-      >
-        <div
-          data-testid="home-title-wrap"
-          className="home-fade-up relative z-0 flex flex-col items-center px-2 text-center bg-transparent"
-        >
-          {/* 穹顶倾泻的圣光光束（纯装饰透明投影，柔和照耀口号） */}
-          <div
-            data-testid="home-sacred-ray"
-            aria-hidden="true"
-            className="home-sacred-ray pointer-events-none absolute -top-40 left-1/2 -z-10 h-64 w-[38rem] max-w-[95vw] blur-xl"
-          />
-          <h1 className="home-sacred-title relative bg-transparent text-center text-balance text-2xl sm:text-[30px] sm:leading-tight font-medium tracking-tight">
-            {t('homeGuide.welcome')}
+      <div data-testid="home-center-container" className="home-guide__content">
+        <div data-testid="home-title-wrap" className="home-guide__hero">
+          <span className="home-guide__brand" dir="ltr" aria-hidden="true">LiorUI</span>
+          <h1 className="home-guide__headline">
+            <span>{t('homeGuide.headline')}</span><br />
+            <span className="home-guide__accent">{t('homeGuide.headlineAccent')}</span>
           </h1>
+          <p className="home-guide__description">{t('homeGuide.description')}</p>
         </div>
 
-        {/* 核心 AI 输入卡片（居中双模液态毛玻璃 + 聚焦柔光轮廓） */}
-        <div className="home-fade-up-delay group/composer relative z-20 mx-auto w-full rounded-[28px] p-[1px] bg-gradient-to-b from-white/90 via-slate-200/80 to-blue-200/55 dark:from-zinc-700/65 dark:via-zinc-800/75 dark:to-blue-500/25 shadow-[0_24px_60px_-24px_rgba(15,23,42,0.16)] dark:shadow-[0_28px_72px_-24px_rgba(0,0,0,0.75)] transition-all duration-300 focus-within:from-blue-400/70 focus-within:via-sky-300/60 focus-within:to-blue-500/60 dark:focus-within:from-blue-500/65 dark:focus-within:via-sky-400/45 dark:focus-within:to-blue-600/55 focus-within:shadow-[0_28px_70px_-20px_rgba(37,99,235,0.22)] dark:focus-within:shadow-[0_30px_80px_-20px_rgba(37,99,235,0.32)]">
-          <div
-            data-testid="home-composer-card"
-            className="relative w-full rounded-[27px] bg-white/75 dark:bg-zinc-900/75 backdrop-blur-2xl p-4 sm:p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-all duration-300 focus-within:bg-white/90 dark:focus-within:bg-zinc-900/88"
-          >
+        <div className="home-guide__frame">
+          <div data-testid="home-composer-card" className="home-guide__card">
             {/* 已选附件缩略条 */}
             {attachments.length > 0 && (
               <div className="flex flex-wrap gap-2 mb-3 p-2 bg-white/80 dark:bg-zinc-800/75 backdrop-blur-md rounded-2xl border border-slate-200/80 dark:border-zinc-700/70">
@@ -557,8 +519,9 @@ export const HomeGuideView: React.FC<HomeGuideViewProps> = ({
                 }
               }}
               placeholder={inputPlaceholder}
+              aria-label={inputPlaceholder}
               rows={3}
-              className="w-full resize-none bg-transparent text-sm sm:text-base text-slate-800 dark:text-zinc-100 placeholder-slate-400/90 dark:placeholder-zinc-500 focus:outline-none leading-relaxed"
+              className="home-guide__input"
             />
             {bridge && (
               <HomePluginPicker
@@ -570,9 +533,9 @@ export const HomeGuideView: React.FC<HomeGuideViewProps> = ({
             )}
 
             {/* 底部操作栏（图标 + 选项卡） */}
-            <div className="flex items-center justify-between pt-4 mt-2 border-t border-slate-200/75 dark:border-zinc-800/80">
+            <div className="home-guide__toolbar">
               {/* 左侧：+ 附件上传图标 与 选项卡（App / Desktop / Web） */}
-              <div className="flex items-center gap-2 relative">
+              <div className="home-guide__platform-actions">
                 {/* 隐藏的文件上传 input */}
                 <input
                   type="file"
@@ -592,16 +555,16 @@ export const HomeGuideView: React.FC<HomeGuideViewProps> = ({
                   title={t('chat.addAttachment')}
                   aria-label={t('chat.addAttachment')}
                   onClick={() => fileInputRef.current?.click()}
-                  className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-slate-200/60 dark:hover:bg-zinc-800/80 transition-colors"
+                  className="home-guide__icon-button"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus aria-hidden="true" className="size-5" />
                 </button>
 
                 {/* 选项卡胶囊控制条：App | Desktop | Web */}
                 <div
                   role="tablist"
                   aria-label="Platform tabs"
-                  className="flex items-center p-1 bg-slate-200/55 dark:bg-zinc-800/75 backdrop-blur-md rounded-full border border-slate-300/50 dark:border-zinc-700/60"
+                  className="home-guide__platforms"
                 >
                   <button
                     type="button"
@@ -609,10 +572,7 @@ export const HomeGuideView: React.FC<HomeGuideViewProps> = ({
                     data-testid="guide-tab-app"
                     aria-selected={category === 'app'}
                     onClick={() => handleCategoryChange('app')}
-                    className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-all duration-200 ${category === 'app'
-                      ? 'bg-white/95 dark:bg-zinc-700/95 text-blue-600 dark:text-blue-300 shadow-xs ring-1 ring-slate-900/5 dark:ring-white/10'
-                      : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
-                      }`}
+                    className="home-guide__platform"
                   >
                     <Smartphone className="w-3.5 h-3.5" />
                     <span>{t('homeGuide.tabApp')}</span>
@@ -624,10 +584,7 @@ export const HomeGuideView: React.FC<HomeGuideViewProps> = ({
                     data-testid="guide-tab-desktop"
                     aria-selected={category === 'desktop'}
                     onClick={() => handleCategoryChange('desktop')}
-                    className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-all duration-200 ${category === 'desktop'
-                      ? 'bg-white/95 dark:bg-zinc-700/95 text-blue-600 dark:text-blue-300 shadow-xs ring-1 ring-slate-900/5 dark:ring-white/10'
-                      : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
-                      }`}
+                    className="home-guide__platform"
                   >
                     <Monitor className="w-3.5 h-3.5" />
                     <span>{t('homeGuide.tabDesktop')}</span>
@@ -639,10 +596,7 @@ export const HomeGuideView: React.FC<HomeGuideViewProps> = ({
                     data-testid="guide-tab-web"
                     aria-selected={category === 'web'}
                     onClick={() => handleCategoryChange('web')}
-                    className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-all duration-200 ${category === 'web'
-                      ? 'bg-white/95 dark:bg-zinc-700/95 text-blue-600 dark:text-blue-300 shadow-xs ring-1 ring-slate-900/5 dark:ring-white/10'
-                      : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
-                      }`}
+                    className="home-guide__platform"
                   >
                     <Globe className="w-3.5 h-3.5" />
                     <span>{t('homeGuide.tabWeb')}</span>
@@ -651,7 +605,7 @@ export const HomeGuideView: React.FC<HomeGuideViewProps> = ({
               </div>
 
               {/* 右侧：模板、设计系统、模型和提交 */}
-              <div className="flex items-center gap-2 relative">
+              <div className="home-guide__generation-actions">
                 <div ref={templatePopoverRef} className="relative flex items-center gap-1">
                   <button
                     type="button"
@@ -664,10 +618,10 @@ export const HomeGuideView: React.FC<HomeGuideViewProps> = ({
                       setCustomTemplateId(customTemplateEnabled ? null : '');
                       setActivePresetPopover(customTemplateEnabled ? null : 'template');
                     }}
-                    className="group flex items-center gap-1.5 rounded-full p-2 text-xs font-medium text-slate-600 hover:bg-slate-200/60 focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-zinc-300 dark:hover:bg-zinc-800/80 transition-colors"
+                    className="home-guide__template-toggle"
                   >
-                    <span aria-hidden="true" className="relative h-4 w-7 shrink-0 rounded-full bg-slate-300 transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-3 after:w-3 after:rounded-full after:bg-white after:transition-transform group-aria-checked:bg-blue-600 group-aria-checked:after:translate-x-3 dark:bg-zinc-700" />
-                    {!customTemplateEnabled && <span className="hidden whitespace-nowrap md:block">{t('homeGuide.customTemplate')}</span>}
+                    <span aria-hidden="true" className="home-guide__switch" />
+                    {!customTemplateEnabled && <span className="home-guide__template-label">{t('homeGuide.customTemplate')}</span>}
                   </button>
                   {customTemplateEnabled && (
                     <button
@@ -682,7 +636,7 @@ export const HomeGuideView: React.FC<HomeGuideViewProps> = ({
                       className="flex items-center gap-1.5 rounded-full bg-blue-50/90 dark:bg-blue-950/45 border border-blue-200/70 dark:border-blue-800/50 p-2 text-blue-600 hover:bg-blue-100/80 dark:text-blue-400 dark:hover:bg-blue-900/50 transition-colors"
                     >
                       <LayoutTemplate aria-hidden="true" className="h-4 w-4 shrink-0" />
-                      <span className="hidden max-w-28 truncate text-[11px] font-medium md:block">{selectedTemplate?.name ?? t('homeGuide.starterTemplate')}</span>
+                      <span className="home-guide__template-label max-w-28 truncate text-[11px] font-medium">{selectedTemplate?.name ?? t('homeGuide.starterTemplate')}</span>
                     </button>
                   )}
                   {customTemplateEnabled && activePresetPopover === 'template' && (
@@ -722,20 +676,21 @@ export const HomeGuideView: React.FC<HomeGuideViewProps> = ({
                     type="button"
                     data-testid="guide-style-btn"
                     title={t('homeGuide.stylePresetsTitle')}
+                    aria-label={t('homeGuide.stylePresetsTitle')}
                     aria-expanded={activePresetPopover === 'style'}
                     aria-haspopup="dialog"
                     aria-controls={activePresetPopover === 'style' ? stylePopoverId : undefined}
                     onClick={() => setActivePresetPopover((current) => current === 'style' ? null : 'style')}
-                    className={`flex items-center gap-1.5 p-2 rounded-full transition-all ${activePreset
+                    className={`home-guide__icon-button ${activePreset
                       ? 'bg-blue-50/90 dark:bg-blue-950/45 border border-blue-200/70 dark:border-blue-800/50 text-blue-600 dark:text-blue-400'
-                      : 'text-slate-500 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-slate-200/60 dark:hover:bg-zinc-800/80'
+                      : ''
                       }`}
                   >
                     <Palette className="w-4 h-4" />
                     {activePreset && (
                       <span
                         data-testid="guide-selected-style-badge"
-                        className="hidden md:inline-flex text-[11px] font-medium pr-1 text-slate-700 dark:text-zinc-300"
+                        className="home-guide__selection-label text-[11px] font-medium text-slate-700 dark:text-zinc-300"
                       >
                         {activePreset.name}
                       </span>
@@ -877,6 +832,7 @@ export const HomeGuideView: React.FC<HomeGuideViewProps> = ({
 
                 {/* 模型选择下拉组件 */}
                 <ModelSelector
+                  className="home-guide__model"
                   value={selectedModel}
                   onChange={onSelectModel}
                   settings={settings}
@@ -890,18 +846,19 @@ export const HomeGuideView: React.FC<HomeGuideViewProps> = ({
                   type="button"
                   data-testid="guide-submit-btn"
                   title={t('homeGuide.enterBuilder')}
+                  aria-label={t('homeGuide.enterBuilder')}
                   onClick={handleStart}
                   disabled={!canStart}
-                  className="group/submit w-8 h-8 rounded-full bg-gradient-to-b from-blue-500 to-blue-600 hover:from-blue-400 hover:to-blue-600 text-white flex items-center justify-center shadow-[0_6px_18px_-4px_rgba(37,99,235,0.55)] hover:shadow-[0_8px_22px_-4px_rgba(37,99,235,0.7)] transition-all duration-200 active:scale-95 enabled:cursor-pointer disabled:opacity-40 shrink-0"
+                  className="home-guide__submit"
                 >
-                  <ArrowUp className="w-4 h-4 stroke-[2.5] transition-transform duration-200 group-hover/submit:-translate-y-0.5" />
+                  <ArrowUp aria-hidden="true" className="size-[22px] stroke-[2.2]" />
                 </button>
               </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 };
 

@@ -10,8 +10,8 @@ test.describe('LiorUI E2E Core Workflow', () => {
     // 固定 E2E 语言，避免运行环境的系统语言改变断言和交互文案。
     await page.addInitScript(() => localStorage.setItem('liorui_locale', 'en'));
     await page.goto('/');
-    await expect(page.getByText('LiorUI', { exact: true })).toBeVisible();
-    await expect(page.getByText(/LiorUI · Define the frame/)).toBeVisible();
+    await expect(page.locator('header').getByText('LiorUI', { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Define the frame/ })).toBeVisible();
     await page.getByTestId('dock-builder').click();
     await expect(page.getByText('Preview', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Reload preview' })).toBeVisible();

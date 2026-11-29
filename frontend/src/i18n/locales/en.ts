@@ -31,7 +31,9 @@ export const en: I18nDictionary = {
     help: 'Help & Feedback',
   },
   homeGuide: {
-    welcome: 'LiorUI · Define the frame, and let the light enter.',
+    headline: 'Define the frame,',
+    headlineAccent: 'and let the light enter.',
+    description: 'Describe your idea in one sentence and LiorUI will design the interface.',
     placeholderWeb: 'What web application shall we design?',
     placeholderDesktop: 'What desktop client shall we design?',
     placeholderApp: 'What native mobile app shall we design?',

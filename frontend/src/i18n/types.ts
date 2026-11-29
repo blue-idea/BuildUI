@@ -31,7 +31,9 @@ export interface I18nDictionary {
     help: string;
   };
   homeGuide: {
-    welcome: string;
+    headline: string;
+    headlineAccent: string;
+    description: string;
     placeholderWeb: string;
     placeholderDesktop: string;
     placeholderApp: string;

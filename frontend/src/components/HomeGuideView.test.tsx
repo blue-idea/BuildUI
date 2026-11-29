@@ -3,11 +3,12 @@ import { describe, it, expect, vi } from 'vitest';
 import { HomeGuideView } from './HomeGuideView';
 import { ThemeProvider } from '../context/ThemeContext';
 import { I18nProvider } from '../i18n/I18nContext';
+import type { Locale } from '../i18n/types';
 
-const renderWithProviders = (ui: React.ReactElement) => {
+const renderWithProviders = (ui: React.ReactElement, locale?: Locale) => {
   return render(
     <ThemeProvider>
-      <I18nProvider>{ui}</I18nProvider>
+      <I18nProvider initialLocale={locale}>{ui}</I18nProvider>
     </ThemeProvider>
   );
 };
@@ -494,52 +495,27 @@ describe('HomeGuideView - Minimalist Icon & Tab Guided Studio', () => {
     expect(screen.getByTestId('preset-badge-style-web-saas')).toBeDefined();
   });
 
-  it('renders non-interactive artistic backdrop with motion layers and frosted glass composer', () => {
-    renderWithProviders(<HomeGuideView onStartBuilding={vi.fn()} />);
+  // v1.REQ-006-AC-004：首页中部沿用当前语言和阅读方向。
+  it.each([
+    ['en', 'Define the frame,', 'and let the light enter.', 'Describe your idea in one sentence', 'ltr'],
+    ['zh', '你定义边界，', '光便落入其中。', '用一句话描述', 'ltr'],
+    ['ar', 'حدّد الإطار،', 'ودَع النور يدخل.', 'صِف فكرتك في جملة واحدة', 'rtl'],
+  ] as const)('在 %s 中呈现本地化标题、说明和输入标签', (locale, title, accent, description, direction) => {
+    renderWithProviders(<HomeGuideView onStartBuilding={vi.fn()} />, locale);
 
-    // 验证纯装饰性艺术背景层存在且不阻挡交互与辅助技术
-    const backdrop = screen.getByTestId('home-artistic-backdrop');
-    expect(backdrop.getAttribute('aria-hidden')).toBe('true');
-    expect(backdrop.className).toContain('pointer-events-none');
-    expect(backdrop.innerHTML).toContain('home-art-grid');
-    expect(backdrop.innerHTML).toContain('home-orb-a');
-    expect(backdrop.innerHTML).toContain('home-orbit-slow');
-
-    // 验证主创作卡片具备双模毛玻璃材质与优雅入场动效
-    const composer = screen.getByTestId('home-composer-card');
-    expect(composer.className).toContain('backdrop-blur-2xl');
-    expect(composer.className).toContain('bg-white/75');
-    expect(composer.className).toContain('dark:bg-zinc-900/75');
-
-    // 验证首页口号结合应用名称且随语言一致，同时标题与表单居中排版
     const heading = screen.getByRole('heading', { level: 1 });
-    expect(heading.textContent).toBe('LiorUI · Define the frame, and let the light enter.');
-    expect(heading.className).toContain('text-center');
-    expect(heading.className).toContain('home-sacred-title');
-
-    // 验证标题上方横线已移除，并渲染纯装饰性圣光光束层且文字容器背景透明
-    const titleWrap = screen.getByTestId('home-title-wrap');
-    expect(titleWrap.className).toContain('bg-transparent');
-    expect(titleWrap.querySelector('span.h-1')).toBeNull();
-
-    const sacredRay = screen.getByTestId('home-sacred-ray');
-    expect(sacredRay.getAttribute('aria-hidden')).toBe('true');
-    expect(sacredRay.className).toContain('pointer-events-none');
-
-    const centerContainer = screen.getByTestId('home-center-container');
-    expect(centerContainer.className).toContain('items-center');
-    expect(centerContainer.className).toContain('mx-auto');
+    expect(heading.querySelector('span')?.textContent).toBe(title);
+    expect(heading.querySelector('span:last-child')?.textContent).toBe(accent);
+    expect(screen.getByText(description, { exact: false })).toBeDefined();
+    const placeholder = screen.getByTestId('guide-user-input').getAttribute('placeholder');
+    expect(screen.getByRole('textbox', { name: placeholder ?? '' })).toBeDefined();
+    expect(document.documentElement.dir).toBe(direction);
+    expect(screen.getByTestId('home-artistic-backdrop').getAttribute('aria-hidden')).toBe('true');
   });
 
   it('keeps design system preset popover above the hero title with a valid opaque surface', () => {
     renderWithProviders(<HomeGuideView onStartBuilding={vi.fn()} />);
 
-    const titleWrap = screen.getByTestId('home-title-wrap');
-    const composerOuter = screen.getByTestId('home-composer-card').parentElement;
-    expect(titleWrap.className).toContain('z-0');
-    expect(composerOuter?.className).toContain('z-20');
-
-    // 打开设计系统预设菜单
     fireEvent.click(screen.getByTestId('guide-style-btn'));
     const popover = screen.getByRole('dialog', { name: 'Design Presets' });
 
