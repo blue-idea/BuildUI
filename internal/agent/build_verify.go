@@ -166,6 +166,9 @@ func (s *ChatService) repairBuildProblems(ctx context.Context, chatID int64, roo
 	if err != nil {
 		return err
 	}
+	// 编译诊断与源码已提供修复依据，避免设计检索反复打断纠错请求。
+	request.Tools = nil
+	request.ToolInstructions = ""
 	byFile := make(map[string][]tsc.DiagnosticItem)
 	var affected []string
 	for _, problem := range problems {

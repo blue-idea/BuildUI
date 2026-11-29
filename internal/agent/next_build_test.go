@@ -17,7 +17,9 @@ import (
 	"buildui/internal/config"
 	"buildui/internal/db"
 	"buildui/internal/llm"
+	"buildui/internal/plugins"
 	"buildui/internal/verification/tsc"
+	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
 func TestParseNextBuildDiagnostics(t *testing.T) {
@@ -89,10 +91,30 @@ func TestNextBuildGenerationRepairsCompileFailure(t *testing.T) {
 	if err := bps.ApproveBlueprint(ctx, chatID); err != nil {
 		t.Fatal(err)
 	}
+	pluginStore, err := plugins.NewService(database, t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	mcpServer := mcp.NewServer(&mcp.Implementation{Name: "Design references", Version: "1"}, nil)
+	mcpServer.AddTool(&mcp.Tool{Name: "search_sites", InputSchema: map[string]string{"type": "object"}}, func(context.Context, *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+		return &mcp.CallToolResult{}, nil
+	})
+	mcpHTTP := httptest.NewServer(mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return mcpServer }, nil))
+	defer mcpHTTP.Close()
+	plugin, err := pluginStore.Save(ctx, plugins.Input{Name: "Awwwards", Transport: "http", Endpoint: mcpHTTP.URL, Enabled: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := pluginStore.SetToolPermission(ctx, plugin.ID, "search_sites", true); err != nil {
+		t.Fatal(err)
+	}
 
 	var repairs atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		var request llm.ChatRequest
+		var request struct {
+			llm.ChatRequest
+			ToolDefinitions []json.RawMessage `json:"tools"`
+		}
 		if err := json.NewDecoder(r.Body).Decode(&request); err != nil || len(request.Messages) < 2 {
 			http.Error(w, "Invalid request", http.StatusBadRequest)
 			return
@@ -105,9 +127,15 @@ func TestNextBuildGenerationRepairsCompileFailure(t *testing.T) {
 		case strings.Contains(last, "Current build step"):
 			writeBuildReply(w, fmt.Sprintf(`<dyad-write path="%s">export default function Home() { const value: number = "broken"; return <main>{value}</main>; }</dyad-write>`, config.NextTemplatePage))
 		case strings.Contains(last, "Build the Next.js dashboard"):
+			if len(request.ToolDefinitions) != 1 {
+				t.Error("generation should receive the selected plugin")
+			}
 			writeBuildReply(w, fmt.Sprintf(`<dyad-write path="%s">export default function Home() { const value: number = "broken"; return <main>{value}</main>; }</dyad-write>`, config.NextTemplatePage))
 		case strings.Contains(last, "Next.js compilation failed"):
 			repairs.Add(1)
+			if len(request.ToolDefinitions) != 0 || strings.Contains(system, "Use the selected plugins") {
+				t.Error("compiler repair should use local diagnostics without a new design lookup")
+			}
 			writeBuildReply(w, fmt.Sprintf(`<dyad-write path="%s">export default function Home() { const value: number = 1; return <main>{value}</main>; }</dyad-write>`, config.NextTemplatePage))
 		default:
 			http.Error(w, "Missing Next.js repair request", http.StatusBadRequest)
@@ -119,8 +147,9 @@ func TestNextBuildGenerationRepairsCompileFailure(t *testing.T) {
 	}
 	service := testBuildService(database)
 	service.SetBuildProblems(tsc.NewProblemsService(apps, nil))
+	service.SetPlugins(pluginStore)
 
-	if err := service.StreamChat(ctx, StreamChatRequest{ChatID: chatID, Mode: "edit", Prompt: "Build the Next.js dashboard"}); err != nil {
+	if err := service.StreamChat(ctx, StreamChatRequest{ChatID: chatID, Mode: "edit", Prompt: "Build the Next.js dashboard", PluginAutomation: &plugins.ProjectAutomation{Enabled: true, PluginIDs: []int64{plugin.ID}}}); err != nil {
 		t.Fatalf("Next.js generation failed: %v", err)
 	}
 	if repairs.Load() != 1 {
