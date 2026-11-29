@@ -9,9 +9,9 @@ const (
 	KeyWindowHeight = "window.height"
 
 	// DefaultWindowWidth 默认窗口宽度
-	DefaultWindowWidth = 1280
+	DefaultWindowWidth = 1462
 	// DefaultWindowHeight 默认窗口高度
-	DefaultWindowHeight = 800
+	DefaultWindowHeight = 1062
 	// DefaultRememberWindowSize 默认记忆窗口大小开关状态
 	DefaultRememberWindowSize = true
 

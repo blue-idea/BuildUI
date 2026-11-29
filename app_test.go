@@ -302,10 +302,10 @@ func TestApp_WindowSizeMemory(t *testing.T) {
 
 	a := NewApp()
 
-	// 1. 数据库未初始化或空配置时，获取初始尺寸应返回默认 1280x800
+	// 1. 数据库未初始化或空配置时，获取初始尺寸应返回默认 1462x1062
 	w, h := a.GetInitialWindowSize()
-	if w != 1280 || h != 800 {
-		t.Fatalf("expected default (1280, 800), got (%d, %d)", w, h)
+	if w != 1462 || h != 1062 {
+		t.Fatalf("expected default (1462, 1062), got (%d, %d)", w, h)
 	}
 
 	// 2. 初始化应用并启动
@@ -333,16 +333,16 @@ func TestApp_WindowSizeMemory(t *testing.T) {
 		t.Fatalf("SaveSettings failed: %v", err)
 	}
 
-	// 6. 当记忆开关关闭时，GetInitialWindowSize 应回退到默认 1280x800
+	// 6. 当记忆开关关闭时，GetInitialWindowSize 应回退到默认 1462x1062
 	w, h = a.GetInitialWindowSize()
-	if w != 1280 || h != 800 {
-		t.Fatalf("expected fallback (1280, 800) when remember disabled, got (%d, %d)", w, h)
+	if w != 1462 || h != 1062 {
+		t.Fatalf("expected fallback (1462, 1062) when remember disabled, got (%d, %d)", w, h)
 	}
 
 	// 7. 当记忆开关关闭时，调用 SaveWindowSize 不应更新尺寸
 	_ = a.SaveWindowSize(1920, 1080)
 	w, h = a.GetInitialWindowSize()
-	if w != 1280 || h != 800 {
-		t.Fatalf("expected still default (1280, 800), got (%d, %d)", w, h)
+	if w != 1462 || h != 1062 {
+		t.Fatalf("expected still default (1462, 1062), got (%d, %d)", w, h)
 	}
 }
