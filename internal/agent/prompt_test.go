@@ -111,3 +111,13 @@ func TestBlueprintPrompt_ContainsVisualAssetsAndDesignDirection(t *testing.T) {
 		t.Errorf("BlueprintPrompt missing visuals assets list prompts (logo, illustration)")
 	}
 }
+
+func TestBlueprintPromptsUseCompactSharedContract(t *testing.T) {
+	for platform, prompt := range map[string]string{"web": BlueprintPrompt, "native": nativeBlueprintPrompt} {
+		for _, rule := range []string{`"pages"`, "one short entry for each selected page or screen", "Describe shared design choices once", "Do not generate translations"} {
+			if !strings.Contains(prompt, rule) {
+				t.Errorf("%s blueprint is missing %q", platform, rule)
+			}
+		}
+	}
+}

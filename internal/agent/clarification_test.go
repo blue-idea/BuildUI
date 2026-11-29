@@ -160,6 +160,12 @@ func TestStreamClarification_ScopeLocaleRetryAndPersistence(t *testing.T) {
 
 // v31.REQ-004：验证澄清 -> 蓝图 -> 规划/构建全链路不丢失 Plugin 与设计系统预设提示词注入，且遵守语言设置。
 func TestClarifyToBlueprintToBuild_PreservesPluginsAndDesignSystem(t *testing.T) {
+	for _, finish := range []string{"length", "stop", "empty"} {
+		t.Run(finish, func(t *testing.T) { testClarifyToBlueprintToBuild(t, finish) })
+	}
+}
+
+func testClarifyToBlueprintToBuild(t *testing.T, finish string) {
 	ctx := context.Background()
 	root := t.TempDir()
 	writeLocaleScaffoldMarker(t, root)
@@ -263,11 +269,18 @@ func TestClarifyToBlueprintToBuild_PreservesPluginsAndDesignSystem(t *testing.T)
 			if !strings.Contains(system, "requestedLocales") || !strings.Contains(allMessagesText, "Japanese interface support") {
 				t.Errorf("blueprint prompt does not preserve explicit product language requirements")
 			}
-			if blueprintAttempts.Add(1) == 1 || req.MaxTokens <= config.ModelBlueprintMaxTokens {
-				writeBuildReplyWithFinish(w, `{"appName":"SaaS Studio","designDirection":"cut off`, "length")
+			if blueprintAttempts.Add(1) == 1 {
+				if finish == "empty" {
+					writeBuildReply(w, "")
+					return
+				}
+				writeBuildReplyWithFinish(w, `{"appName":"SaaS Studio","designDirection":"cut off`, finish)
 				return
 			}
-			writeBuildReply(w, `{"appName":"SaaS Studio","designDirection":"赛博霓虹暗黑仪表盘，含实时看板","primaryColor":"#00ffcc","themeId":"cyberpunk-neon","visuals":[],"requestedLocales":["ja","EN","invalid!","ja"]}`)
+			if (req.MaxTokens > config.ModelBlueprintMaxTokens) != (finish == "length") {
+				t.Errorf("unexpected retry output budget %d after %s", req.MaxTokens, finish)
+			}
+			writeBuildReply(w, `{"appName":"SaaS Studio","designDirection":"赛博霓虹暗黑设计","pages":["实时看板：查看核心指标","团队管理：编辑权限"],"primaryColor":"#00ffcc","themeId":"cyberpunk-neon","visuals":[],"requestedLocales":["ja","EN","invalid!","ja"]}`)
 		default:
 			seenBuild.Store(true)
 			assertProductLocalePrompt(t, system)
@@ -292,7 +305,7 @@ func TestClarifyToBlueprintToBuild_PreservesPluginsAndDesignSystem(t *testing.T)
 
 	if err := db.NewSettingsRepository(database).SetMany(ctx, map[string]string{
 		"llm.base_url": model.URL,
-		"llm.model":    "full-flow-test",
+		"llm.model":    "blueprint-compatible-" + finish,
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -332,6 +345,9 @@ func TestClarifyToBlueprintToBuild_PreservesPluginsAndDesignSystem(t *testing.T)
 	encoded, err := json.Marshal(draft)
 	if err != nil || !strings.Contains(string(encoded), `"appLocales":["en","fr","ja"]`) {
 		t.Fatalf("expected normalized and persisted product languages, got %s, err=%v", encoded, err)
+	}
+	if draft.DesignDirection != "赛博霓虹暗黑设计\n\n- 实时看板：查看核心指标\n- 团队管理：编辑权限" {
+		t.Fatalf("expected shared design and both page outlines in the saved blueprint, got %q", draft.DesignDirection)
 	}
 
 	// 验证生成蓝图后自动清理澄清缓存

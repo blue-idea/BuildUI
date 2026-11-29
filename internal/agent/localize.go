@@ -33,6 +33,11 @@ func localizedProgress(locale, key string, args ...any) string {
 			return "蓝图内容超出长度限制，正在精简重试…"
 		}
 		return "The blueprint reached the model's output limit. Retrying with a shorter blueprint…"
+	case "blueprint_retry_invalid":
+		if isZH {
+			return "蓝图格式无效，正在重新生成…"
+		}
+		return "The blueprint format was invalid. Retrying…"
 	case "model_wait":
 		if isZH {
 			return "正在等待模型响应…"

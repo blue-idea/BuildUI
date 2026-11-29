@@ -19,31 +19,26 @@ import (
 	"buildui/internal/workspace"
 )
 
-const blueprintHeader = `Propose the blueprint for the user's requested app. Reply with only one JSON object, without Markdown fences, using these fields:
+// BlueprintPrompt 规定 Web 和原生应用共用的精简蓝图格式。
+const BlueprintPrompt = `Propose the blueprint for the user's requested app. Reply with only one JSON object, without Markdown fences, using these fields:
 {
   "appName": "...",
   "designDirection": "...",
+  "pages": ["Page name: purpose and main user action"],
   "primaryColor": "#123456",
   "themeId": "default",
-  "visuals": [
-`
-
-const blueprintFooter = `  ]
+  "visuals": []
 }
-Do not write code or install dependencies. Approval is required before implementation.`
+Describe shared design choices once in designDirection. In pages, write one short entry for each selected page or screen, keeping all selected pages. If the user left the page list open, list only the pages needed for the core flow. Keep navigation and visual decisions concise.
+List at most three essential visual assets. Each asset has id, type (logo, illustration, photo, icon, or background), a short description, and a short prompt. Use an empty visuals array if none are needed.
+Do not generate translations, production copy, implementation details, or code. Approval is required before implementation.`
 
-// BlueprintPrompt 规定蓝图 JSON 格式并提供 Web 视觉素材示例。
-const BlueprintPrompt = blueprintHeader + `
-    {"id": "brand-logo", "type": "logo", "description": "Application logo mark", "prompt": "Modern minimalist vector logo for..."},
-    {"id": "hero-illustration", "type": "illustration", "description": "Hero section illustration", "prompt": "Clean modern isometric illustration depicting..."},
-    {"id": "feature-icon", "type": "icon", "description": "Key feature icon", "prompt": "Clean Lucide-style feature icon for..."}
-` + blueprintFooter
+const nativeBlueprintPrompt = BlueprintPrompt + "\nFor native apps, summarize navigation and return paths in the relevant screen entries."
 
-const nativeBlueprintPrompt = blueprintHeader + `
-    {"id": "journal-photo", "type": "photo", "description": "Cover for the selected journal entry", "prompt": "Editorial travel photograph of..."}
-` + blueprintFooter + `
-Write designDirection as a short screen-by-screen plan. Name each screen, its core task and visible primary action, then list navigation and return paths. Specify typography hierarchy, spacing, colors, and image roles. List only visual assets that support those screens, and use an empty visuals array if none are needed.
-`
+var (
+	errInvalidBlueprint   = errs.NewExternalError("The model did not return a valid blueprint. Try again.", nil)
+	errEmptyModelResponse = errs.NewExternalError("The model returned an empty response.", nil)
+)
 
 // StreamChat 使用当前保存的模型发起一轮真实对话。
 func (s *ChatService) StreamChat(ctx context.Context, req StreamChatRequest) error {
@@ -240,45 +235,12 @@ func (s *ChatService) streamModel(ctx context.Context, req StreamChatRequest) er
 		return s.streamBuild(ctx, req, app.ID, app.Path, client, request)
 	}
 
-	drafting := bp == nil || !bp.Approved
-	if drafting {
+	var display string
+	if bp == nil || !bp.Approved {
 		s.emitProgress(req.ChatID, localizedProgress(req.Locale, "blueprint_wait"))
-	} else {
-		s.emitProgress(req.ChatID, localizedProgress(req.Locale, "model_wait"))
-	}
-	var reply strings.Builder
-	receive := func(chunk string) error {
-		reply.WriteString(chunk)
-		if !drafting && s.emitter != nil {
-			s.emitter.Emit("chat:chunk", map[string]any{"chatId": req.ChatID, "chunk": chunk})
-		}
-		return nil
-	}
-	err = streamModelResponse(ctx, client, request, receive)
-	if drafting && errors.Is(err, llm.ErrOutputLimit) {
-		reply.Reset()
-		s.emitProgress(req.ChatID, localizedProgress(req.Locale, "blueprint_retry"))
-		configureStructuredRetry(&request, err)
-		request.Messages[len(request.Messages)-1].Content += "\nReturn concise valid blueprint JSON. Keep every selected page and outline each in one short clause. Describe shared styles once and include at most three visual assets."
-		err = streamModelResponse(ctx, client, request, receive)
-	}
-	if err != nil {
-		if drafting && errors.Is(err, llm.ErrOutputLimit) {
-			return errs.NewExternalError("The blueprint exceeded the model's output limit after retrying.", err)
-		}
-		return err
-	}
-	display := strings.TrimSpace(reply.String())
-	if drafting {
-		// 兼容服务商附带的 Markdown 围栏，蓝图内容仍须是有效 JSON。
-		start, end := strings.IndexByte(display, '{'), strings.LastIndexByte(display, '}')
-		var draft struct {
-			blueprint.BlueprintDTO
-			RequestedLocales []string `json:"requestedLocales"`
-		}
-		if start < 0 || end < start || json.Unmarshal([]byte(display[start:end+1]), &draft) != nil ||
-			strings.TrimSpace(draft.AppName) == "" || strings.TrimSpace(draft.DesignDirection) == "" {
-			return errs.NewExternalError("The model did not return a valid blueprint. Try again.", nil)
+		draft, err := s.requestBlueprint(ctx, req, client, request)
+		if err != nil {
+			return err
 		}
 		draft.ChatID = req.ChatID
 		draft.Approved = false
@@ -291,12 +253,86 @@ func (s *ChatService) streamModel(ctx context.Context, req StreamChatRequest) er
 		}
 		_ = s.messageRepo.DeleteClarification(ctx, req.ChatID)
 		display = draft.DesignDirection
+	} else {
+		s.emitProgress(req.ChatID, localizedProgress(req.Locale, "model_wait"))
+		var reply strings.Builder
+		if err := streamModelResponse(ctx, client, request, func(chunk string) error {
+			reply.WriteString(chunk)
+			if s.emitter != nil {
+				s.emitter.Emit("chat:chunk", map[string]any{"chatId": req.ChatID, "chunk": chunk})
+			}
+			return nil
+		}); err != nil {
+			return err
+		}
+		display = strings.TrimSpace(reply.String())
 	}
 	if err := s.saveTurn(ctx, req, model, display); err != nil {
 		return err
 	}
 	s.emitEnd(req.ChatID, "")
 	return nil
+}
+
+type blueprintDraft struct {
+	blueprint.BlueprintDTO
+	Pages            []string `json:"pages"`
+	RequestedLocales []string `json:"requestedLocales"`
+}
+
+func (s *ChatService) requestBlueprint(ctx context.Context, req StreamChatRequest, client *llm.OpenAIClient, request llm.ChatRequest) (blueprintDraft, error) {
+	readDraft := func() (blueprintDraft, error) {
+		var reply strings.Builder
+		err := streamModelResponse(ctx, client, request, func(chunk string) error {
+			reply.WriteString(chunk)
+			return nil
+		})
+		if errors.Is(err, errEmptyModelResponse) {
+			return blueprintDraft{}, errInvalidBlueprint
+		}
+		if err != nil {
+			return blueprintDraft{}, err
+		}
+		return decodeBlueprintDraft(reply.String())
+	}
+	draft, err := readDraft()
+	if errors.Is(err, llm.ErrOutputLimit) || errors.Is(err, errInvalidBlueprint) {
+		progress := "blueprint_retry_invalid"
+		if errors.Is(err, llm.ErrOutputLimit) {
+			progress = "blueprint_retry"
+		}
+		s.emitProgress(req.ChatID, localizedProgress(req.Locale, progress))
+		configureStructuredRetry(&request, err)
+		last := &request.Messages[len(request.Messages)-1]
+		last.Content += "\nRegenerate the complete blueprint as concise, valid JSON using the system schema. Preserve every selected page and omit optional visual assets if necessary."
+		draft, err = readDraft()
+	}
+	if errors.Is(err, llm.ErrOutputLimit) {
+		return blueprintDraft{}, errs.NewExternalError("The blueprint exceeded the model's output limit after retrying.", err)
+	}
+	return draft, err
+}
+
+func decodeBlueprintDraft(text string) (blueprintDraft, error) {
+	// 接受旧版没有 pages 字段的蓝图和服务商附加的 Markdown 围栏。
+	start, end := strings.IndexByte(text, '{'), strings.LastIndexByte(text, '}')
+	var draft blueprintDraft
+	if start < 0 || end < start || json.Unmarshal([]byte(text[start:end+1]), &draft) != nil ||
+		strings.TrimSpace(draft.AppName) == "" || strings.TrimSpace(draft.DesignDirection) == "" {
+		return blueprintDraft{}, errInvalidBlueprint
+	}
+	// 用现有设计说明保存共享设计与页面要点，供审批界面和构建继续使用。
+	var pages []string
+	for _, page := range draft.Pages {
+		if page = strings.TrimSpace(page); page != "" {
+			pages = append(pages, "- "+page)
+		}
+	}
+	draft.DesignDirection = strings.TrimSpace(draft.DesignDirection)
+	if len(pages) > 0 {
+		draft.DesignDirection += "\n\n" + strings.Join(pages, "\n")
+	}
+	return draft, nil
 }
 
 func configureStructuredRetry(request *llm.ChatRequest, err error) {
@@ -319,7 +355,7 @@ func streamModelResponse(ctx context.Context, client *llm.OpenAIClient, request 
 		return receive(chunk)
 	})
 	if err == nil && !hasContent {
-		return errs.NewExternalError("The model returned an empty response.", nil)
+		return errEmptyModelResponse
 	}
 	return err
 }
