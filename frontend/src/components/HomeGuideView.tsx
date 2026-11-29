@@ -255,7 +255,7 @@ export const HomeGuideView: React.FC<HomeGuideViewProps> = ({
   onSelectStyleId,
   pluginListRevision = 0,
 }) => {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const bridge = pluginBridge();
   const [availablePlugins, setAvailablePlugins] = useState<InstalledPlugin[] | null>(null);
   const [pluginLoadError, setPluginLoadError] = useState(false);
@@ -716,7 +716,7 @@ export const HomeGuideView: React.FC<HomeGuideViewProps> = ({
                             : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
                             }`}
                         >
-                          {locale === 'zh' ? '全部' : 'All'}
+                          {t('stylePage.filterAll')}
                         </button>
                         <button
                           type="button"

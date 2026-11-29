@@ -54,15 +54,90 @@ LiorUI is for the fast, visual part of software creation: describe an idea, shap
 
 LiorUI is **not a replacement for Claude Code, Cursor, or other coding agents**. It is a complementary prototyping layer for teams and individuals who want a local project, a live preview, and a short path from visual intent to editable code.
 
-## Screenshots
-
 ![LiorUI home with platform selection, style presets, and model selection](assets/readme/main.png)
 
-*Start a Web, Desktop, or App prototype from one focused workspace.*
+*Start a Web, Desktop, or App prototype from one focused workspace with prompt input, style presets, and model selection.*
+
+## Feature Walkthrough & Screenshots
+
+### 1. Blueprint before code & Live preview
+
+Before writing any code, LiorUI clarifies key features, layout, and visual direction through structured questions and generates a comprehensive design blueprint. Once you approve the blueprint, implementation starts in the local sandbox with dual-pane code and live preview.
+
+![LiorUI interactive workspace with live preview](assets/readme/build.png)
+
+*Interactive workspace: Clarify requirements and approve blueprints on the left, with real-time Web preview and code inspection on the right.*
+
+### 2. Local edit mode & Inspector
+
+No need to regenerate the whole page for small updates. Activate **Local Edit** in live preview and click any element to enter Inspector mode. LiorUI identifies the exact component file path and line numbers (e.g. `src/app/page.tsx Lines 86-121`), providing quick style buttons and targeted prompt edits.
+
+![LiorUI local edit and inspector mode](assets/readme/edit.png)
+
+*Inspect element source ranges and make quick adjustments to colors, spacing, text, or apply targeted AI edits.*
+
+### 3. Design & style center
+
+#### Curated design system templates
+Choose from industrial design system presets (such as Midnight Slate, Linear, Stripe, Supabase, Vercel, Airbnb, Notion, and more), organized by Web, Mobile App, and Desktop.
+
+![LiorUI design and style templates](assets/readme/style.png)
+
+*Browse and apply curated design system presets across Web, Mobile, and Desktop platforms.*
+
+#### Reference extractor
+Provide a brand keyword (e.g. Linear, Stripe, Apple, Raycast) or upload a design reference screenshot to automatically extract color tokens, typography, radii, and reusable style prompts.
+
+![LiorUI style reference extractor](assets/readme/style2.png)
+
+*Extract design tokens and style prompts from a brand keyword or uploaded reference image.*
+
+### 4. Plugin catalog & component ecosystem
+
+Connect reusable tools and external component registries via the Component Center (powered by MCP), including Google Stitch, Mobbin, Awwwards, Expo, shadcn/ui, Playwright, Magic UI, Remotion, Figma, and Lucide Icons.
 
 ![LiorUI component and tool catalog](assets/readme/plugin.png)
 
-*Connect reusable tools and component resources from the component center.*
+*Connect MCP tools, design systems, and component catalogs directly from the component center.*
+
+### 5. Version time machine & safe snapshots
+
+Every AI update automatically creates a local Git checkpoint. Use the Version Time Machine to inspect change history, view code diffs, and safely roll back to any previous snapshot.
+
+![LiorUI version time machine](assets/readme/version.png)
+
+*Automated version checkpoints with visual diff inspection and instant rollback.*
+
+### 6. Model setup & localization preferences
+
+#### Flexible LLM provider settings
+Configure OpenAI, DeepSeek, local Ollama, or any custom OpenAI-compatible endpoint. Each provider supports its own Base URL, API key, and model name, with connection testing before saving.
+
+![LiorUI model provider settings](assets/readme/llm.png)
+
+*Configure custom OpenAI-compatible endpoints, Ollama, and test connections.*
+
+#### Multi-language preferences
+Switch the application user interface between English, Simplified Chinese, Spanish, French, and other languages seamlessly.
+
+![LiorUI language preferences](assets/readme/language.png)
+
+*Interface localization settings for global workflows.*
+
+### 7. Generated prototype showcase
+
+High-fidelity prototype generated from natural language prompts, featuring polished responsive layouts, rich typography, and interactive components:
+
+![LiorUI generated prototype showcase](assets/readme/project1.png)
+
+*High-fidelity prototype example: PawHeart pet health and adoption platform.*
+
+<details>
+<summary><b>View full page screenshot</b></summary>
+
+![LiorUI generated prototype full page](assets/readme/project.png)
+
+</details>
 
 ## Core capabilities
 
@@ -89,21 +164,6 @@ LiorUI is **not a replacement for Claude Code, Cursor, or other coding agents**.
 5. **Refine through conversation.** Ask for another page, a new interaction, a different visual direction, or a focused change to one selected component.
 6. **Extract and reuse style.** Save a design language as a preset and apply it to future prototypes.
 7. **Review and export.** Inspect the preview and source, capture a cover, roll back a snapshot, or export the project.
-
-## Model setup
-
-Open **Settings → Models** to configure a provider:
-
-- **OpenAI** and **DeepSeek** presets for hosted models.
-- **Ollama (Local)** for a local model endpoint without an API key.
-- **Custom (OpenAI-compatible)** for self-hosted gateways, compatible proxies, or another provider.
-- A per-provider **Base URL**, **API key**, and **model name**, with a connection test before saving.
-
-LiorUI does not ship a model key. Use your own credentials and review the privacy policy of any hosted provider you select.
-
-## Local editing and multi-turn changes
-
-In a live preview, turn on **Local Edit**, then select an element. LiorUI attaches the relevant component path, line range, source snippet, and box-model context to the next instruction. You can inspect the code, jump to the source view, use a quick action such as changing color or spacing, or write a custom request. The change then becomes a normal conversation turn and is verified through the same local build loop.
 
 ## Build from source
 

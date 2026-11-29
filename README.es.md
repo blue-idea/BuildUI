@@ -54,15 +54,62 @@ LiorUI está pensado para la parte visual y rápida de crear software: describir
 
 LiorUI **no sustituye a Claude Code, Cursor ni a otros agentes de programación**. Es una capa complementaria para crear prototipos con un proyecto local, una vista previa en vivo y un camino corto desde la intención visual hasta el código editable.
 
-## Capturas
+## Capturas y recorrido visual
 
+### 1. Espacio de trabajo e inicio
 ![Inicio de LiorUI con plataforma, estilos y modelo](assets/readme/main.png)
 
-*Comienza un prototipo Web, Desktop o App desde un único espacio de trabajo.*
+*Comienza un prototipo Web, Desktop o App desde un único espacio de trabajo con entrada de prompts y selección de modelos.*
 
+### 2. Blueprint antes del código y vista previa en vivo
+![LiorUI espacio de trabajo interactivo](assets/readme/build.png)
+
+*Aclara requisitos y aprueba blueprints en el panel izquierdo con vista previa Web y código en el panel derecho.*
+
+### 3. Edición local e inspección
+![LiorUI edición local e inspector](assets/readme/edit.png)
+
+*Inspecciona rangos de código de elementos y aplica ajustes específicos con IA.*
+
+### 4. Centro de diseño y plantillas de estilo
+![Plantillas de estilo de LiorUI](assets/readme/style.png)
+
+*Plantillas predefinidas basadas en sistemas de diseño populares (Midnight Slate, Linear, Stripe, Supabase, Vercel, etc.).*
+
+![Extractor de referencias de estilo](assets/readme/style2.png)
+
+*Extrae tokens de diseño y prompts a partir de nombres de marcas o capturas de referencia.*
+
+### 5. Catálogo de componentes y extensiones MCP
 ![Catálogo de componentes y herramientas de LiorUI](assets/readme/plugin.png)
 
-*Conecta herramientas reutilizables y recursos de componentes desde el centro de componentes.*
+*Conecta herramientas reutilizables y recursos de componentes (Figma, shadcn/ui, Google Stitch, Mobbin, etc.).*
+
+### 6. Máquina del tiempo de versiones
+![Máquina del tiempo de versiones de LiorUI](assets/readme/version.png)
+
+*Puntos de control Git automáticos con inspección visual de diferencias y restauración rápida.*
+
+### 7. Configuración de modelos y preferencias
+![Configuración de proveedores LLM](assets/readme/llm.png)
+
+*Configura proveedores OpenAI, DeepSeek, Ollama local y endpoints compatibles con pruebas de conexión.*
+
+![Preferencias de idioma](assets/readme/language.png)
+
+*Ajustes de localización y cambio de idioma de la interfaz.*
+
+### 8. Ejemplo de prototipo generado
+![Prototipo generado de LiorUI](assets/readme/project1.png)
+
+*Prototipo interactivo de alta fidelidad: plataforma PawHeart.*
+
+<details>
+<summary><b>Ver captura de página completa</b></summary>
+
+![Prototipo generado página completa](assets/readme/project.png)
+
+</details>
 
 ## Capacidades principales
 

@@ -349,4 +349,62 @@ describe('TASK-026: i18n Localization Engine and Dictionaries', () => {
     expect(screen.getByPlaceholderText(/e\.g\. Linear, Stripe, Apple/i)).toBeDefined();
     expect(screen.getByRole('button', { name: /Extract Style & Prompt/i })).toBeDefined();
   });
+
+  it('十种语言字典均补齐新增插件与模板词条且插值占位符与英文基准一致', () => {
+    // 校验中文模板重名提示已完成本地化
+    expect(zh.templatesPage.nameExists).not.toBe(en.templatesPage.nameExists);
+
+    // 校验非英文语言均已本地化插件弹窗关键字段与校验错误提示
+    const localizedDictionaries = [
+      ['zh', zh],
+      ['es', es],
+      ['pt', pt],
+      ['fr', fr],
+      ['ja', ja],
+      ['de', de],
+      ['ko', ko],
+      ['ar', ar],
+      ['id', id],
+    ] as const;
+
+    const mustTranslatePluginKeys = [
+      'modalTransportStdio',
+      'modalCommandLabel',
+      'modalServerUrlLabel',
+      'modalArgsLabel',
+      'errorNameRequired',
+      'errorEndpointRequired',
+      'errorArgsJson',
+    ] as const;
+
+    for (const [localeCode, dict] of localizedDictionaries) {
+      for (const key of mustTranslatePluginKeys) {
+        // 法语中 "Arguments" 与英文同形，其余语言均应提供区别于英文的本地化文案
+        if (localeCode === 'fr' && key === 'modalArgsLabel') {
+          expect(dict.pluginsPage[key]).toBe('Arguments');
+          continue;
+        }
+        expect(dict.pluginsPage[key], `${localeCode}.pluginsPage.${key} 不应回退为英文`).not.toBe(
+          en.pluginsPage[key]
+        );
+      }
+    }
+
+    // 校验所有语言字典中的插值占位符与英文基准完全一致
+    const flatten = (obj: Record<string, any>, prefix = ''): Array<[string, string]> =>
+      Object.entries(obj).flatMap(([key, value]) => {
+        const fullKey = prefix ? `${prefix}.${key}` : key;
+        return value && typeof value === 'object' ? flatten(value, fullKey) : [[fullKey, String(value)]];
+      });
+    const extractPlaceholders = (text: string): string[] => (text.match(/\{[a-zA-Z0-9_]+\}/g) ?? []).sort();
+
+    const enEntries = Object.fromEntries(flatten(en));
+    for (const [localeCode, dict] of localizedDictionaries) {
+      for (const [key, value] of flatten(dict)) {
+        expect(extractPlaceholders(value), `${localeCode}.${key} 占位符与英文基准不一致`).toEqual(
+          extractPlaceholders(enEntries[key])
+        );
+      }
+    }
+  });
 });

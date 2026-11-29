@@ -54,15 +54,90 @@ LiorUI 面向软件创建中最需要快速反馈的阶段：描述想法、确�
 
 LiorUI **不是 Claude Code、Cursor 或其他编码 Agent 的替代品**。它更像一个互补的原型构建层，适合需要本地项目、实时预览，以及从视觉意图快速落到可编辑代码的个人和团队。
 
-## 软件截图
-
 ![LiorUI 首页：平台选择、风格预设与模型选择](assets/readme/main.png)
 
-*在一个聚焦的工作区中开始 Web、Desktop 或 App 原型。*
+*在一个聚焦的工作区中开始 Web、Desktop 或 App 原型，支持输入自然语言需求、选择风格预设与模型服务商。*
+
+## 核心功能与界面导览
+
+### 1. 蓝图先行与实时交互预览 (Blueprint before Code)
+
+在生成任何代码前，LiorUI 会通过结构化提问帮助你明确核心定位、首屏重点、视觉基调与交互偏好，并生成完整的设计蓝图。审阅并批准蓝图后，AI 才会进入本地沙箱开始实现，并在右侧实时渲染 Web 页面与代码双栏对照。
+
+![交互工作区与实时预览](assets/readme/build.png)
+
+*左侧进行多轮需求澄清与蓝图审阅，右侧实时运行 Web 原型，支持热重载、源码查看与直接发布。*
+
+### 2. 局部点选编辑与精准调优 (Local Edit Mode)
+
+无需重新生成整个页面。在实时预览中开启 **Local Edit**，点击任意页面元素即可进入审查模式。系统会自动锁定组件文件路径与具体代码行范围（如 `src/app/page.tsx Lines 86-121`），并提供快捷样式操作与针对性修改指令。
+
+![局部编辑与审查器](assets/readme/edit.png)
+
+*精准定位元素源码行范围，快速调整配色、间距、圆角或通过自然语言提交局部修改。*
+
+### 3. 设计风格中心与参考提取 (Design & Style Center)
+
+#### 丰富的工业级设计系统模板
+内置多种主流工业级设计规范与模版预设（如 Midnight Slate、Linear、Stripe、Supabase、Vercel、Airbnb、Notion 等），支持按 Web、Mobile App 与 Desktop 进行分类并全局一键应用。
+
+![设计风格中心模板库](assets/readme/style.png)
+
+*浏览并应用多种精心打磨的设计系统预设模版。*
+
+#### 风格参考提取器 (Reference Extractor)
+输入知名品牌关键词（如 Linear、Stripe、Apple、Raycast）或上传设计参考截图，系统自动提炼调色板、字体、圆角和可复用的风格提示词（Prompt）。
+
+![风格参考提取器](assets/readme/style2.png)
+
+*基于品牌词或截图自动提炼设计 Token 与风格提示词。*
+
+### 4. 插件中心与组件生态 (Component & Tool Catalog)
+
+通过组件中心接入丰富的可复用工具与外部生态（支持 MCP 协议），覆盖 Google Stitch、Mobbin、Awwwards、Expo、shadcn/ui、Playwright、Magic UI、Remotion、Figma 与 Lucide Icons 等。
 
 ![LiorUI 组件与工具目录](assets/readme/plugin.png)
 
-*通过组件中心连接可复用工具和组件资源。*
+*通过组件中心连接可复用工具、MCP 服务与外部组件资源。*
+
+### 5. 版本时光机与安全快照 (Version Time Machine)
+
+每一次 AI 迭代与修改都会自动创建本地 Git 提交快照。通过时光机面板，你可以随时查看历史检查点、审查文件差异（Diff），并在需要时一键安全回滚。
+
+![版本时光机](assets/readme/version.png)
+
+*本地自动化版本快照，清晰追踪代码变更历史并支持随时回退。*
+
+### 6. 模型服务商与偏好配置 (Models & Preferences)
+
+#### 灵活的模型服务商配置
+支持配置 OpenAI、DeepSeek、本地 Ollama 以及任何兼容 OpenAI 接口规范的自定义网关。每个服务商均可独立配置 Base URL、API Key 与 Model Name，并在保存前提供连通性测试。
+
+![模型服务商设置](assets/readme/llm.png)
+
+*灵活配置云端与本地大语言模型服务商，支持连通性一键测试。*
+
+#### 界面多语言本地化
+内置多语言偏好设置，支持在中文、English、Español、Français 等语言之间无缝切换。
+
+![通用偏好与语言设置](assets/readme/language.png)
+
+*随心切换应用界面语言与偏好选项。*
+
+### 7. 生成原型落地效果展示 (Prototype Showcase)
+
+基于真实提示词生成的实际项目原型展示，具备专业排版、精美插画与卡片流交互：
+
+![生成的落地原型展示](assets/readme/project1.png)
+
+*高保真落地原型示例：PawHeart 宠物全方位关爱生活平台。*
+
+<details>
+<summary><b>展开查看完整页面长图</b></summary>
+
+![生成的落地原型完整长图](assets/readme/project.png)
+
+</details>
 
 ## 核心能力
 
@@ -89,21 +164,6 @@ LiorUI **不是 Claude Code、Cursor 或其他编码 Agent 的替代品**。它�
 5. **通过对话迭代。** 添加页面、修改交互、替换视觉方向，或只改某个点选组件。
 6. **提取并复用风格。** 将设计语言保存为预设，应用到未来的原型。
 7. **审查与导出。** 查看预览和源码，截取封面，回退快照或导出项目。
-
-## 模型配置
-
-进入 **设置 → 模型** 配置服务商：
-
-- **OpenAI** 与 **DeepSeek**：连接托管模型。
-- **Ollama (Local)**：连接本地模型，不需要 API Key。
-- **Custom (OpenAI-compatible)**：连接自托管网关、兼容代理或其他服务商。
-- 每个服务商都可以单独设置 **Base URL**、**API Key** 和 **Model Name**，保存前可以测试连接。
-
-LiorUI 不内置模型密钥。请使用自己的凭据，并阅读所选托管服务商的隐私政策。
-
-## 局部编辑与多轮修改
-
-在实时预览中开启 **Local Edit**，然后点选元素。LiorUI 会将相关组件路径、行范围、源码片段和盒模型上下文附加到下一条指令。你可以查看代码、跳转源码视图、使用“调整配色/间距”等快捷操作，或输入自定义需求。修改会成为普通对话轮次，并通过同一套本地构建循环进行验证。
 
 ## 从源码构建
 
@@ -163,6 +223,20 @@ pnpm --prefix frontend run build
 ```
 
 涉及 UI 的改动还应使用仓库 Playwright 流程，并保留截图证据。
+
+## 目录结构
+
+```text
+LiorUI/
+├── assets/readme/       # README 截图与资源
+├── config/              # 共享应用与发布配置
+├── frontend/            # React + TypeScript 桌面端界面
+├── internal/            # Go 服务：项目、Agent、预览与隔离验证
+├── scripts/             # 发布与文档契约测试脚本
+├── build/               # Wails 桌面打包资源
+├── app.go               # Wails 应用桥接层
+└── README*.md           # 多语言项目文档
+```
 
 ## 文档语言
 

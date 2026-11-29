@@ -68,7 +68,7 @@ export const zh: I18nDictionary = {
     createApp: '创建应用',
     createProject: '创建项目',
     projectName: '项目名称',
-    nameExists: 'A project with this name already exists.',
+    nameExists: '同名项目已存在。',
     cancel: '取消',
     working: '处理中…',
   },
