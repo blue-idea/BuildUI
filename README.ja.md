@@ -2,7 +2,7 @@
 
 > **コードがすべてを構築する。** LiorUI は、アイデア、参考デザイン、会話を動作するプロジェクトのプロトタイプへ変える、ローカルファーストのデスクトップワークスペースです。
 
-[English](README.md) · [中文](README.zh-CN.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Français](README.fr.md) · [日本語](README.ja.md)
+[English](README.md) · [中文](README.zh-CN.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Français](README.fr.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [한국어](README.ko.md) · [العربية](README.ar.md) · [Bahasa Indonesia](README.id.md)
 
 ## インストール
 
@@ -192,6 +192,10 @@ UI を変更した場合は Playwright のフローでも確認し、スクリ�
 - [Português](README.pt-BR.md)
 - [Français](README.fr.md)
 - [日本語](README.ja.md)
+- [Deutsch](README.de.md)
+- [한국어](README.ko.md)
+- [العربية](README.ar.md)
+- [Bahasa Indonesia](README.id.md)
 
 ## ライセンス
 

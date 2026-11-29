@@ -2,7 +2,7 @@
 
 > **代码构建一切。** LiorUI 是一个本地优先的桌面工作区，用于把想法、参考设计和多轮对话快速变成可运行的项目原型。
 
-[English](README.md) · [中文](README.zh-CN.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Français](README.fr.md) · [日本語](README.ja.md)
+[English](README.md) · [中文](README.zh-CN.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Français](README.fr.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [한국어](README.ko.md) · [العربية](README.ar.md) · [Bahasa Indonesia](README.id.md)
 
 ## 安装
 
@@ -248,6 +248,10 @@ LiorUI/
 - [Português](README.pt-BR.md)
 - [Français](README.fr.md)
 - [日本語](README.ja.md)
+- [Deutsch](README.de.md)
+- [한국어](README.ko.md)
+- [العربية](README.ar.md)
+- [Bahasa Indonesia](README.id.md)
 
 ## 许可证
 

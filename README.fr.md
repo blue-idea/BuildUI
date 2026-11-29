@@ -2,7 +2,7 @@
 
 > **Le code construit tout.** LiorUI est un espace de travail desktop local-first qui transforme des idées, des références et des conversations en prototypes de projets fonctionnels.
 
-[English](README.md) · [中文](README.zh-CN.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Français](README.fr.md) · [日本語](README.ja.md)
+[English](README.md) · [中文](README.zh-CN.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Français](README.fr.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [한국어](README.ko.md) · [العربية](README.ar.md) · [Bahasa Indonesia](README.id.md)
 
 ## Installation
 
@@ -192,6 +192,10 @@ La documentation par défaut est en anglais. Utilisez les liens en haut de chaqu
 - [Português](README.pt-BR.md)
 - [Français](README.fr.md)
 - [日本語](README.ja.md)
+- [Deutsch](README.de.md)
+- [한국어](README.ko.md)
+- [العربية](README.ar.md)
+- [Bahasa Indonesia](README.id.md)
 
 ## Licence
 

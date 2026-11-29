@@ -12,6 +12,10 @@ const readmeFiles = [
   'README.pt-BR.md',
   'README.fr.md',
   'README.ja.md',
+  'README.de.md',
+  'README.ko.md',
+  'README.ar.md',
+  'README.id.md',
 ];
 const screenshotReferences = [
   'assets/readme/main.png',
