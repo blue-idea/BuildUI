@@ -171,10 +171,14 @@ func (s *ChatService) planBuild(ctx context.Context, req StreamChatRequest, root
 	state, err := readPlan()
 	if errors.Is(err, llm.ErrOutputLimit) || errors.Is(err, errInvalidBuildPlan) {
 		s.emitProgress(req.ChatID, localizedProgress(req.Locale, "plan_retry"))
+		configureStructuredRetry(&request, err)
 		last.Content += "\nThe previous response could not be read as a plan. Return an object starting with { and containing objective and steps. Keep the objective and each goal to one sentence. Do not declare the work completed."
 		state, err = readPlan()
 	}
 	if err != nil {
+		if errors.Is(err, llm.ErrOutputLimit) {
+			return nil, errs.NewExternalError("The build plan exceeded the model's output limit after retrying.", err)
+		}
 		return nil, err
 	}
 	state.Prompt = req.Prompt

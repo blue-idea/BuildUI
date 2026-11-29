@@ -3,6 +3,7 @@ package agent
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -31,8 +32,17 @@ func TestPlannedHomepageEditRetriesInvalidPlan(t *testing.T) {
 		after  = `export function SiteHeader() { return <header><a href="/login">登录</a></header>; }`
 		page   = `import { SiteHeader } from "@/components/SiteHeader"; export default function Index() { return <SiteHeader />; }`
 	)
-	for _, retrySucceeds := range []bool{true, false} {
-		t.Run(fmt.Sprintf("retry_succeeds=%t", retrySucceeds), func(t *testing.T) {
+	for _, tc := range []struct {
+		name          string
+		firstLimit    bool
+		retrySucceeds bool
+	}{
+		{name: "invalid_plan_recovers", retrySucceeds: true},
+		{name: "invalid_plan_fails"},
+		{name: "truncated_plan_recovers", firstLimit: true, retrySucceeds: true},
+		{name: "truncated_plan_fails_with_stage", firstLimit: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
 			ctx := context.Background()
 			root := t.TempDir()
 			sources := map[string]string{
@@ -73,8 +83,13 @@ func TestPlannedHomepageEditRetriesInvalidPlan(t *testing.T) {
 			}
 
 			var plans, steps atomic.Int32
+			var initialBudget atomic.Int32
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				var request llm.ChatRequest
+				var request struct {
+					llm.ChatRequest
+					ReasoningEffort string          `json:"reasoning_effort"`
+					Thinking        json.RawMessage `json:"thinking"`
+				}
 				if json.NewDecoder(r.Body).Decode(&request) != nil || len(request.Messages) < 2 {
 					http.Error(w, "Invalid request", http.StatusBadRequest)
 					return
@@ -83,7 +98,21 @@ func TestPlannedHomepageEditRetriesInvalidPlan(t *testing.T) {
 				var reply string
 				if strings.Contains(system, "Build planning protocol") {
 					attempt := plans.Add(1)
-					if attempt == 1 || !retrySucceeds {
+					if request.Model == "hy4-flash" && (request.ReasoningEffort != "no_think" || request.Thinking != nil) {
+						t.Errorf("Hy4 flash plan should use its direct response mode, got effort=%q, thinking=%s", request.ReasoningEffort, request.Thinking)
+					}
+					if attempt == 1 {
+						initialBudget.Store(int32(request.MaxTokens))
+						if tc.firstLimit {
+							writeBuildReplyWithFinish(w, `{"objective":"Remove the subscription button`, "length")
+							return
+						}
+					}
+					if attempt == 2 && tc.firstLimit && (!tc.retrySucceeds || request.MaxTokens <= int(initialBudget.Load())) {
+						writeBuildReplyWithFinish(w, `{"objective":"Remove the subscription button`, "length")
+						return
+					}
+					if attempt == 1 || !tc.retrySucceeds {
 						reply = "Completed 1 build step."
 					} else {
 						if !strings.Contains(system, before) || !strings.Contains(system, page) || !strings.Contains(user, prompt) ||
@@ -95,6 +124,9 @@ func TestPlannedHomepageEditRetriesInvalidPlan(t *testing.T) {
 					}
 				} else {
 					steps.Add(1)
+					if request.Model == "hy4-flash" && (request.ReasoningEffort != "no_think" || request.Thinking != nil) {
+						t.Errorf("Hy4 flash should reserve output for file generation, got effort=%q, thinking=%s", request.ReasoningEffort, request.Thinking)
+					}
 					if !strings.Contains(user, before) || strings.Contains(user, page) {
 						http.Error(w, "Expected only the planned component source", http.StatusBadRequest)
 						return
@@ -104,17 +136,25 @@ func TestPlannedHomepageEditRetriesInvalidPlan(t *testing.T) {
 				writeBuildReply(w, reply)
 			}))
 			defer server.Close()
-			if err := db.NewSettingsRepository(database).SetMany(ctx, map[string]string{"llm.base_url": server.URL, "llm.model": "blog-test"}); err != nil {
+			model := "blog-test"
+			if tc.firstLimit {
+				model = "hy4-flash"
+			}
+			if err := db.NewSettingsRepository(database).SetMany(ctx, map[string]string{"llm.base_url": server.URL, "llm.model": model}); err != nil {
 				t.Fatal(err)
 			}
 			service := testBuildService(database)
 			err = service.StreamChat(ctx, StreamChatRequest{ChatID: chatID, Mode: "build", Prompt: prompt})
 			wantSource, wantSteps, wantMessages := before, int32(0), 0
-			if retrySucceeds {
+			if tc.retrySucceeds {
 				if err != nil {
 					t.Fatalf("有效的重试计划应继续写入首页组件：%v", err)
 				}
 				wantSource, wantSteps, wantMessages = after, 1, 2
+			} else if tc.firstLimit {
+				if !errors.Is(err, llm.ErrOutputLimit) || !strings.Contains(err.Error(), "build plan exceeded") {
+					t.Fatalf("重复截断应明确指出规划阶段：%v", err)
+				}
 			} else if err == nil || !strings.Contains(err.Error(), "did not return a valid build plan") {
 				t.Fatalf("两次无效的计划应返回规划错误：%v", err)
 			}
@@ -284,8 +324,12 @@ func TestStagedSaaSBuildResumesAfterAServiceRestart(t *testing.T) {
 type stagedBuildTsc struct{}
 
 func writeBuildReply(w http.ResponseWriter, reply string) {
+	writeBuildReplyWithFinish(w, reply, "stop")
+}
+
+func writeBuildReplyWithFinish(w http.ResponseWriter, reply, finish string) {
 	w.Header().Set("Content-Type", "text/event-stream")
-	delta, _ := json.Marshal(map[string]any{"choices": []any{map[string]any{"delta": map[string]string{"content": reply}}}})
+	delta, _ := json.Marshal(map[string]any{"choices": []any{map[string]any{"delta": map[string]string{"content": reply}, "finish_reason": finish}}})
 	fmt.Fprintf(w, "data: %s\n\ndata: [DONE]\n\n", delta)
 }
 

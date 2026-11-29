@@ -207,12 +207,15 @@ func (s *ChatService) streamClarification(
 		s.emitProgress(req.ChatID, localizedProgress(req.Locale, "clarify_retry"))
 		retryReq := request
 		retryReq.Messages = slices.Clone(request.Messages)
-		retryReq.DisableThinking = config.SupportsDeepSeekThinking(model)
+		configureStructuredRetry(&retryReq, err)
 		last := &retryReq.Messages[len(retryReq.Messages)-1]
 		last.Content += "\nReturn only one valid JSON object without Markdown fences. " + clarificationQuestionCountGuidance(localizedScaffold)
 		questionnaire, err = readOnce(retryReq)
 	}
 	if err != nil {
+		if errors.Is(err, llm.ErrOutputLimit) {
+			return errs.NewExternalError("The clarification questionnaire exceeded the model's output limit after retrying.", err)
+		}
 		return err
 	}
 

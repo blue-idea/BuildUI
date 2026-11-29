@@ -23,6 +23,10 @@ func (c *OpenAIClient) StreamChat(ctx context.Context, req ChatRequest, onChunk 
 	}
 	req.Messages = slices.Clone(req.Messages)
 	for round := 0; round <= config.MCPToolRounds; round++ {
+		if round == config.MCPToolRounds {
+			// 最后一轮保留插件结果，要求模型结束检索并完成原任务。
+			req.toolChoice = "none"
+		}
 		var text strings.Builder
 		calls := make(map[int]ToolCall)
 		err := c.streamChatRound(ctx, req, func(chunk string) error {
@@ -40,6 +44,13 @@ func (c *OpenAIClient) StreamChat(ctx context.Context, req ChatRequest, onChunk 
 		})
 		if err == nil {
 			return onChunk(text.String())
+		}
+		if errors.Is(err, ErrOutputLimit) && len(calls) == 0 && text.Len() > 0 {
+			// 续写需要已收到的正文来保存完整文件。截断的插件调用仍由工具层处理。
+			if chunkErr := onChunk(text.String()); chunkErr != nil {
+				return chunkErr
+			}
+			return err
 		}
 		if !errors.Is(err, errToolCalls) {
 			return err

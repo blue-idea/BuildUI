@@ -12,6 +12,7 @@ import (
 	"slices"
 	"testing"
 
+	"buildui/internal/config"
 	"buildui/internal/db"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -32,7 +33,10 @@ func TestHeaderLifecycleAndPluginPersistence(t *testing.T) {
 	var captured []string
 	mcpServer := mcp.NewServer(&mcp.Implementation{Name: "Test MCP", Version: "1.0"}, nil)
 	mcpServer.AddTool(&mcp.Tool{Name: "lookup", InputSchema: map[string]any{"type": "object"}}, func(ctx context.Context, req *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-		return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: "found"}}}, nil
+		return &mcp.CallToolResult{Content: []mcp.Content{
+			&mcp.TextContent{Text: "found"},
+			&mcp.ImageContent{Data: make([]byte, config.MCPToolResultLimit), MIMEType: "image/png"},
+		}}, nil
 	})
 	handler := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return mcpServer }, &mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -83,8 +87,8 @@ func TestHeaderLifecycleAndPluginPersistence(t *testing.T) {
 	if err := service.SetToolPermission(ctx, p.ID, "lookup", true); err != nil {
 		t.Fatal(err)
 	}
-	if out, err := service.Call(ctx, 1, p.ID, "lookup", json.RawMessage("{}")); err != nil || !bytes.Contains([]byte(out), []byte("found")) {
-		t.Fatalf("approved tool call failed: %v", err)
+	if out, err := service.Call(ctx, 1, p.ID, "lookup", json.RawMessage("{}")); err != nil || !bytes.Contains([]byte(out), []byte("found")) || len(out) > config.MCPToolResultLimit {
+		t.Fatalf("approved tool call should retain the useful text despite an oversized image: %v", err)
 	}
 	service, err = NewService(database, dir)
 	if err != nil {

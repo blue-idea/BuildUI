@@ -109,6 +109,8 @@ func (s *ChatService) loadModel(ctx context.Context, provider, explicitModel str
 
 func configureBuildModel(request *llm.ChatRequest) {
 	request.MaxTokens = config.ModelBuildMaxTokens
+	// Hy4 Flash 的推理可能耗尽整个输出额度，构建请求直接生成计划或代码。
+	request.DisableThinking = config.SupportsHy4FlashThinking(request.Model)
 	if config.SupportsDeepSeekThinking(request.Model) {
 		// V4 构建优先把补全预算留给完整代码，兼顾可能保留推理的中转服务。
 		request.DisableThinking = true
@@ -225,7 +227,6 @@ func (s *ChatService) streamModel(ctx context.Context, req StreamChatRequest) er
 	if isClarify {
 		return s.streamClarification(ctx, req, model, client, request, localizedScaffold)
 	}
-	supportsThinking := config.SupportsDeepSeekThinking(model)
 	if bp != nil && bp.Approved && req.Mode != "plan" {
 		unlock, err := s.lockProjectBuild(app.ID)
 		if err != nil {
@@ -257,11 +258,14 @@ func (s *ChatService) streamModel(ctx context.Context, req StreamChatRequest) er
 	if drafting && errors.Is(err, llm.ErrOutputLimit) {
 		reply.Reset()
 		s.emitProgress(req.ChatID, localizedProgress(req.Locale, "blueprint_retry"))
-		request.DisableThinking = supportsThinking
-		request.Messages[len(request.Messages)-1].Content += "\nReturn concise valid blueprint JSON with one short sentence per field and at most three visuals."
+		configureStructuredRetry(&request, err)
+		request.Messages[len(request.Messages)-1].Content += "\nReturn concise valid blueprint JSON. Keep every selected page and outline each in one short clause. Describe shared styles once and include at most three visual assets."
 		err = streamModelResponse(ctx, client, request, receive)
 	}
 	if err != nil {
+		if drafting && errors.Is(err, llm.ErrOutputLimit) {
+			return errs.NewExternalError("The blueprint exceeded the model's output limit after retrying.", err)
+		}
 		return err
 	}
 	display := strings.TrimSpace(reply.String())
@@ -293,6 +297,14 @@ func (s *ChatService) streamModel(ctx context.Context, req StreamChatRequest) er
 	}
 	s.emitEnd(req.ChatID, "")
 	return nil
+}
+
+func configureStructuredRetry(request *llm.ChatRequest, err error) {
+	request.DisableThinking = config.SupportsDeepSeekThinking(request.Model) || config.SupportsHy4FlashThinking(request.Model)
+	// 服务商可能把推理计入输出预算，即使没有正文，也需要提高截断重试的额度。
+	if errors.Is(err, llm.ErrOutputLimit) {
+		request.MaxTokens = max(request.MaxTokens, config.ModelStructuredRetryTokens)
+	}
 }
 
 func streamModelResponse(ctx context.Context, client *llm.OpenAIClient, request llm.ChatRequest, receive func(string) error) error {
@@ -341,6 +353,8 @@ func (s *ChatService) streamBuildStepLocalized(ctx context.Context, chatID int64
 		pendingFiles[name] = true
 	}
 	changed := false
+	focusOnFile := false
+	lowestPending := len(pendingFiles)
 
 	for continuation := 0; ; continuation++ {
 		result, err := s.processChunks(ctx, chatID, root, func(feed func(string) error) error {
@@ -380,6 +394,16 @@ func (s *ChatService) streamBuildStepLocalized(ctx context.Context, chatID int64
 		case interrupted.kind != "":
 			pendingKinds[interrupted.kind] = true
 		}
+		if len(expectedFiles) > 0 && len(pendingFiles) > 0 {
+			focusOnFile = true
+			request.Tools = nil
+			request.ToolInstructions = ""
+		}
+		if focusOnFile && len(pendingFiles) < lowestPending {
+			// 待写文件减少时才重算重试次数，避免重复写同一个文件时无限续写。
+			lowestPending = len(pendingFiles)
+			continuation = 0
+		}
 		if continuation >= config.ModelBuildContinuations {
 			return changed, errs.NewExternalError("The build could not finish after automatic continuation. Completed files were retained. Ask the model to finish the remaining work in smaller changes.", err)
 		}
@@ -392,8 +416,16 @@ func (s *ChatService) streamBuildStepLocalized(ctx context.Context, chatID int64
 		s.emitProgress(chatID, localizedProgress(locale, progressKey, continuation+1, config.ModelBuildContinuations))
 		// 每次续写从完整工具标签开始，避免把被截断的正文拼接进文件或会话。
 		written := slices.Sorted(maps.Keys(completed))
+		pending := slices.Sorted(maps.Keys(pendingFiles))
 		lastMessage.Content = fmt.Sprintf("%s\n\n%s Continue the original request. Files already written in this turn: %q. Files to rewrite in full first: %q. Dependencies to finish: %q. Tools to re-emit in full if the target was lost: %q. Skip completed files unless needed for consistency. Use complete tool tags, including their closing tags. Keep each file small and prose brief.",
-			prompt, reason, written, slices.Sorted(maps.Keys(pendingFiles)), slices.Sorted(maps.Values(pendingPackages)), slices.Sorted(maps.Keys(pendingKinds))) + sourceFilesContext(root, written)
+			prompt, reason, written, pending, slices.Sorted(maps.Values(pendingPackages)), slices.Sorted(maps.Keys(pendingKinds))) + sourceFilesContext(root, written)
+		if focusOnFile && len(pending) > 0 {
+			name := filepath.ToSlash(filepath.Clean(interrupted.path))
+			if !pendingFiles[name] {
+				name = pending[0]
+			}
+			lastMessage.Content += fmt.Sprintf("\nWrite only %q in this response using one complete dyad-write block. Output no other files, tool calls, or prose. Keep the implementation and sample data compact. The other files will be requested separately.", name)
+		}
 	}
 	return changed, nil
 }

@@ -61,10 +61,13 @@ func TestProductLanguageOptionsExposeTheTenApplicationLanguages(t *testing.T) {
 
 // v35.REQ-001-AC-003：跳过澄清仍保留明确指定的语言，空清单保留英文。
 func TestProductLocalesDefaultsAndPreservesExplicitRequests(t *testing.T) {
+	if got := productLocales([]string{"zh", "ja"}, []string{"zh-CN", "ja-JP", "zh-TW", "fr"}); !slices.Equal(got, []string{"en", "zh", "ja", "zh-TW", "fr"}) {
+		t.Fatalf("model aliases must preserve selected locales without duplicating their default variants: %v", got)
+	}
 	if got := productLocales(nil, []string{"JA", "en", "ja", "not a language"}); !slices.Equal(got, []string{"en", "ja"}) {
 		t.Fatalf("unexpected product locales: %v", got)
 	}
-	if got := productLocales(); !slices.Equal(got, []string{"en"}) {
+	if got := productLocales(nil, nil); !slices.Equal(got, []string{"en"}) {
 		t.Fatalf("unexpected default product locales: %v", got)
 	}
 }

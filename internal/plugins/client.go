@@ -251,6 +251,23 @@ func (s *Service) call(ctx context.Context, appID, id int64, name string, args j
 		return "", err
 	}
 	if len(data) > config.MCPToolResultLimit {
+		// 文本模型仍可使用设计说明和链接。超限时先移除内联预览，再检查文本大小。
+		compact := *result
+		compact.Content = slices.DeleteFunc(slices.Clone(result.Content), func(item mcp.Content) bool {
+			switch item.(type) {
+			case *mcp.ImageContent, *mcp.AudioContent:
+				return true
+			}
+			return false
+		})
+		if len(compact.Content) < len(result.Content) && (len(compact.Content) > 0 || compact.StructuredContent != nil) {
+			data, err = json.Marshal(&compact)
+			if err != nil {
+				return "", err
+			}
+		}
+	}
+	if len(data) > config.MCPToolResultLimit {
 		return "", fmt.Errorf("MCP tool output exceeded %d bytes.", config.MCPToolResultLimit)
 	}
 	return string(data), nil

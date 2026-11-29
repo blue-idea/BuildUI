@@ -47,21 +47,33 @@ func addProductLanguageQuestion(q *blueprint.Questionnaire, locale string) {
 	q.Questions = append(q.Questions, item)
 }
 
-// productLocales 只接受合法语言标签，并始终将英文放在首位。
-func productLocales(tags ...[]string) []string {
-	locales := []string{config.DefaultProductLocale}
-	for _, list := range tags {
-		for _, raw := range list {
-			tag, err := language.Parse(strings.TrimSpace(raw))
-			if err != nil || tag == language.Und {
-				continue
-			}
-			if canonical := tag.String(); !slices.Contains(locales, canonical) {
-				locales = append(locales, canonical)
-			}
+// productLocales 以用户选择的语言代码为准，保留同一语言的不同地区版本。
+func productLocales(selected, inferred []string) []string {
+	tags := canonicalProductLocales(append([]string{config.DefaultProductLocale}, selected...))
+	matcher := language.NewMatcher(tags)
+	for _, tag := range canonicalProductLocales(inferred) {
+		_, _, confidence := matcher.Match(tag)
+		// 模型会把中文和日文重复写成 zh-CN 和 ja-JP，默认地区等价时沿用用户选择。
+		if slices.Contains(tags, tag) || (confidence == language.Exact && len(tag.Variants()) == 0 && len(tag.Extensions()) == 0) {
+			continue
 		}
+		tags = append(tags, tag)
+	}
+	locales := make([]string, 0, len(tags))
+	for _, tag := range tags {
+		locales = append(locales, tag.String())
 	}
 	return locales
+}
+
+func canonicalProductLocales(values []string) []language.Tag {
+	tags := make([]language.Tag, 0, len(values))
+	for _, raw := range values {
+		if tag, err := language.Parse(strings.TrimSpace(raw)); err == nil && tag != language.Und && !slices.Contains(tags, tag) {
+			tags = append(tags, tag)
+		}
+	}
+	return tags
 }
 
 const blueprintLocaleDirective = `Add an optional requestedLocales JSON array using BCP 47 tags. Include only product interface languages explicitly requested in the user's original requirements or in the language question's custom answer. Preserve explicitly requested languages even when the questionnaire is skipped. If none were explicitly named, return an empty array. Never infer product languages from the language of the conversation.`

@@ -212,17 +212,19 @@ func TestClarifyToBlueprintToBuild_PreservesPluginsAndDesignSystem(t *testing.T)
 	initialPrompt := "Create a SaaS analytics studio with Japanese interface support\n\n[Design System Style Prompt]\n" + styleInjection
 
 	var seenClarify, seenBlueprint, seenPlan, seenBuild atomic.Bool
+	var blueprintAttempts, buildAttempts atomic.Int32
 	model := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var req struct {
-			Messages []llm.ChatMessage                       `json:"messages"`
-			Tools    []struct{ Function llm.ToolDefinition } `json:"tools"`
+			Messages  []llm.ChatMessage                       `json:"messages"`
+			Tools     []struct{ Function llm.ToolDefinition } `json:"tools"`
+			MaxTokens int                                     `json:"max_tokens"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil || len(req.Messages) < 2 {
 			http.Error(w, "invalid request", http.StatusBadRequest)
 			return
 		}
 		system := req.Messages[0].Content
-		if len(req.Tools) != 1 || !strings.Contains(system, "Use the selected plugins") || !strings.Contains(system, "Mobbin Design") {
+		if buildAttempts.Load() == 0 && (len(req.Tools) != 1 || !strings.Contains(system, "Use the selected plugins") || !strings.Contains(system, "Mobbin Design")) {
 			t.Errorf("missing selected plugin tools or instructions at stage; tools=%d", len(req.Tools))
 		}
 		if !seenBlueprint.Load() && !strings.Contains(system, "Simplified Chinese") {
@@ -252,8 +254,8 @@ func TestClarifyToBlueprintToBuild_PreservesPluginsAndDesignSystem(t *testing.T)
 		case strings.Contains(system, "Build planning protocol"):
 			seenPlan.Store(true)
 			assertProductLocalePrompt(t, system)
-			writeBuildReply(w, `{"objective":"构建SaaS工作室","steps":[{"title":"Create App","goal":"Create App page","files":["src/App.tsx"]}]}`)
-		case !seenBlueprint.Load():
+			writeBuildReply(w, `{"objective":"构建SaaS工作室","steps":[{"title":"Create App","goal":"Create App page","files":["src/App.tsx","src/Dashboard.tsx","src/Settings.tsx"]}]}`)
+		case strings.Contains(system, "Propose the blueprint"):
 			seenBlueprint.Store(true)
 			if !strings.Contains(allMessagesText, "实时看板") {
 				t.Errorf("blueprint prompt missing user clarification answers")
@@ -261,11 +263,29 @@ func TestClarifyToBlueprintToBuild_PreservesPluginsAndDesignSystem(t *testing.T)
 			if !strings.Contains(system, "requestedLocales") || !strings.Contains(allMessagesText, "Japanese interface support") {
 				t.Errorf("blueprint prompt does not preserve explicit product language requirements")
 			}
+			if blueprintAttempts.Add(1) == 1 || req.MaxTokens <= config.ModelBlueprintMaxTokens {
+				writeBuildReplyWithFinish(w, `{"appName":"SaaS Studio","designDirection":"cut off`, "length")
+				return
+			}
 			writeBuildReply(w, `{"appName":"SaaS Studio","designDirection":"赛博霓虹暗黑仪表盘，含实时看板","primaryColor":"#00ffcc","themeId":"cyberpunk-neon","visuals":[],"requestedLocales":["ja","EN","invalid!","ja"]}`)
 		default:
 			seenBuild.Store(true)
 			assertProductLocalePrompt(t, system)
-			writeBuildReply(w, `<dyad-write path="src/App.tsx">export default function App() { return <div>SaaS</div>; }</dyad-write>`)
+			switch buildAttempts.Add(1) {
+			case 1:
+				writeBuildReplyWithFinish(w, `<dyad-write path="src/App.tsx">export default function App() { return <div>SaaS</div>; }</dyad-write><dyad-write path="src/Dashboard.tsx">truncated`, "length")
+			case 2:
+				if !strings.Contains(allMessagesText, `Files already written in this turn: ["src/App.tsx"]`) ||
+					!strings.Contains(allMessagesText, `Write only "src/Dashboard.tsx"`) || len(req.Tools) != 0 {
+					t.Error("continuation should preserve the completed file and focus on the interrupted file without a new lookup")
+				}
+				writeBuildReply(w, `<dyad-write path="src/Dashboard.tsx">export default function Dashboard() { return <main>Dashboard</main>; }</dyad-write>`)
+			default:
+				if !strings.Contains(allMessagesText, `Write only "src/Settings.tsx"`) {
+					t.Error("continuation should move to the next required file")
+				}
+				writeBuildReply(w, `<dyad-write path="src/Settings.tsx">export default function Settings() { return <main>Settings</main>; }</dyad-write>`)
+			}
 		}
 	}))
 	defer model.Close()
@@ -336,6 +356,9 @@ func TestClarifyToBlueprintToBuild_PreservesPluginsAndDesignSystem(t *testing.T)
 	if !seenClarify.Load() || !seenBlueprint.Load() || !seenPlan.Load() || !seenBuild.Load() {
 		t.Fatalf("not all stages executed: clarify=%v blueprint=%v plan=%v build=%v",
 			seenClarify.Load(), seenBlueprint.Load(), seenPlan.Load(), seenBuild.Load())
+	}
+	if blueprintAttempts.Load() != 2 || buildAttempts.Load() != 3 {
+		t.Fatalf("expected one blueprint retry and two file continuations, got %d/%d calls", blueprintAttempts.Load(), buildAttempts.Load())
 	}
 }
 

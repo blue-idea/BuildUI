@@ -3,16 +3,60 @@ package llm_test
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 
+	"buildui/internal/config"
 	"buildui/internal/llm"
 )
 
 func TestStreamChatReturnsToolResultToModel(t *testing.T) {
+	for _, finish := range []string{"stop", "length"} {
+		t.Run(finish, func(t *testing.T) { testStreamChatReturnsToolResultToModel(t, finish) })
+	}
+}
+
+func TestStreamChatCompletesAfterPluginRoundLimit(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Messages   []llm.ChatMessage `json:"messages"`
+			ToolChoice string            `json:"tool_choice"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Error(err)
+		}
+		if body.ToolChoice == "none" {
+			last := body.Messages[len(body.Messages)-1]
+			if last.Role != "tool" || last.Content != "Design references" {
+				t.Errorf("final response did not receive the plugin result: %+v", last)
+			}
+			fmt.Fprintln(w, `data: {"choices":[{"delta":{"content":"Build the travel site."},"finish_reason":"stop"}]}`)
+			return
+		}
+		fmt.Fprintln(w, `data: {"choices":[{"delta":{"tool_calls":[{"index":0,"id":"call_1","function":{"name":"lookup","arguments":"{}"}}]},"finish_reason":"tool_calls"}]}`)
+	}))
+	defer server.Close()
+	var calls int
+	var text strings.Builder
+	client := llm.NewOpenAIClient(server.URL, "", "test")
+	err := client.StreamChat(context.Background(), llm.ChatRequest{
+		Messages: []llm.ChatMessage{{Role: "user", Content: "Build the travel site."}},
+		Tools:    []llm.ToolDefinition{{Name: "lookup", Parameters: json.RawMessage(`{"type":"object"}`)}},
+		OnToolCall: func(context.Context, llm.ToolCall) (string, error) {
+			calls++
+			return "Design references", nil
+		},
+	}, func(chunk string) error { text.WriteString(chunk); return nil })
+	if err != nil || calls != config.MCPToolRounds || text.String() != "Build the travel site." {
+		t.Fatalf("calls=%d output=%q error=%v", calls, text.String(), err)
+	}
+}
+
+func testStreamChatReturnsToolResultToModel(t *testing.T, finish string) {
 	requestCount := 0
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		requestCount++
@@ -40,7 +84,7 @@ func TestStreamChatReturnsToolResultToModel(t *testing.T) {
 		if last.Role != "tool" || last.CallID != "call_1" || last.Content != "Go docs" {
 			t.Errorf("unexpected tool reply: %#v", last)
 		}
-		fmt.Fprintln(w, `data: {"choices":[{"delta":{"content":"Found the docs."},"finish_reason":"stop"}]}`)
+		fmt.Fprintf(w, `data: {"choices":[{"delta":{"content":"Found the docs."},"finish_reason":%q}]}`+"\n", finish)
 	}))
 	defer server.Close()
 	var output strings.Builder
@@ -55,7 +99,8 @@ func TestStreamChatReturnsToolResultToModel(t *testing.T) {
 			return "Go docs", nil
 		},
 	}, func(chunk string) error { output.WriteString(chunk); return nil })
-	if err != nil || output.String() != "Found the docs." || requestCount != 2 {
+	wantErr := map[string]error{"length": llm.ErrOutputLimit}[finish]
+	if !errors.Is(err, wantErr) || output.String() != "Found the docs." || requestCount != 2 {
 		t.Fatalf("count=%d output=%q error=%v", requestCount, output.String(), err)
 	}
 }

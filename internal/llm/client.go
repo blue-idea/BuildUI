@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"buildui/internal/config"
 	"buildui/internal/errs"
 )
 
@@ -98,11 +99,18 @@ func (c *OpenAIClient) streamChatRound(ctx context.Context, req ChatRequest, onC
 			tools = append(tools, map[string]any{"type": "function", "function": definition})
 		}
 		bodyMap["tools"] = tools
+		if req.toolChoice != "" {
+			bodyMap["tool_choice"] = req.toolChoice
+		}
 	}
 	if req.DisableThinking {
-		bodyMap["thinking"] = map[string]string{"type": "disabled"}
-		// 兼容仅转发 reasoning_effort 的 OpenAI 兼容网关。
-		bodyMap["reasoning_effort"] = "none"
+		if config.SupportsHy4FlashThinking(modelName) {
+			bodyMap["reasoning_effort"] = "no_think"
+		} else {
+			bodyMap["thinking"] = map[string]string{"type": "disabled"}
+			// 兼容仅转发 reasoning_effort 的 DeepSeek 网关。
+			bodyMap["reasoning_effort"] = "none"
+		}
 	}
 
 	jsonBytes, err := json.Marshal(bodyMap)
