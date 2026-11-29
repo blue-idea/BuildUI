@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"buildui/internal/scaffold"
@@ -62,5 +63,25 @@ func TestScaffold_Extract(t *testing.T) {
 		if _, err := os.Stat(filepath.Join(targetDir, required)); err != nil {
 			t.Errorf("脚手架缺少构建所需文件 %s：%v", required, err)
 		}
+	}
+}
+
+func TestScaffoldTemplateDateFnsAlignedWithDayPicker(t *testing.T) {
+	root := t.TempDir()
+	if err := scaffold.Extract(root, "Travel App"); err != nil {
+		t.Fatalf("failed to extract scaffold: %v", err)
+	}
+	data, err := os.ReadFile(filepath.Join(root, "package.json"))
+	if err != nil {
+		t.Fatalf("failed to read package.json: %v", err)
+	}
+	var pkg struct {
+		Dependencies map[string]string `json:"dependencies"`
+	}
+	if err := json.Unmarshal(data, &pkg); err != nil {
+		t.Fatalf("failed to parse package.json: %v", err)
+	}
+	if !strings.HasPrefix(pkg.Dependencies["date-fns"], "^4.") {
+		t.Fatalf("expected date-fns ^4.x to match react-day-picker v9, got %q", pkg.Dependencies["date-fns"])
 	}
 }

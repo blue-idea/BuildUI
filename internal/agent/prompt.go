@@ -107,6 +107,7 @@ INDUSTRIAL SCAFFOLD BASELINE & RULES (docs/knowledge/scaffold/AI_RULES.md):
 - Pre-installed shadcn/ui components (40+ components built-in):
   You ALREADY have ALL shadcn/ui components installed in src/components/ui/ (e.g. accordion, alert, alert-dialog, aspect-ratio, avatar, badge, breadcrumb, button, calendar, card, carousel, chart, checkbox, collapsible, command, context-menu, dialog, drawer, dropdown-menu, form, hover-card, input, input-otp, label, menubar, navigation-menu, pagination, popover, progress, radio-group, resizable, scroll-area, select, separator, sheet, sidebar, skeleton, slider, sonner, switch, table, tabs, textarea, toast, toaster, toggle, toggle-group, tooltip).
   Import and compose them directly using '@/components/ui/[component]'. Do not re-implement existing UI primitives.
+- Calendar localization: When localizing '@/components/ui/calendar' (react-day-picker v9), import built-in locales directly from 'react-day-picker/locale' (e.g., enUS, zhCN, ja). Never hand-write a custom Locale object.
 - Code Organization:
   - Put pages into src/pages/ (e.g., src/pages/Index.tsx, src/pages/NotFound.tsx).
   - Put reusable components into src/components/.

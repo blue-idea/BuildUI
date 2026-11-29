@@ -8,12 +8,13 @@ type CheckTypeScriptRequest struct {
 
 // DiagnosticItem 单条编译诊断项
 type DiagnosticItem struct {
-	File     string `json:"file"`
-	Line     int    `json:"line"`
-	Column   int    `json:"column"`
-	Message  string `json:"message"`
-	Severity string `json:"severity"` // "error" | "warning"
-	Tool     string `json:"tool,omitempty"`
+	File     string   `json:"file"`
+	Line     int      `json:"line"`
+	Column   int      `json:"column"`
+	Message  string   `json:"message"`
+	Details  []string `json:"details,omitempty"`
+	Severity string   `json:"severity"` // "error" | "warning"
+	Tool     string   `json:"tool,omitempty"`
 }
 
 // ProblemsResponse 响应结构

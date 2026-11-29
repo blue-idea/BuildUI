@@ -6,19 +6,22 @@ import (
 )
 
 const (
-	ModelClarificationMaxTokens = 4096
-	ModelBlueprintMaxTokens     = 6144
-	ModelPlanChatMaxTokens      = 4096
-	ModelStructuredRetryTokens  = 8192
-	ModelBuildMaxTokens         = 12288
-	ModelDeepSeekBuildMaxTokens = 32768
-	ModelBuildContinuations     = 4
-	ModelBuildPlanMaxTokens     = 4096
-	ModelBuildMaxSteps          = 8
-	ModelBuildMaxFilesPerStep   = 6
-	ModelBuildStreamIdleTimeout = 2 * time.Minute
-	ModelBuildRepairAttempts    = 2
-	ModelBuildRepairBatchSize   = 3
+	ModelClarificationMaxTokens   = 4096
+	ModelBlueprintMaxTokens       = 6144
+	ModelPlanChatMaxTokens        = 4096
+	ModelStructuredRetryTokens    = 8192
+	ModelBuildMaxTokens           = 12288
+	ModelDeepSeekBuildMaxTokens   = 32768
+	ModelBuildContinuations       = 4
+	ModelBuildPlanMaxTokens       = 4096
+	ModelBuildMaxSteps            = 8
+	ModelBuildMaxFilesPerStep     = 6
+	ModelBuildStreamIdleTimeout   = 2 * time.Minute
+	ModelBuildRepairAttempts      = 3
+	ModelBuildRepairBatchSize     = 3
+	ModelBuildRepairPreviousLimit = 10
+	DiagnosticMaxDetailLines      = 8
+	DiagnosticMaxDetailLineLen    = 400
 
 	ChatStageClarify   = "clarify"
 	ChatStageBlueprint = "blueprint"

@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"buildui/internal/config"
 	"buildui/internal/db"
 )
 
@@ -226,5 +227,74 @@ func TestProblemsService_RunSelfHealingLoop(t *testing.T) {
 	}
 	if fixHandlerCalls != 1 {
 		t.Errorf("expected 1 call to fixHandler, got %d", fixHandlerCalls)
+	}
+}
+
+func TestTscParser_ParseMultilineDiagnostics(t *testing.T) {
+	extraDetails := make([]string, config.DiagnosticMaxDetailLines+3)
+	for i := range extraDetails {
+		extraDetails[i] = "  detail line " + strings.Repeat("x", config.DiagnosticMaxDetailLineLen+50)
+	}
+	rawOutput := strings.Join([]string{
+		"src/components/detail/BookingCard.tsx(141,31): error TS2769: No overload matches this call.\r",
+		"  Overload 1 of 4, '(value: string | number | Date): Date', gave the following error.\r",
+		"    Argument of type 'FormatLongFnOptions' is not assignable to parameter of type 'string | number | Date'.\r",
+		"src/components/detail/BookingCard.tsx(158,7): error TS2322: Type '(quarter: Quarter) => string' is not assignable to type 'LocalizeFn<Quarter>'.\r",
+		"  Types of parameters 'quarter' and 'value' are incompatible.\r",
+		"    Type '4' is not assignable to type 'Quarter'.\r",
+		"Found 2 errors in the same file, checking for errors...\r",
+		"  should not attach after non-indented summary line\r",
+		"src/App.tsx(10,1): error TS2322: Too many detail lines.\r",
+	}, "\n") + "\n" + strings.Join(extraDetails, "\n")
+
+	diagnostics := ParseDiagnostics(rawOutput)
+	if len(diagnostics) != 3 {
+		t.Fatalf("expected 3 diagnostics, got %d: %+v", len(diagnostics), diagnostics)
+	}
+
+	// 首行 Message 必须保持简洁单行，不能混入续行
+	if diagnostics[0].Message != "TS2769: No overload matches this call." {
+		t.Fatalf("unexpected first message: %q", diagnostics[0].Message)
+	}
+	if len(diagnostics[0].Details) != 2 {
+		t.Fatalf("expected 2 detail lines for TS2769, got %d: %+v", len(diagnostics[0].Details), diagnostics[0].Details)
+	}
+	if !strings.Contains(diagnostics[0].Details[1], "FormatLongFnOptions") {
+		t.Fatalf("expected FormatLongFnOptions in detail, got %q", diagnostics[0].Details[1])
+	}
+
+	if len(diagnostics[1].Details) != 2 || !strings.Contains(diagnostics[1].Details[1], "Quarter") {
+		t.Fatalf("expected 2 detail lines for TS2322 without trailing summary, got %+v", diagnostics[1].Details)
+	}
+
+	if len(diagnostics[2].Details) != config.DiagnosticMaxDetailLines {
+		t.Fatalf("expected details capped at %d, got %d", config.DiagnosticMaxDetailLines, len(diagnostics[2].Details))
+	}
+	if len(diagnostics[2].Details[0]) > config.DiagnosticMaxDetailLineLen {
+		t.Fatalf("expected detail line capped at %d bytes, got %d", config.DiagnosticMaxDetailLineLen, len(diagnostics[2].Details[0]))
+	}
+}
+
+func TestRemediation_BuildPromptIncludesDetails(t *testing.T) {
+	problems := []DiagnosticItem{
+		{
+			File:     "src/components/detail/BookingCard.tsx",
+			Line:     141,
+			Column:   31,
+			Message:  "TS2769: No overload matches this call.",
+			Severity: "error",
+			Details: []string{
+				"  Overload 1 of 4, '(value: string | number | Date): Date', gave the following error.",
+				"    Argument of type 'FormatLongFnOptions' is not assignable to parameter of type 'string | number | Date'.",
+			},
+		},
+	}
+
+	prompt := BuildRemediationPrompt(problems)
+	if !strings.Contains(prompt, "src/components/detail/BookingCard.tsx:141:31: error TS2769: No overload matches this call.") {
+		t.Fatalf("prompt missing primary diagnostic line: %s", prompt)
+	}
+	if !strings.Contains(prompt, "FormatLongFnOptions") {
+		t.Fatalf("prompt missing indented diagnostic detail: %s", prompt)
 	}
 }

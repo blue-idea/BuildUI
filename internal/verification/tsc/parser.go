@@ -5,6 +5,9 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"unicode"
+
+	"buildui/internal/config"
 )
 
 var (
@@ -26,10 +29,13 @@ func normalizeFilePath(path string) string {
 func ParseDiagnostics(rawOutput string) []DiagnosticItem {
 	lines := strings.Split(rawOutput, "\n")
 	var items []DiagnosticItem
+	current := -1
 
-	for _, line := range lines {
+	for _, rawLine := range lines {
+		line := strings.TrimRight(rawLine, "\r")
 		trimmed := strings.TrimSpace(line)
 		if trimmed == "" {
+			current = -1
 			continue
 		}
 
@@ -43,6 +49,7 @@ func ParseDiagnostics(rawOutput string) []DiagnosticItem {
 				Severity: strings.ToLower(match[4]),
 				Message:  match[5],
 			})
+			current = len(items) - 1
 			continue
 		}
 
@@ -56,8 +63,23 @@ func ParseDiagnostics(rawOutput string) []DiagnosticItem {
 				Severity: strings.ToLower(match[4]),
 				Message:  match[5],
 			})
+			current = len(items) - 1
 			continue
 		}
+
+		// 保留 TypeScript 缩进续行中的具体重载/类型不兼容原因，避免修复时只能盲猜。
+		if current >= 0 && (line[0] == ' ' || line[0] == '\t') {
+			if len(items[current].Details) < config.DiagnosticMaxDetailLines {
+				detail := strings.TrimRightFunc(line, unicode.IsSpace)
+				if len(detail) > config.DiagnosticMaxDetailLineLen {
+					detail = strings.ToValidUTF8(detail[:config.DiagnosticMaxDetailLineLen], "")
+				}
+				items[current].Details = append(items[current].Details, detail)
+			}
+			continue
+		}
+
+		current = -1
 	}
 
 	return items

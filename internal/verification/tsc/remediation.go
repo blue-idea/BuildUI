@@ -13,6 +13,9 @@ func BuildRemediationPrompt(problems []DiagnosticItem) string {
 
 	for _, p := range problems {
 		sb.WriteString(fmt.Sprintf("%s:%d:%d: %s %s\n", p.File, p.Line, p.Column, p.Severity, p.Message))
+		for _, detail := range p.Details {
+			sb.WriteString(detail + "\n")
+		}
 	}
 
 	fmt.Fprintf(&sb, `

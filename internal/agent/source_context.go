@@ -1,6 +1,7 @@
 package agent
 
 import (
+	"fmt"
 	"path"
 	"regexp"
 	"slices"
@@ -38,6 +39,15 @@ func requestedSourcePaths(root, prompt string) []string {
 }
 
 func sourceFilesContext(root string, paths []string) string {
+	return formatSourceFilesContext(root, paths, false)
+}
+
+// numberedSourceFilesContext 在修复阶段附加 1-based 行号，方便模型精确对照编译器报错行。
+func numberedSourceFilesContext(root string, paths []string) string {
+	return formatSourceFilesContext(root, paths, true)
+}
+
+func formatSourceFilesContext(root string, paths []string, withLineNumbers bool) string {
 	var out strings.Builder
 	seen := make(map[string]bool)
 	for _, name := range paths {
@@ -45,11 +55,32 @@ func sourceFilesContext(root string, paths []string) string {
 			continue
 		}
 		seen[name] = true
-		if source, err := workspace.ReadSource(root, name); err == nil && len(source)+out.Len() < 64*1024 {
-			out.WriteString("\nCurrent source: " + name + "\n" + source + "\n")
+		source, err := workspace.ReadSource(root, name)
+		if err != nil {
+			continue
+		}
+		formatted := source
+		if withLineNumbers {
+			formatted = addSourceLineNumbers(source)
+		}
+		if len(formatted)+out.Len() < 64*1024 {
+			out.WriteString("\nCurrent source: " + name + "\n" + formatted + "\n")
 		}
 	}
 	return out.String()
+}
+
+func addSourceLineNumbers(source string) string {
+	lines := strings.Split(source, "\n")
+	var sb strings.Builder
+	sb.Grow(len(source) + len(lines)*6)
+	for i, line := range lines {
+		if i > 0 {
+			sb.WriteByte('\n')
+		}
+		fmt.Fprintf(&sb, "%d: %s", i+1, line)
+	}
+	return sb.String()
 }
 
 func sourcePathsWithLocalImports(root string, files, all []string) []string {

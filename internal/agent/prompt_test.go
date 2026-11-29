@@ -49,6 +49,11 @@ func TestPromptAssembler_AssembleSystemPrompt(t *testing.T) {
 		t.Errorf("system prompt missing shadcn/ui components guidelines")
 	}
 
+	// 日历多语言必须使用 react-day-picker/locale 内置导出，避免手写 Locale 对象
+	if !strings.Contains(systemPrompt, "react-day-picker/locale") {
+		t.Errorf("system prompt missing react-day-picker/locale guidance")
+	}
+
 	// v12.REQ-002: 规范目录结构 (src/pages/, src/components/, src/pages/Index.tsx)
 	if !strings.Contains(systemPrompt, "src/pages/") || !strings.Contains(systemPrompt, "src/components/") || !strings.Contains(systemPrompt, "src/pages/Index.tsx") {
 		t.Errorf("system prompt missing folder structure specifications")
