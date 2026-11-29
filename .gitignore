@@ -25,6 +25,8 @@ docs/
 .env
 .env.*
 !.env.example
+.env.local
+.env.*.local
 *.pem
 *.key
 *.pfx
@@ -38,6 +40,8 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+package-lock.json
+yarn.lock
 
 # Frontend & Vite build outputs
 dist/
@@ -45,6 +49,10 @@ dist-ssr/
 frontend/dist/*
 !frontend/dist/index.html
 .vite/
+.vitest/
+.eslintcache
+.stylelintcache
+.prettiercache
 *.tsbuildinfo
 *.md5
 
@@ -57,13 +65,28 @@ bin/
 *.dll
 *.so
 *.dylib
+*.syso
+__debug_bin*
+debug
+debug.test
+core
+core.*
 go.work
 go.work.sum
 
-# Wails v2 build outputs
+# Wails v2 build outputs & Desktop Packagers
 build/bin/
+build/bin/dmg_root/
 .wails/
 frontend/wailsjs/go/
+EBWebView/
+*.WebView2/
+*.dmg
+*.pkg
+*.app/
+*.deb
+*.rpm
+*.AppImage
 
 # Local databases & application data
 userData/
@@ -89,3 +112,11 @@ test-results/
 playwright-report/
 blob-report/
 playwright/.cache/
+playwright-results/
+
+# Temporary & patch files
+*.bak
+*.tmp
+*.temp
+*.patch
+*.diff
