@@ -12,36 +12,36 @@ LiorUI est distribué comme Homebrew Cask. Installez-le ou mettez-le à jour dep
 
 ```bash
 brew update
-brew install --cask blue-idea/tap/buildui
+brew install --cask blue-idea/tap/liorui
 ```
 
 Pour mettre à jour une installation existante :
 
 ```bash
 brew update
-brew upgrade --cask buildui
+brew upgrade --cask liorui
 ```
 
 Pour désinstaller :
 
 ```bash
-brew uninstall --cask buildui
+brew uninstall --cask liorui
 ```
 
 Si Homebrew n’est pas encore installé, suivez le [guide officiel d’installation de Homebrew](https://brew.sh/), puis exécutez les commandes ci-dessus.
 
 ### macOS — téléchargement d’une version
 
-Téléchargez le dernier [`BuildUI.dmg`](https://github.com/blue-idea/BuildUI/releases), faites glisser `BuildUI.app` dans `/Applications`, puis lancez-le. Si macOS bloque le premier lancement à cause de la quarantaine, exécutez :
+Téléchargez le dernier [`LiorUI.dmg`](https://github.com/blue-idea/lior-ui/releases), faites glisser `LiorUI.app` dans `/Applications`, puis lancez-le. Si macOS bloque le premier lancement à cause de la quarantaine, exécutez :
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/BuildUI.app
+xattr -dr com.apple.quarantine /Applications/LiorUI.app
 ```
 
 Vous pouvez aussi utiliser l’installateur du dépôt :
 
 ```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/blue-idea/BuildUI/main/scripts/install-mac.sh)"
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/blue-idea/lior-ui/main/scripts/install-mac.sh)"
 ```
 
 ### Autres plateformes et compilation locale
@@ -56,11 +56,11 @@ LiorUI **ne remplace pas Claude Code, Cursor ni les autres agents de programmati
 
 ## Captures d’écran
 
-![Accueil LiorUI avec plateforme, styles et modèle](assets/readme/buildui-home.png)
+![Accueil LiorUI avec plateforme, styles et modèle](assets/readme/main.png)
 
 *Commencez un prototype Web, Desktop ou App dans un espace de travail unique.*
 
-![Catalogue de composants et d’outils LiorUI](assets/readme/buildui-components.png)
+![Catalogue de composants et d’outils LiorUI](assets/readme/plugin.png)
 
 *Connectez des outils réutilisables et des ressources de composants depuis le centre des composants.*
 
@@ -108,8 +108,8 @@ Prérequis : Go `1.26+`, Node.js `20+`, pnpm `9+`, Wails CLI `2.13+` et Git `2.3
 ```bash
 go install github.com/wailsapp/wails/v2/cmd/wails@v2.13.0
 wails doctor
-git clone https://github.com/blue-idea/BuildUI.git
-cd BuildUI/frontend
+git clone https://github.com/blue-idea/lior-ui.git
+cd lior-ui/frontend
 pnpm install
 cd ..
 wails dev

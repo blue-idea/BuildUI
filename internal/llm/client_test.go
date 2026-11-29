@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"buildui/internal/errs"
-	"buildui/internal/llm"
+	"liorui/internal/errs"
+	"liorui/internal/llm"
 )
 
 func TestOpenAIClient_StreamChat_Success(t *testing.T) {

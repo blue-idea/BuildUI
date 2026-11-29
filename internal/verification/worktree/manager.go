@@ -6,8 +6,8 @@ import (
 	"os/exec"
 	"path/filepath"
 
-	"buildui/internal/errs"
-	"buildui/internal/sysutil"
+	"liorui/internal/errs"
+	"liorui/internal/sysutil"
 )
 
 // GitCommandRunner 抽象 Git 命令执行接口

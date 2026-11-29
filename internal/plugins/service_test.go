@@ -12,9 +12,9 @@ import (
 	"slices"
 	"testing"
 
-	"buildui/internal/config"
-	"buildui/internal/db"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"liorui/internal/config"
+	"liorui/internal/db"
 )
 
 func TestHeaderLifecycleAndPluginPersistence(t *testing.T) {

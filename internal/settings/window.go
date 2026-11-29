@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"strings"
 
-	"buildui/internal/config"
+	"liorui/internal/config"
 )
 
 // WindowSize 表示窗口的宽高尺寸

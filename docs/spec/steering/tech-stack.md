@@ -4,7 +4,7 @@
 
 ## 主语言与运行时
 
-- 后端：Go `1.26.0`，模块名 `buildui`。
+- 后端：Go `1.26.0`，模块名 `liorui`。
 - 桌面框架：Wails `v2.13.0`。
 - 前端运行时：Node.js 24（Release workflow），React `19.0.0`，React DOM `19.0.0`。
 - 构建工具：Vite `6.4.6`，TypeScript `5.5.3`，Tailwind CSS `3.4.11`。

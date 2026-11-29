@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"buildui/internal/config"
-	"buildui/internal/errs"
+	"liorui/internal/config"
+	"liorui/internal/errs"
 )
 
 //go:embed all:template all:native-template all:next-template localization

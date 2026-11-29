@@ -8,11 +8,11 @@ import (
 	"slices"
 	"strings"
 
-	"buildui/internal/blueprint"
-	"buildui/internal/config"
-	"buildui/internal/verification/tsc"
 	"golang.org/x/text/language"
 	"golang.org/x/text/language/display"
+	"liorui/internal/blueprint"
+	"liorui/internal/config"
+	"liorui/internal/verification/tsc"
 )
 
 func hasLocalizationScaffold(root string) bool {

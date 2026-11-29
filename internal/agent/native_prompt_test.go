@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"buildui/internal/config"
+	"liorui/internal/config"
 )
 
 func TestNativeDesignContextMatchesProjectEntry(t *testing.T) {

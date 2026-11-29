@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"buildui/internal/inspector"
+	"liorui/internal/inspector"
 )
 
 // v3.REQ-002-AC-001: 逆向解析 DOM 元素至组件源码路径与生成建议 Prompt

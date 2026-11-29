@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"buildui/internal/blueprint"
-	"buildui/internal/db"
+	"liorui/internal/blueprint"
+	"liorui/internal/db"
 )
 
 // v1.REQ-007-AC-001: 校验会话轮次结束时自动执行 Git 提交并持久化 commitHash 到 versions 表

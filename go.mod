@@ -1,4 +1,4 @@
-module buildui
+module liorui
 
 go 1.26.0
 

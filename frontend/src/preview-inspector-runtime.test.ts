@@ -26,7 +26,7 @@ describe('运行时预览脚本的锁定选区', () => {
     container = preview.document.querySelector('main')!;
     target = preview.document.querySelector('button')!;
     new Function('window', 'Element', inspectorScript)(preview, preview.Element);
-    sendMessage({ type: 'buildui:inspect-mode', active: true });
+    sendMessage({ type: 'liorui:inspect-mode', active: true });
   });
 
   afterEach(() => {
@@ -40,7 +40,7 @@ describe('运行时预览脚本的锁定选区', () => {
     getRect.mockReturnValue(new preview.DOMRect(40, 320, 160, 48));
     target.dispatchEvent(new preview.MouseEvent('click', { bubbles: true, cancelable: true }));
 
-    const overlay = preview.document.getElementById('__buildui_inspector_overlay__')!;
+    const overlay = preview.document.getElementById('__liorui_inspector_overlay__')!;
     expect(overlay.style.top).toBe('320px');
     const scroller = scrollTarget === 'document' ? preview.document : container;
     getRect.mockReturnValue(new preview.DOMRect(24, 200, 160, 48));
@@ -49,7 +49,7 @@ describe('运行时预览脚本的锁定选区', () => {
     expect(overlay.style.top).toBe('200px');
     expect(overlay.style.left).toBe('24px');
 
-    sendMessage({ type: 'buildui:clear-selection' });
+    sendMessage({ type: 'liorui:clear-selection' });
     scroller.dispatchEvent(new preview.Event('scroll'));
     await new Promise((resolve) => preview.requestAnimationFrame(resolve));
     expect(overlay.style.display).toBe('none');

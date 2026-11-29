@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"buildui/internal/app"
-	"buildui/internal/db"
+	"liorui/internal/app"
+	"liorui/internal/db"
 )
 
 // v16.REQ-001-AC-001, AC-002, AC-003: 验证 AppService 动态读取 settings 中的 workspace.dir 并在新建项目时生效

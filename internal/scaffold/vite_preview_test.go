@@ -10,9 +10,9 @@ import (
 )
 
 func TestRefreshVitePreviewInspector(t *testing.T) {
-	legacy := []byte("// BuildUI preview\n")
+	legacy := []byte("// LiorUI preview\n")
 	custom := []byte("// Custom preview\n")
-	current := []byte("// Current BuildUI preview\n")
+	current := []byte("// Current LiorUI preview\n")
 	legacyHashes := []string{fmt.Sprintf("%x", sha256.Sum256(legacy))}
 
 	for _, tc := range []struct {

@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"buildui/internal/app"
-	"buildui/internal/app/runner"
-	"buildui/internal/db"
+	"liorui/internal/app"
+	"liorui/internal/app/runner"
+	"liorui/internal/db"
 )
 
 func TestCreateAppWithExplicitNextTemplate(t *testing.T) {
@@ -299,7 +299,7 @@ func TestAppService_CreateNativeApp(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{".buildui-runtime", "src/app/_layout.tsx", "src/app/index.tsx", "app.config.js", "metro.config.js", "src/components/ui/button.tsx"} {
+	for _, name := range []string{".liorui-runtime", "src/app/_layout.tsx", "src/app/index.tsx", "app.config.js", "metro.config.js", "src/components/ui/button.tsx"} {
 		if _, err := os.Stat(filepath.Join(resp.Path, name)); err != nil {
 			t.Errorf("missing native scaffold file %s: %v", name, err)
 		}

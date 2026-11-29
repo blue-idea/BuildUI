@@ -8,7 +8,7 @@ import (
 
 	_ "modernc.org/sqlite"
 
-	"buildui/internal/errs"
+	"liorui/internal/errs"
 )
 
 // DB 封装纯 Go SQLite 数据库连接

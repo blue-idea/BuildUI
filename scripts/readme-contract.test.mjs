@@ -14,11 +14,12 @@ const readmeFiles = [
   'README.ja.md',
 ];
 const screenshotReferences = [
-  'assets/readme/buildui-home.png',
-  'assets/readme/buildui-components.png',
+  'assets/readme/main.png',
+  'assets/readme/plugin.png',
 ];
 const legacyBrandPattern = new RegExp(['d', 'y', 'a', 'd'].join(''), 'i');
 const legacyProductPattern = new RegExp(['b', 'l', 'o', 't', '-', 'u', 'i'].join(''), 'i');
+const legacyRepoBrandPattern = new RegExp(['b', 'u', 'i', 'l', 'd', 'u', 'i'].join(''), 'i');
 
 async function readProjectFile(relativePath) {
   return readFile(resolve(projectRoot, relativePath), 'utf8');
@@ -46,15 +47,16 @@ test('README 多语言版本应完整覆盖安装、定位、功能与语言切�
       readmeFiles.every((target) => content.includes(`(${target})`)),
       `${file} must link to every README language`
     );
-    assert.match(topMatter, /brew install --cask blue-idea\/tap\/buildui/);
+    assert.match(topMatter, /brew install --cask blue-idea\/tap\/liorui/);
     assert.match(topMatter, /brew update/);
-    assert.match(topMatter, /brew upgrade --cask buildui/);
+    assert.match(topMatter, /brew upgrade --cask liorui/);
     assert.ok(
       screenshotReferences.every((reference) => content.includes(reference)),
       `${file} must include the product screenshots`
     );
     assert.doesNotMatch(content, legacyBrandPattern, `${file} must not mention the legacy external brand`);
     assert.doesNotMatch(content, legacyProductPattern, `${file} must not mention the legacy product alias`);
+    assert.doesNotMatch(content, legacyRepoBrandPattern, `${file} must not mention the legacy repository brand`);
     assert.doesNotMatch(content, /\r\n/, `${file} must use LF line endings`);
   }
 });

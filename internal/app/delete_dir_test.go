@@ -7,9 +7,9 @@ import (
 	"sync"
 	"testing"
 
-	"buildui/internal/app"
-	"buildui/internal/app/runner"
-	"buildui/internal/db"
+	"liorui/internal/app"
+	"liorui/internal/app/runner"
+	"liorui/internal/db"
 )
 
 // v14.REQ-001-AC-001, AC-002, AC-003 & v14.REQ-002-AC-002

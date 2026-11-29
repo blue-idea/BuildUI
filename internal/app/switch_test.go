@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"buildui/internal/app"
-	"buildui/internal/db"
+	"liorui/internal/app"
+	"liorui/internal/db"
 )
 
 // v3.REQ-001-AC-001 & v3.REQ-001-AC-003: AppService.SwitchApp 与 DeleteApp 测试

@@ -12,11 +12,11 @@ import (
 	"slices"
 	"strings"
 
-	"buildui/internal/config"
-	"buildui/internal/errs"
-	"buildui/internal/llm"
-	"buildui/internal/verification/tsc"
-	"buildui/internal/workspace"
+	"liorui/internal/config"
+	"liorui/internal/errs"
+	"liorui/internal/llm"
+	"liorui/internal/verification/tsc"
+	"liorui/internal/workspace"
 )
 
 type localizationKeyUsage struct {

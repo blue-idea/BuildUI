@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"buildui/internal/db"
-	"buildui/internal/settings"
+	"liorui/internal/db"
+	"liorui/internal/settings"
 )
 
 func TestSettingsService_SaveAndGet(t *testing.T) {

@@ -87,40 +87,40 @@ export function setupPreviewInspector(win: Window = window) {
   const doc = win.document;
 
   // 创建或获取仿 DevTools 盒模型 Overlay 容器
-  let overlay = doc.getElementById('__buildui_inspector_overlay__');
+  let overlay = doc.getElementById('__liorui_inspector_overlay__');
   if (!overlay) {
     overlay = doc.createElement('div');
-    overlay.id = '__buildui_inspector_overlay__';
+    overlay.id = '__liorui_inspector_overlay__';
     overlay.style.cssText =
       'position:fixed;pointer-events:none;z-index:2147483647;display:none;box-sizing:border-box;transition:all 0.05s ease;';
 
     // 1. Margin 外边距层 (浅橙色)
     const marginBox = doc.createElement('div');
-    marginBox.id = '__buildui_box_margin__';
+    marginBox.id = '__liorui_box_margin__';
     marginBox.style.cssText =
       'position:absolute;inset:0;pointer-events:none;box-sizing:border-box;background:rgba(249,152,73,0.28);border:1px dashed rgba(249,152,73,0.85);border-radius:2px;';
 
     // 2. Border 边框层 (浅黄色)
     const borderBox = doc.createElement('div');
-    borderBox.id = '__buildui_box_border__';
+    borderBox.id = '__liorui_box_border__';
     borderBox.style.cssText =
       'position:absolute;pointer-events:none;box-sizing:border-box;background:rgba(254,216,118,0.35);border:1px solid rgba(234,179,8,0.9);';
 
     // 3. Padding 内边距层 (浅绿色)
     const paddingBox = doc.createElement('div');
-    paddingBox.id = '__buildui_box_padding__';
+    paddingBox.id = '__liorui_box_padding__';
     paddingBox.style.cssText =
       'position:absolute;pointer-events:none;box-sizing:border-box;background:rgba(149,213,139,0.35);';
 
     // 4. Content 内容层 (浅蓝色)
     const contentBox = doc.createElement('div');
-    contentBox.id = '__buildui_box_content__';
+    contentBox.id = '__liorui_box_content__';
     contentBox.style.cssText =
       'position:absolute;pointer-events:none;box-sizing:border-box;background:rgba(59,130,246,0.3);border:1px solid rgba(59,130,246,0.8);';
 
     // 浮动信息 Badge
     const badge = doc.createElement('div');
-    badge.id = '__buildui_inspector_badge__';
+    badge.id = '__liorui_inspector_badge__';
     badge.style.cssText =
       'position:absolute;top:-28px;left:0;background:#0f172a;color:#ffffff;font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;padding:3px 8px;border-radius:6px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,0.3);pointer-events:none;display:flex;items-center;gap:6px;border:1px solid rgba(255,255,255,0.15);';
 
@@ -132,13 +132,13 @@ export function setupPreviewInspector(win: Window = window) {
     doc.body.appendChild(overlay);
   }
 
-  const borderBox = doc.getElementById('__buildui_box_border__');
-  const paddingBox = doc.getElementById('__buildui_box_padding__');
-  const contentBox = doc.getElementById('__buildui_box_content__');
-  const badge = doc.getElementById('__buildui_inspector_badge__');
-  const findMarkedElement = (target: Element) => target.closest('[data-liorui-id], [data-buildui-source]');
+  const borderBox = doc.getElementById('__liorui_box_border__');
+  const paddingBox = doc.getElementById('__liorui_box_padding__');
+  const contentBox = doc.getElementById('__liorui_box_content__');
+  const badge = doc.getElementById('__liorui_inspector_badge__');
+  const findMarkedElement = (target: Element) => target.closest('[data-liorui-id], [data-liorui-source]');
   const getSource = (element: Element | null) =>
-    element?.getAttribute('data-liorui-id') ?? element?.getAttribute('data-buildui-source') ?? '';
+    element?.getAttribute('data-liorui-id') ?? element?.getAttribute('data-liorui-source') ?? '';
 
   const updateOverlayGeometry = (targetEl: Element, locked = false) => {
     if (!overlay) return;
@@ -206,7 +206,7 @@ export function setupPreviewInspector(win: Window = window) {
   };
 
   const handleMessage = (event: MessageEvent) => {
-    if (event.data?.type === 'buildui:clear-selection') {
+    if (event.data?.type === 'liorui:clear-selection') {
       isLocked = false;
       if (overlay) {
         overlay.removeAttribute('data-locked');
@@ -214,7 +214,7 @@ export function setupPreviewInspector(win: Window = window) {
       return;
     }
 
-    if (event.data?.type !== 'buildui:inspect-mode') return;
+    if (event.data?.type !== 'liorui:inspect-mode') return;
     parentOrigin = event.data.active ? event.origin : '';
     doc.documentElement.style.cursor = parentOrigin ? 'crosshair' : '';
     if (!parentOrigin) {
@@ -229,7 +229,7 @@ export function setupPreviewInspector(win: Window = window) {
   const handleMouseMove = (event: MouseEvent) => {
     if (!parentOrigin || isLocked || !(event.target instanceof Element)) return;
     const target = event.target;
-    if (target.id === '__buildui_inspector_overlay__' || target.closest('#__buildui_inspector_overlay__')) {
+    if (target.id === '__liorui_inspector_overlay__' || target.closest('#__liorui_inspector_overlay__')) {
       return;
     }
 
@@ -286,7 +286,7 @@ export function setupPreviewInspector(win: Window = window) {
     // 向上发送完整选定元素信息与盒模型数据
     win.parent.postMessage(
       {
-        type: 'buildui:element-selected',
+        type: 'liorui:element-selected',
         element: inspectedElement,
       },
       parentOrigin
@@ -295,7 +295,7 @@ export function setupPreviewInspector(win: Window = window) {
     // 兼容原有简易监听
     win.parent.postMessage(
       {
-        type: 'buildui:source-selected',
+        type: 'liorui:source-selected',
         path: componentPath,
       },
       parentOrigin
@@ -317,7 +317,7 @@ export function setupPreviewInspector(win: Window = window) {
         const pathname = (loc.pathname || '/') + (loc.search || '') + (loc.hash || '');
         win.parent.postMessage(
           {
-            type: 'buildui:route-changed',
+            type: 'liorui:route-changed',
             pathname,
             url: loc.href,
           },

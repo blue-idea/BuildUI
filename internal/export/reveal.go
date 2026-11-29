@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"runtime"
 
-	"buildui/internal/errs"
-	"buildui/internal/sysutil"
+	"liorui/internal/errs"
+	"liorui/internal/sysutil"
 )
 
 // OpenInFileManager 跨平台唤起操作系统原生资源管理器定位指定路径

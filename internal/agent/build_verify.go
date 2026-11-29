@@ -8,12 +8,12 @@ import (
 	"slices"
 	"strings"
 
-	"buildui/internal/config"
-	"buildui/internal/db"
-	"buildui/internal/errs"
-	"buildui/internal/llm"
-	"buildui/internal/verification/tsc"
-	"buildui/internal/workspace"
+	"liorui/internal/config"
+	"liorui/internal/db"
+	"liorui/internal/errs"
+	"liorui/internal/llm"
+	"liorui/internal/verification/tsc"
+	"liorui/internal/workspace"
 )
 
 func (s *ChatService) verifyPlannedBuild(ctx context.Context, chatID, appID int64, root, locale string, client *llm.OpenAIClient, request llm.ChatRequest) error {

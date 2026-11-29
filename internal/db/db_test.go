@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"buildui/internal/db"
+	"liorui/internal/db"
 )
 
 // v35.REQ-001-AC-006：升级已有数据库保留旧蓝图并区分仅英文的新配置。

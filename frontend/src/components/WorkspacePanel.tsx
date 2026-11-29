@@ -197,7 +197,7 @@ export const WorkspacePanel: React.FC<WorkspacePanelProps> = ({
 
   const syncInspector = () => {
     if (previewOrigin) {
-      iframeRef.current?.contentWindow?.postMessage({ type: 'buildui:inspect-mode', active: isInspectMode }, previewOrigin);
+      iframeRef.current?.contentWindow?.postMessage({ type: 'liorui:inspect-mode', active: isInspectMode }, previewOrigin);
     }
   };
 
@@ -252,7 +252,7 @@ export const WorkspacePanel: React.FC<WorkspacePanelProps> = ({
       const { type, path, element, pathname, url } = event.data ?? {};
 
       // 沙箱内部路由变化通知双向同步
-      if (type === 'buildui:route-changed') {
+      if (type === 'liorui:route-changed') {
         const newUrl = url || (pathname ? resolveNavigationUrl(pathname, previewUrl) : '');
         if (newUrl) {
           setActiveUrl(newUrl);
@@ -265,7 +265,7 @@ export const WorkspacePanel: React.FC<WorkspacePanelProps> = ({
 
       if (!isInspectMode) return;
 
-      if (type === 'buildui:element-selected' && element) {
+      if (type === 'liorui:element-selected' && element) {
         const inspectedEl = { ...element } as InspectedElement;
         const targetPath = inspectedEl.componentPath;
 
@@ -295,7 +295,7 @@ export const WorkspacePanel: React.FC<WorkspacePanelProps> = ({
         }
 
         setSelectedInspectElement(inspectedEl);
-      } else if (type === 'buildui:source-selected' && typeof path === 'string') {
+      } else if (type === 'liorui:source-selected' && typeof path === 'string') {
         onSelectComponent?.(path, `@${path}: `);
       }
     };
@@ -328,7 +328,7 @@ export const WorkspacePanel: React.FC<WorkspacePanelProps> = ({
     } catch {
       // 跨域预览在自己的 iframe 中处理历史记录，避免重载预览。
       if (previewOrigin) {
-        frameWindow.postMessage({ type: 'buildui:traverse-history', direction }, previewOrigin);
+        frameWindow.postMessage({ type: 'liorui:traverse-history', direction }, previewOrigin);
       }
     }
   };
@@ -550,7 +550,7 @@ export const WorkspacePanel: React.FC<WorkspacePanelProps> = ({
               onClearSelectedElement={() => {
                 setSelectedInspectElement(null);
                 if (previewOrigin) {
-                  iframeRef.current?.contentWindow?.postMessage({ type: 'buildui:clear-selection' }, previewOrigin);
+                  iframeRef.current?.contentWindow?.postMessage({ type: 'liorui:clear-selection' }, previewOrigin);
                 }
               }}
               onExit={() => onToggleInspect?.()}

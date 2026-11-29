@@ -15,8 +15,8 @@ export interface UpdateNotifierProps {
   openUrl?: (url: string) => void;
 }
 
-const DISMISSED_VERSION_KEY = 'buildui.update.dismissedVersion';
-const EVENT_UPDATE_AVAILABLE = 'buildui:update-available';
+const DISMISSED_VERSION_KEY = 'liorui.update.dismissedVersion';
+const EVENT_UPDATE_AVAILABLE = 'liorui:update-available';
 
 export function UpdateNotifier({
   subscribe = (eventName, handler) => essentialEvent(eventName, handler),
@@ -48,7 +48,7 @@ export function UpdateNotifier({
 
   if (!update) return null;
 
-  const brewCmd = 'brew upgrade buildui';
+  const brewCmd = 'brew upgrade liorui';
 
   const handleCopyBrew = async () => {
     try {

@@ -12,10 +12,10 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"buildui/internal/blueprint"
-	"buildui/internal/db"
-	"buildui/internal/llm"
-	"buildui/internal/verification/tsc"
+	"liorui/internal/blueprint"
+	"liorui/internal/db"
+	"liorui/internal/llm"
+	"liorui/internal/verification/tsc"
 )
 
 const (

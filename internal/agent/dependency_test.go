@@ -17,8 +17,8 @@ type mockCommandExecutor struct {
 func TestDependencyManagerInstallsExpoSDKVersions(t *testing.T) {
 	root := t.TempDir()
 	writeExpoTestProject(t, root, map[string]string{
-		".buildui-runtime": "react-native",
-		"package.json":     `{"dependencies":{"expo":"~54.0.38"}}`,
+		".liorui-runtime": "react-native",
+		"package.json":    `{"dependencies":{"expo":"~54.0.38"}}`,
 		"node_modules/expo/bundledNativeModules.json": `{"expo-image":"~3.0.11"}`,
 	})
 	executor := &mockCommandExecutor{}

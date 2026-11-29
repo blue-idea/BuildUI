@@ -1,5 +1,5 @@
 {
-  "name": "buildui-next-app",
+  "name": "liorui-next-app",
   "private": true,
   "version": "0.1.0",
   "engines": { "node": ">=20.9.0" },

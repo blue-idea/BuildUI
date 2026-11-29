@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"buildui/internal/blueprint"
-	"buildui/internal/db"
-	"buildui/internal/errs"
+	"liorui/internal/blueprint"
+	"liorui/internal/db"
+	"liorui/internal/errs"
 )
 
 // v38.AC-003：需求澄清问卷题数校验。

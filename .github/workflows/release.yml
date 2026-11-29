@@ -93,16 +93,16 @@ jobs:
         if: matrix.os == 'macos'
         run: |
           mkdir -p build/bin/dmg_root
-          cp -R build/bin/BuildUI.app build/bin/dmg_root/
+          cp -R build/bin/LiorUI.app build/bin/dmg_root/
           ln -s /Applications build/bin/dmg_root/Applications
-          hdiutil create -volname "BuildUI" -srcfolder build/bin/dmg_root -ov -format UDZO build/bin/BuildUI.dmg
+          hdiutil create -volname "LiorUI" -srcfolder build/bin/dmg_root -ov -format UDZO build/bin/LiorUI.dmg
           rm -rf build/bin/dmg_root
 
       - name: Verify release artifacts (macOS)
         if: matrix.os == 'macos'
         run: |
-          test -f "build/bin/BuildUI.dmg"
-          binary="$(find build/bin/BuildUI.app/Contents/MacOS -type f -perm -111 | head -n 1)"
+          test -f "build/bin/LiorUI.dmg"
+          binary="$(find build/bin/LiorUI.app/Contents/MacOS -type f -perm -111 | head -n 1)"
           test -n "$binary"
 
       - name: Build Wails desktop app (Linux)
@@ -111,7 +111,7 @@ jobs:
 
       - name: Copy architecture-specific binary (Linux)
         if: matrix.os == 'linux'
-        run: cp build/bin/buildui build/bin/buildui-${{ matrix.deb_arch }}
+        run: cp build/bin/liorui build/bin/liorui-${{ matrix.deb_arch }}
 
       - name: Package Linux (DEB and RPM)
         if: matrix.os == 'linux'
@@ -125,7 +125,7 @@ jobs:
       - name: Verify release artifacts (Linux)
         if: matrix.os == 'linux'
         run: |
-          test -x "build/bin/buildui-${{ matrix.deb_arch }}"
+          test -x "build/bin/liorui-${{ matrix.deb_arch }}"
           deb_file="$(ls build/bin/*.deb 2>/dev/null | head -n 1)"
           rpm_file="$(ls build/bin/*.rpm 2>/dev/null | head -n 1)"
           test -n "$deb_file" && test -f "$deb_file"
@@ -140,8 +140,8 @@ jobs:
         if: matrix.os == 'windows'
         shell: bash
         run: |
-          test -f "build/bin/buildui.exe"
-          cp build/bin/buildui.exe build/bin/buildui-windows-amd64.exe
+          test -f "build/bin/liorui.exe"
+          cp build/bin/liorui.exe build/bin/liorui-windows-amd64.exe
 
       - name: Upload macOS artifacts
         if: matrix.os == 'macos'
@@ -154,7 +154,7 @@ jobs:
             BODY="$(cat .github/mac-install-notice.md)"
           fi
           gh release view "${{ env.RELEASE_TAG }}" >/dev/null 2>&1 || gh release create "${{ env.RELEASE_TAG }}" --title "$TITLE" --notes "$BODY" || true
-          gh release upload "${{ env.RELEASE_TAG }}" build/bin/BuildUI.dmg --clobber
+          gh release upload "${{ env.RELEASE_TAG }}" build/bin/LiorUI.dmg --clobber
 
       - name: Upload Linux artifacts
         if: matrix.os == 'linux'
@@ -162,7 +162,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view "${{ env.RELEASE_TAG }}" >/dev/null 2>&1 || gh release create "${{ env.RELEASE_TAG }}" --generate-notes || true
-          gh release upload "${{ env.RELEASE_TAG }}" build/bin/buildui-${{ matrix.deb_arch }} build/bin/*.deb build/bin/*.rpm --clobber
+          gh release upload "${{ env.RELEASE_TAG }}" build/bin/liorui-${{ matrix.deb_arch }} build/bin/*.deb build/bin/*.rpm --clobber
 
       - name: Upload Windows artifacts
         if: matrix.os == 'windows'
@@ -171,7 +171,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view "${{ env.RELEASE_TAG }}" >/dev/null 2>&1 || gh release create "${{ env.RELEASE_TAG }}" --generate-notes || true
-          gh release upload "${{ env.RELEASE_TAG }}" build/bin/buildui-windows-amd64.exe --clobber
+          gh release upload "${{ env.RELEASE_TAG }}" build/bin/liorui-windows-amd64.exe --clobber
 
   update-homebrew-tap:
     name: Update Homebrew Tap
@@ -255,6 +255,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -- "$CASK_PATH"
-          git commit -m "bump: update BuildUI to $RELEASE_TAG"
+          git commit -m "bump: update LiorUI to $RELEASE_TAG"
           git push "https://x-access-token:${TAP_TOKEN}@github.com/${TAP_REPOSITORY}.git" HEAD:main
 

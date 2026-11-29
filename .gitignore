@@ -53,7 +53,7 @@ frontend/dist/*
 *.md5
 
 # Go build & runtime artifacts
-buildui
+liorui
 vendor/
 bin/
 *.exe

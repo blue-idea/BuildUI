@@ -7,7 +7,7 @@ import (
 	"strings"
 	"unicode"
 
-	"buildui/internal/config"
+	"liorui/internal/config"
 )
 
 var (

@@ -408,7 +408,7 @@ LiorUI 面向本地开发者，提供从项目创建、需求澄清、蓝图审�
   expected:
     return_value: "UpdateCheckResult 的 Available、Version 和 Asset 与版本比较及平台选择结果一致"
     side_effects:
-      - "自动检查通过 buildui:update-check-started、buildui:update-available 和 buildui:update-check-finished 事件反馈状态"
+      - "自动检查通过 liorui:update-check-started、liorui:update-available 和 liorui:update-check-finished 事件反馈状态"
 
 - id: v1.REQ-008-AC-004
   ears: >

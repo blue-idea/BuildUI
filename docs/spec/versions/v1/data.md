@@ -6,11 +6,11 @@
 
 ## 1. 存储边界
 
-应用数据目录默认为操作系统用户配置目录下的 `buildui`；测试可通过 `LIORUI_DEV_USER_DATA_DIR` 指定隔离目录。
+应用数据目录默认为操作系统用户配置目录下的 `liorui`；测试可通过 `LIORUI_DEV_USER_DATA_DIR` 指定隔离目录。
 
 ```text
-<app-data-dir>/buildui/
-├── buildui.db                 # SQLite 主数据库
+<app-data-dir>/liorui/
+├── liorui.db                 # SQLite 主数据库
 ├── mcp-credentials.key        # MCP 凭据 AES-GCM 密钥
 ├── thumbnails/                # 项目缩略图
 └── workspace/                 # 默认新项目根目录

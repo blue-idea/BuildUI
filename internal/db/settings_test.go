@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"buildui/internal/db"
+	"liorui/internal/db"
 )
 
 func TestSettingsRepository_CRUD(t *testing.T) {

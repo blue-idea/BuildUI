@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"buildui/internal/db"
-	"buildui/internal/version"
+	"liorui/internal/db"
+	"liorui/internal/version"
 )
 
 // initGitRepo 辅助初始化本地真实测试仓库并配置 user

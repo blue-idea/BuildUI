@@ -12,10 +12,10 @@ import (
 	"strconv"
 	"strings"
 
-	"buildui/internal/config"
 	"github.com/modelcontextprotocol/go-sdk/auth"
 	"github.com/modelcontextprotocol/go-sdk/oauthex"
 	"golang.org/x/oauth2"
+	"liorui/internal/config"
 )
 
 type OAuthOptions struct {
@@ -166,7 +166,7 @@ func (s *Service) SignIn(ctx context.Context, id int64, opts OAuthOptions, openB
 	}
 	if opts.ClientID == "" {
 		settings.DynamicClientRegistrationConfig = &auth.DynamicClientRegistrationConfig{Metadata: &oauthex.ClientRegistrationMetadata{
-			ClientName: "BuildUI", RedirectURIs: []string{redirect}, TokenEndpointAuthMethod: "none",
+			ClientName: "LiorUI", RedirectURIs: []string{redirect}, TokenEndpointAuthMethod: "none",
 			GrantTypes: []string{"authorization_code", "refresh_token"},
 		}}
 	} else if strings.HasPrefix(opts.ClientID, "https://") && opts.ClientSecret == "" {
@@ -216,7 +216,7 @@ func receiveOAuthCallback(ctx context.Context, listener net.Listener, authURL st
 		select {
 		case result <- auth.AuthorizationResult{Code: q.Get("code"), State: q.Get("state"), Iss: q.Get("iss")}:
 			if q.Get("code") != "" {
-				_, _ = w.Write([]byte("Authorization received. You can return to BuildUI."))
+				_, _ = w.Write([]byte("Authorization received. You can return to LiorUI."))
 			}
 		default:
 			http.Error(w, "This callback has already been used.", http.StatusGone)

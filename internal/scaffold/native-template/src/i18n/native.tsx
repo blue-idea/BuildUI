@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { I18nProvider, localeName, useI18n, type LocaleStorage } from './runtime';
 
-const storageKey = 'buildui.app.locale';
+const storageKey = 'liorui.app.locale';
 const storage: LocaleStorage = {
   read: () => AsyncStorage.getItem(storageKey),
   write: (locale) => AsyncStorage.setItem(storageKey, locale),

@@ -7,7 +7,7 @@ import (
 	"syscall"
 	"testing"
 
-	"buildui/internal/sysutil"
+	"liorui/internal/sysutil"
 )
 
 func TestHideWindow_NilCommand(t *testing.T) {

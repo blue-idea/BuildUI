@@ -12,7 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"buildui/internal/config"
+	"liorui/internal/config"
 )
 
 func downloadCommunityArchive(ctx context.Context, id, target string) error {

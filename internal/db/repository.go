@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"time"
 
-	"buildui/internal/errs"
+	"liorui/internal/errs"
 )
 
 // AppRepository 应用数据访问接口实现

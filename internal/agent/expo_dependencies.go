@@ -10,11 +10,11 @@ import (
 	"path"
 	"path/filepath"
 
-	"buildui/internal/config"
-	"buildui/internal/errs"
-	"buildui/internal/sysutil"
-	"buildui/internal/verification/tsc"
-	"buildui/internal/workspace"
+	"liorui/internal/config"
+	"liorui/internal/errs"
+	"liorui/internal/sysutil"
+	"liorui/internal/verification/tsc"
+	"liorui/internal/workspace"
 )
 
 //go:embed expo-check/imports.cjs

@@ -13,14 +13,14 @@ import (
 	"strings"
 	"testing"
 
-	"buildui/internal/app"
-	"buildui/internal/app/runner"
-	"buildui/internal/blueprint"
-	"buildui/internal/config"
-	"buildui/internal/db"
-	"buildui/internal/llm"
-	"buildui/internal/theme"
-	"buildui/internal/verification/tsc"
+	"liorui/internal/app"
+	"liorui/internal/app/runner"
+	"liorui/internal/blueprint"
+	"liorui/internal/config"
+	"liorui/internal/db"
+	"liorui/internal/llm"
+	"liorui/internal/theme"
+	"liorui/internal/verification/tsc"
 )
 
 func TestApp_SelectDirectory(t *testing.T) {

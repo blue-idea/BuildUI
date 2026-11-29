@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"buildui/internal/errs"
-	"buildui/internal/llm"
+	"liorui/internal/errs"
+	"liorui/internal/llm"
 )
 
 // ExtractStyleRequest 包含风格提取入参

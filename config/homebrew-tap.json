@@ -1,7 +1,7 @@
 {
   "tapRepository": "blue-idea/homebrew-tap",
-  "releaseRepository": "blue-idea/BuildUI",
-  "caskRelativePath": "Casks/buildui.rb",
-  "releaseAsset": "BuildUI.dmg"
+  "releaseRepository": "blue-idea/lior-ui",
+  "caskRelativePath": "Casks/liorui.rb",
+  "releaseAsset": "LiorUI.dmg"
 }
 

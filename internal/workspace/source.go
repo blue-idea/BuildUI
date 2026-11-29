@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"buildui/internal/errs"
+	"liorui/internal/errs"
 )
 
 const maxSourceBytes = 256 * 1024

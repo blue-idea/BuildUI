@@ -11,12 +11,12 @@ import (
 	"strings"
 	"testing"
 
-	"buildui/internal/blueprint"
-	"buildui/internal/config"
-	"buildui/internal/db"
-	"buildui/internal/llm"
-	"buildui/internal/sysutil"
-	"buildui/internal/verification/tsc"
+	"liorui/internal/blueprint"
+	"liorui/internal/config"
+	"liorui/internal/db"
+	"liorui/internal/llm"
+	"liorui/internal/sysutil"
+	"liorui/internal/verification/tsc"
 )
 
 // v1.REQ-004-AC-001：Metro 成功导出后，浏览器运行时异常仍应进入预览诊断。
@@ -47,12 +47,12 @@ func TestExpoPreviewRepairsRuntimeAndRechecks(t *testing.T) {
 	}
 	root := t.TempDir()
 	writeExpoTestProject(t, root, map[string]string{
-		".buildui-runtime": config.NativeAppTemplate,
-		"tsconfig.json":    `{}`,
-		"package.json":     `{"dependencies":{"expo":"~54.0.38"}}`,
-		"App.tsx":          `export default function App() { return null }`,
-		"fixture.html":     `<html><head></head><body><script>Promise.reject(new Error('Fatal startup exception'));</script></body></html>`,
-		"healthy.html":     `<html><head></head><body>Ready</body></html>`,
+		".liorui-runtime": config.NativeAppTemplate,
+		"tsconfig.json":   `{}`,
+		"package.json":    `{"dependencies":{"expo":"~54.0.38"}}`,
+		"App.tsx":         `export default function App() { return null }`,
+		"fixture.html":    `<html><head></head><body><script>Promise.reject(new Error('Fatal startup exception'));</script></body></html>`,
+		"healthy.html":    `<html><head></head><body>Ready</body></html>`,
 	})
 	installExpoTestCLI(t, root)
 	service, database, project, chatID := newExpoPreviewFixture(t, root)
@@ -86,7 +86,7 @@ func TestExpoPreviewRepairsRuntimeAndRechecks(t *testing.T) {
 func TestExpoPreviewRepairsSDKDependenciesWithoutModel(t *testing.T) {
 	root := t.TempDir()
 	writeExpoTestProject(t, root, map[string]string{
-		".buildui-runtime":      config.NativeAppTemplate,
+		".liorui-runtime":       config.NativeAppTemplate,
 		"tsconfig.json":         `{}`,
 		"App.tsx":               `import { Image } from 'expo-image'; export default Image;`,
 		"package.json":          `{"dependencies":{"expo":"~54.0.38","expo-linear-gradient":"^58.0.4"}}`,

@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"unsafe"
 
-	"buildui/internal/sysutil"
 	"golang.org/x/sys/windows"
+	"liorui/internal/sysutil"
 )
 
 // startPreviewProcess 在启动器执行前绑定作业对象，避免 pnpm 衍生进程逃出托管。

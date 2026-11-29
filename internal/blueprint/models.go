@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"buildui/internal/config"
-	"buildui/internal/errs"
+	"liorui/internal/config"
+	"liorui/internal/errs"
 )
 
 // QuestionItem 单个澄清问题

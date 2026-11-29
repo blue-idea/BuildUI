@@ -361,7 +361,7 @@ describe('SettingsModal', () => {
 
     // 验证显示版本与仓库地址
     expect(screen.getByTestId('current-version-badge').textContent).toContain('0.1.0');
-    expect(screen.getByText('https://github.com/blue-idea/BuildUI')).toBeDefined();
+    expect(screen.getByText('https://github.com/blue-idea/lior-ui')).toBeDefined();
 
     // 点击检查更新按钮
     const checkBtn = screen.getByTestId('btn-check-updates');
@@ -375,7 +375,7 @@ describe('SettingsModal', () => {
     // 点击访问仓库按钮
     const openRepoBtn = screen.getByTestId('btn-open-repo');
     fireEvent.click(openRepoBtn);
-    expect(handleOpenExternal).toHaveBeenCalledWith('https://github.com/blue-idea/BuildUI');
+    expect(handleOpenExternal).toHaveBeenCalledWith('https://github.com/blue-idea/lior-ui');
 
     // 点击复制仓库链接按钮
     Object.assign(navigator, {
@@ -385,7 +385,7 @@ describe('SettingsModal', () => {
     });
     const copyRepoBtn = screen.getByTestId('btn-copy-repo');
     fireEvent.click(copyRepoBtn);
-    expect(navigator.clipboard.writeText).toHaveBeenCalledWith('https://github.com/blue-idea/BuildUI');
+    expect(navigator.clipboard.writeText).toHaveBeenCalledWith('https://github.com/blue-idea/lior-ui');
     expect(screen.getByText('Copied!')).toBeDefined();
   });
 
@@ -393,8 +393,8 @@ describe('SettingsModal', () => {
     const handleCheckUpdates = vi.fn().mockResolvedValue({
       available: true,
       version: '0.2.0',
-      releaseUrl: 'https://github.com/blue-idea/BuildUI/releases/tag/v0.2.0',
-      downloadUrl: 'https://github.com/blue-idea/BuildUI/releases/download/v0.2.0/BuildUI.dmg',
+      releaseUrl: 'https://github.com/blue-idea/lior-ui/releases/tag/v0.2.0',
+      downloadUrl: 'https://github.com/blue-idea/lior-ui/releases/download/v0.2.0/LiorUI.dmg',
     });
     const handleOpenExternal = vi.fn();
 
@@ -416,13 +416,13 @@ describe('SettingsModal', () => {
 
     await waitFor(() => {
       expect(screen.getByText(/0\.2\.0/)).toBeDefined();
-      expect(screen.getByText(/brew upgrade buildui/)).toBeDefined();
+      expect(screen.getByText(/brew upgrade liorui/)).toBeDefined();
     });
 
     const downloadBtn = screen.getByTestId('btn-download-update');
     fireEvent.click(downloadBtn);
     expect(handleOpenExternal).toHaveBeenCalledWith(
-      'https://github.com/blue-idea/BuildUI/releases/download/v0.2.0/BuildUI.dmg'
+      'https://github.com/blue-idea/lior-ui/releases/download/v0.2.0/LiorUI.dmg'
     );
   });
 

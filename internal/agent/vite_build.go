@@ -9,10 +9,10 @@ import (
 	"strconv"
 	"strings"
 
-	"buildui/internal/config"
-	"buildui/internal/errs"
-	"buildui/internal/verification/tsc"
-	"buildui/internal/workspace"
+	"liorui/internal/config"
+	"liorui/internal/errs"
+	"liorui/internal/verification/tsc"
+	"liorui/internal/workspace"
 )
 
 var (
@@ -25,7 +25,7 @@ func checkViteBuild(ctx context.Context, root string) ([]tsc.DiagnosticItem, err
 		return nil, err
 	}
 	// 独立的临时目录避免覆盖已有 dist，也避免把验证产物纳入提交。
-	outputDir, err := os.MkdirTemp("", "buildui-vite-build-")
+	outputDir, err := os.MkdirTemp("", "liorui-vite-build-")
 	if err != nil {
 		return nil, err
 	}

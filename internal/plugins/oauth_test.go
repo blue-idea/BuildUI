@@ -8,8 +8,8 @@ import (
 	"net/url"
 	"testing"
 
-	"buildui/internal/db"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"liorui/internal/db"
 )
 
 func TestOAuthSignInPersistsAndDisconnects(t *testing.T) {

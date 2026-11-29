@@ -1,31 +1,31 @@
-# nfpm configuration for BuildUI Linux packaging (deb and rpm)
-name: "buildui"
+# nfpm configuration for LiorUI Linux packaging (deb and rpm)
+name: "liorui"
 arch: "${ARCH}"
 platform: "linux"
 version: "${CLEAN_VERSION}"
 section: "devel"
 priority: "optional"
-maintainer: "BuildUI Team <support@buildui.local>"
+maintainer: "LiorUI Team <support@liorui.local>"
 description: "LiorUI - AI App Builder Desktop Application"
-vendor: "BuildUI"
-homepage: "https://github.com/blue-idea/BuildUI"
+vendor: "LiorUI"
+homepage: "https://github.com/blue-idea/lior-ui"
 license: "MIT"
 
 contents:
-  - src: "build/bin/buildui"
-    dst: "/usr/bin/buildui"
+  - src: "build/bin/liorui"
+    dst: "/usr/bin/liorui"
     file_info:
       mode: 0755
-  - src: "build/linux/buildui.desktop"
-    dst: "/usr/share/applications/buildui.desktop"
+  - src: "build/linux/liorui.desktop"
+    dst: "/usr/share/applications/liorui.desktop"
     file_info:
       mode: 0644
   - src: "build/appicon.png"
-    dst: "/usr/share/pixmaps/buildui.png"
+    dst: "/usr/share/pixmaps/liorui.png"
     file_info:
       mode: 0644
   - src: "build/appicon.png"
-    dst: "/usr/share/icons/hicolor/512x512/apps/buildui.png"
+    dst: "/usr/share/icons/hicolor/512x512/apps/liorui.png"
     file_info:
       mode: 0644
 

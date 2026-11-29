@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"buildui/internal/config"
-	"buildui/internal/llm"
+	"liorui/internal/config"
+	"liorui/internal/llm"
 )
 
 func TestStreamChatReturnsToolResultToModel(t *testing.T) {

@@ -2,9 +2,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const ts = require('typescript');
 
-const sourceAttribute = 'data-buildui-source';
+const sourceAttribute = 'data-liorui-source';
 const inspector = fs.readFileSync(path.join(__dirname, 'preview-inspector.js'), 'utf8');
-const script = '<script id="__buildui_preview_inspector__" dangerouslySetInnerHTML={{__html:' + JSON.stringify(inspector) + '}} />';
+const script = '<script id="__liorui_preview_inspector__" dangerouslySetInnerHTML={{__html:' + JSON.stringify(inspector) + '}} />';
 const rootLayout = /^(?:src\/)?app\/(?:[^/]+\/)*layout\.[jt]sx$/;
 
 module.exports = function tagPreviewSource(source) {

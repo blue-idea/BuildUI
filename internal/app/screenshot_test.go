@@ -10,9 +10,9 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"buildui/internal/app"
-	"buildui/internal/app/runner"
-	"buildui/internal/db"
+	"liorui/internal/app"
+	"liorui/internal/app/runner"
+	"liorui/internal/db"
 )
 
 // 1x1 像素合法 PNG 字节，用于单元测试

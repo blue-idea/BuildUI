@@ -5,7 +5,7 @@ import (
 	"regexp"
 	"strings"
 
-	"buildui/internal/errs"
+	"liorui/internal/errs"
 )
 
 // ToolStartEvent 声明开始调用某项工具

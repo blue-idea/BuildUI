@@ -8,10 +8,10 @@ import (
 	"slices"
 	"strings"
 
-	"buildui/internal/blueprint"
-	"buildui/internal/config"
-	"buildui/internal/errs"
-	"buildui/internal/llm"
+	"liorui/internal/blueprint"
+	"liorui/internal/config"
+	"liorui/internal/errs"
+	"liorui/internal/llm"
 )
 
 const clarificationSystemPrompt = `Clarification Protocol

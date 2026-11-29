@@ -2,9 +2,9 @@
 Type=Application
 Name=LiorUI
 Comment=AI App Builder
-Exec=/usr/bin/buildui %U
-Icon=buildui
+Exec=/usr/bin/liorui %U
+Icon=liorui
 Terminal=false
 Categories=Development;IDE;
-StartupWMClass=buildui
-MimeType=x-scheme-handler/buildui;
+StartupWMClass=liorui
+MimeType=x-scheme-handler/liorui;

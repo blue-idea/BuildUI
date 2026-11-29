@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"buildui/internal/scaffold"
+	"liorui/internal/scaffold"
 )
 
 func TestPrepareExpoPreview(t *testing.T) {

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import './globals.css';
 import { AppI18nProvider } from '../i18n/web';
 
-export const metadata: Metadata = { title: 'BuildUI Next.js Starter' };
+export const metadata: Metadata = { title: 'LiorUI Next.js Starter' };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

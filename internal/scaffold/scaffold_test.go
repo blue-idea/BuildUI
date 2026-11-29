@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"buildui/internal/scaffold"
+	"liorui/internal/scaffold"
 )
 
 // v35.REQ-001-AC-001：各模板均能解压出国际化运行时和基础英文资源。

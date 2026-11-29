@@ -13,10 +13,10 @@ import (
 	"sync"
 	"time"
 
-	"buildui/internal/config"
-	"buildui/internal/errs"
-	"buildui/internal/scaffold"
-	"buildui/internal/workspace"
+	"liorui/internal/config"
+	"liorui/internal/errs"
+	"liorui/internal/scaffold"
+	"liorui/internal/workspace"
 )
 
 // ProcessLauncher 抽象子应用进程启动器，支持测试 Mock

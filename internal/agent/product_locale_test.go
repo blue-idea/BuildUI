@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"buildui/internal/blueprint"
-	"buildui/internal/config"
+	"liorui/internal/blueprint"
+	"liorui/internal/config"
 )
 
 func TestConversationLocaleCatalogNormalizesAllApplicationLanguages(t *testing.T) {

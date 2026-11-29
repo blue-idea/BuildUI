@@ -20,30 +20,30 @@
 
   win.addEventListener('message', (event) => {
     if (event.source !== win.parent) return;
-    if (event.data?.type === 'buildui:traverse-history') {
+    if (event.data?.type === 'liorui:traverse-history') {
       const direction = event.data.direction;
       const navigation = win.navigation;
       const canGo = direction === 'back' ? navigation?.canGoBack : direction === 'forward' && navigation?.canGoForward;
       // Navigation API 只遍历当前 iframe 的同源历史条目。
       if (canGo) navigation[direction]().finished.catch(() => {});
-    } else if (event.data?.type === 'buildui:clear-selection') {
+    } else if (event.data?.type === 'liorui:clear-selection') {
       resetHighlight();
-    } else if (event.data?.type === 'buildui:inspect-mode') {
+    } else if (event.data?.type === 'liorui:inspect-mode') {
       parentOrigin = event.data.active ? (event.origin === 'null' ? '*' : event.origin) : '';
       doc.documentElement.style.cursor = parentOrigin ? 'crosshair' : '';
       if (!parentOrigin) resetHighlight();
-    } else if (event.data?.type === 'buildui:capture-screenshot') {
+    } else if (event.data?.type === 'liorui:capture-screenshot') {
       const requestId = event.data.requestId;
       const width = Number(event.data.width) || Math.max(win.innerWidth || 1280, 320);
       const height = Number(event.data.height) || Math.max(win.innerHeight || 800, 240);
       const replyOrigin = event.origin && event.origin !== 'null' ? event.origin : '*';
       captureViewportScreenshot(width, height)
         .then((dataUrl) => {
-          win.parent.postMessage({ type: 'buildui:screenshot-captured', requestId, dataUrl }, replyOrigin);
+          win.parent.postMessage({ type: 'liorui:screenshot-captured', requestId, dataUrl }, replyOrigin);
         })
         .catch((err) => {
           win.parent.postMessage({
-            type: 'buildui:screenshot-captured',
+            type: 'liorui:screenshot-captured',
             requestId,
             error: err instanceof Error ? err.message : 'Failed to capture preview screenshot',
           }, replyOrigin);
@@ -57,7 +57,7 @@
     if (overlay) overlay.style.display = 'none';
     try {
       const clone = (doc.body || doc.documentElement).cloneNode(true);
-      clone.querySelectorAll('script, #__buildui_inspector_overlay__').forEach((n) => n.remove());
+      clone.querySelectorAll('script, #__liorui_inspector_overlay__').forEach((n) => n.remove());
       const cssParts = [];
       doc.querySelectorAll('style').forEach((s) => {
         if (s.textContent) cssParts.push(s.textContent);
@@ -109,9 +109,9 @@
   }
 
   function describe(target) {
-    const marked = target.closest('[data-liorui-id], [data-buildui-source]');
-    const source = marked?.getAttribute('data-liorui-id') ?? marked?.getAttribute('data-buildui-source') ?? '';
-    const tagName = marked?.getAttribute('data-liorui-name') ?? marked?.getAttribute('data-buildui-tag') ?? target.tagName.toLowerCase();
+    const marked = target.closest('[data-liorui-id], [data-liorui-source]');
+    const source = marked?.getAttribute('data-liorui-id') ?? marked?.getAttribute('data-liorui-source') ?? '';
+    const tagName = marked?.getAttribute('data-liorui-name') ?? marked?.getAttribute('data-liorui-tag') ?? target.tagName.toLowerCase();
     const element = marked ?? target;
     return {
       element,
@@ -124,11 +124,11 @@
   function highlight({ source, tagName, rect }) {
     if (!overlay) {
       overlay = doc.createElement('div');
-      overlay.id = '__buildui_inspector_overlay__';
+      overlay.id = '__liorui_inspector_overlay__';
       overlay.style.cssText =
         'position:fixed;pointer-events:none;z-index:2147483647;border:2px solid #3b82f6;background:rgba(59,130,246,0.12);border-radius:4px;box-sizing:border-box;';
       badge = doc.createElement('div');
-      badge.id = '__buildui_inspector_badge__';
+      badge.id = '__liorui_inspector_badge__';
       badge.style.cssText =
         'position:absolute;left:0;background:#1e3a8a;color:#fff;font:11px monospace;padding:2px 6px;border-radius:4px;white-space:nowrap;';
       overlay.appendChild(badge);
@@ -179,7 +179,7 @@
 
     // 只发送完整事件，等待用户在局部编辑面板确认后再填入聊天。
     win.parent.postMessage({
-      type: 'buildui:element-selected',
+      type: 'liorui:element-selected',
       element: {
         id: `el-${Date.now()}`,
         tagName,
@@ -195,7 +195,7 @@
 
   const notifyRouteChange = () => {
     const { pathname, search, hash, href } = win.location;
-    win.parent.postMessage({ type: 'buildui:route-changed', pathname: pathname + search + hash, url: href }, '*');
+    win.parent.postMessage({ type: 'liorui:route-changed', pathname: pathname + search + hash, url: href }, '*');
   };
   for (const method of ['pushState', 'replaceState']) {
     const original = win.history[method].bind(win.history);

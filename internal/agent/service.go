@@ -8,12 +8,12 @@ import (
 	"sync"
 	"time"
 
-	"buildui/internal/blueprint"
-	"buildui/internal/db"
-	"buildui/internal/errs"
-	"buildui/internal/plugins"
-	"buildui/internal/sysutil"
-	"buildui/internal/verification/tsc"
+	"liorui/internal/blueprint"
+	"liorui/internal/db"
+	"liorui/internal/errs"
+	"liorui/internal/plugins"
+	"liorui/internal/sysutil"
+	"liorui/internal/verification/tsc"
 )
 
 // EventEmitter 运行时事件推送抽象

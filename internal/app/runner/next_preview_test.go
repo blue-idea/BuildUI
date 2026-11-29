@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"buildui/internal/config"
+	"liorui/internal/config"
 )
 
 // 在进程边界控制日志和退出顺序，HTTP 请求仍走真实的回环端口。

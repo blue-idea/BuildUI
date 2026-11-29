@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"buildui/internal/db"
+	"liorui/internal/db"
 )
 
 // v3.REQ-001-AC-001 & v3.REQ-001-AC-003: 活跃应用存取与级联删除测试

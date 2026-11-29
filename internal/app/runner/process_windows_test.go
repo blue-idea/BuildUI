@@ -14,7 +14,7 @@ import (
 	"time"
 )
 
-const previewHostFixtureEnv = "BUILDUI_TEST_PREVIEW_HOST_FIXTURE"
+const previewHostFixtureEnv = "LIORUI_TEST_PREVIEW_HOST_FIXTURE"
 
 // v29.REQ-020 / AC-020-01：宿主被开发监听器直接结束时，子服务仍应释放端口。
 func TestPreviewProcessTreeExitsWithHost(t *testing.T) {

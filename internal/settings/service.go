@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"buildui/internal/db"
-	"buildui/internal/llm"
+	"liorui/internal/db"
+	"liorui/internal/llm"
 )
 
 // ProviderPresets 各服务商离线预设默认模型清单

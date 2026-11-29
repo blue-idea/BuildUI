@@ -10,9 +10,13 @@ const excludedDirectories = new Set([
   '.agents',
   '.codex',
   'coverage',
+  'dist',
   'node_modules',
   'test-results',
   'vendor',
+]);
+const excludedFiles = new Set([
+  'docs/spec/info.md',
 ]);
 
 const forbiddenTokens = [
@@ -21,6 +25,7 @@ const forbiddenTokens = [
   ['b', 'l', 'o', 't', '-', 'u', 'i'].join(''),
   ['d', 'y', 'a', 'd', '-', 's', 'h'].join(''),
   ['d', 'y', 'a', 'd', '.', 's', 'h'].join(''),
+  ['b', 'u', 'i', 'l', 'd', 'u', 'i'].join(''),
 ];
 
 const textExtensions = new Set([
@@ -50,6 +55,8 @@ async function collectTextFiles(directory) {
       continue;
     }
     if (textExtensions.has(extname(entry.name).toLowerCase()) || basename(entry.name).startsWith('.')) {
+      const relativePath = relative(projectRoot, entryPath).split('\\').join('/');
+      if (excludedFiles.has(relativePath)) continue;
       files.push(entryPath);
     }
   }

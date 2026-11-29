@@ -4,8 +4,8 @@ import (
 	"context"
 	"encoding/json"
 
-	"buildui/internal/db"
-	"buildui/internal/errs"
+	"liorui/internal/db"
+	"liorui/internal/errs"
 )
 
 // EventEmitter 抽象事件推送接口（解耦 Wails runtime）

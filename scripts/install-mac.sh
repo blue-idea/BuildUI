@@ -1,6 +1,6 @@
 #!/bin/bash
 # LiorUI macOS One-line Installer & Unquarantine Helper
-# Usage: /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/blue-idea/BuildUI/main/scripts/install-mac.sh)"
+# Usage: /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/blue-idea/lior-ui/main/scripts/install-mac.sh)"
 
 set -e
 
@@ -11,7 +11,7 @@ echo "========================================================"
 echo ""
 
 APP_DIR="/Applications"
-TARGET_APP="${APP_DIR}/BuildUI.app"
+TARGET_APP="${APP_DIR}/LiorUI.app"
 TMP_DIR="$(mktemp -d)"
 
 cleanup() {
@@ -20,15 +20,15 @@ cleanup() {
 trap cleanup EXIT
 
 echo "🔍 Fetching latest LiorUI release from GitHub..."
-RELEASE_JSON=$(curl -s https://api.github.com/repos/blue-idea/BuildUI/releases/latest)
-DMG_URL=$(echo "$RELEASE_JSON" | grep -o 'https://[^"]*BuildUI\.dmg' | head -n 1)
+RELEASE_JSON=$(curl -s https://api.github.com/repos/blue-idea/lior-ui/releases/latest)
+DMG_URL=$(echo "$RELEASE_JSON" | grep -o 'https://[^"]*LiorUI\.dmg' | head -n 1)
 
 if [ -z "$DMG_URL" ]; then
   echo "❌ Failed to locate the LiorUI release artifact from GitHub Releases."
   exit 1
 fi
 
-DMG_PATH="${TMP_DIR}/BuildUI.dmg"
+DMG_PATH="${TMP_DIR}/LiorUI.dmg"
 echo "⬇️  Downloading the LiorUI release artifact..."
 curl -L -o "$DMG_PATH" "$DMG_URL"
 
@@ -44,7 +44,7 @@ if [ -d "$TARGET_APP" ]; then
 fi
 
 echo "📦 Installing the LiorUI app to /Applications..."
-cp -R "${MOUNT_DIR}/BuildUI.app" "$TARGET_APP" 2>/dev/null || sudo cp -R "${MOUNT_DIR}/BuildUI.app" "$TARGET_APP"
+cp -R "${MOUNT_DIR}/LiorUI.app" "$TARGET_APP" 2>/dev/null || sudo cp -R "${MOUNT_DIR}/LiorUI.app" "$TARGET_APP"
 
 echo "💿 Unmounting DMG..."
 hdiutil detach "$MOUNT_DIR" -quiet

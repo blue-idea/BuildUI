@@ -61,14 +61,14 @@ describe('projectScreenshot 工具模块 (v33.REQ-002)', () => {
     const fakeContentWindow = {
       postMessage: vi.fn((data: any, origin: string) => {
         postedMessages.push({ data, origin });
-        if (data?.type === 'buildui:capture-screenshot') {
+        if (data?.type === 'liorui:capture-screenshot') {
           setTimeout(() => {
             window.dispatchEvent(
               new MessageEvent('message', {
                 origin: 'http://127.0.0.1:5173',
                 source: fakeContentWindow as unknown as MessageEventSource,
                 data: {
-                  type: 'buildui:screenshot-captured',
+                  type: 'liorui:screenshot-captured',
                   requestId: data.requestId,
                   dataUrl: 'data:image/png;base64,ZmFrZS1wbmc=',
                 },
@@ -92,7 +92,7 @@ describe('projectScreenshot 工具模块 (v33.REQ-002)', () => {
     });
 
     expect(postedMessages).toHaveLength(1);
-    expect(postedMessages[0].data.type).toBe('buildui:capture-screenshot');
+    expect(postedMessages[0].data.type).toBe('liorui:capture-screenshot');
     expect(postedMessages[0].origin).toBe('http://127.0.0.1:5173');
     expect(result).toBe('data:image/png;base64,ZmFrZS1wbmc=');
   });

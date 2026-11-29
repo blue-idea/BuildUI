@@ -12,36 +12,36 @@ LiorUI 以 Homebrew Cask 形式发布。打开终端执行：
 
 ```bash
 brew update
-brew install --cask blue-idea/tap/buildui
+brew install --cask blue-idea/tap/liorui
 ```
 
 更新已有安装：
 
 ```bash
 brew update
-brew upgrade --cask buildui
+brew upgrade --cask liorui
 ```
 
 卸载：
 
 ```bash
-brew uninstall --cask buildui
+brew uninstall --cask liorui
 ```
 
-如果尚未安装 Homebrew，请先按照 [Homebrew 官方安装指南](https://brew.sh/) 操作，再执行上面的命令。Homebrew 会将 `BuildUI.app` 安装到应用程序目录，之后即可正常启动。
+如果尚未安装 Homebrew，请先按照 [Homebrew 官方安装指南](https://brew.sh/) 操作，再执行上面的命令。Homebrew 会将 `LiorUI.app` 安装到应用程序目录，之后即可正常启动。
 
 ### macOS — 下载发行版
 
-从 [GitHub Releases](https://github.com/blue-idea/BuildUI/releases) 下载最新的 [`BuildUI.dmg`](https://github.com/blue-idea/BuildUI/releases)，将 `BuildUI.app` 拖入 `/Applications`。如果 macOS 因下载隔离属性阻止首次启动，可执行：
+从 [GitHub Releases](https://github.com/blue-idea/lior-ui/releases) 下载最新的 [`LiorUI.dmg`](https://github.com/blue-idea/lior-ui/releases)，将 `LiorUI.app` 拖入 `/Applications`。如果 macOS 因下载隔离属性阻止首次启动，可执行：
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/BuildUI.app
+xattr -dr com.apple.quarantine /Applications/LiorUI.app
 ```
 
 也可以使用仓库提供的一键脚本，它会下载最新版本并安装到 `/Applications`：
 
 ```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/blue-idea/BuildUI/main/scripts/install-mac.sh)"
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/blue-idea/lior-ui/main/scripts/install-mac.sh)"
 ```
 
 ### 其他平台与源码构建
@@ -56,11 +56,11 @@ LiorUI **不是 Claude Code、Cursor 或其他编码 Agent 的替代品**。它�
 
 ## 软件截图
 
-![LiorUI 首页：平台选择、风格预设与模型选择](assets/readme/buildui-home.png)
+![LiorUI 首页：平台选择、风格预设与模型选择](assets/readme/main.png)
 
 *在一个聚焦的工作区中开始 Web、Desktop 或 App 原型。*
 
-![LiorUI 组件与工具目录](assets/readme/buildui-components.png)
+![LiorUI 组件与工具目录](assets/readme/plugin.png)
 
 *通过组件中心连接可复用工具和组件资源。*
 
@@ -125,8 +125,8 @@ wails doctor
 克隆仓库并安装前端依赖：
 
 ```bash
-git clone https://github.com/blue-idea/BuildUI.git
-cd BuildUI/frontend
+git clone https://github.com/blue-idea/lior-ui.git
+cd lior-ui/frontend
 pnpm install
 cd ..
 ```

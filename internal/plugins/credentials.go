@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"strconv"
 
-	"buildui/internal/config"
+	"liorui/internal/config"
 )
 
 func openCipher(dir string) (cipher.AEAD, error) {

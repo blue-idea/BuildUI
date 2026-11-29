@@ -13,23 +13,23 @@ import (
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
-	"buildui/internal/agent"
-	"buildui/internal/app"
-	"buildui/internal/app/runner"
-	"buildui/internal/blueprint"
-	"buildui/internal/config"
-	"buildui/internal/db"
-	"buildui/internal/errs"
-	"buildui/internal/export"
-	"buildui/internal/inspector"
-	"buildui/internal/plugins"
-	"buildui/internal/settings"
-	"buildui/internal/template"
-	"buildui/internal/theme"
-	"buildui/internal/updater"
-	"buildui/internal/verification/tsc"
-	"buildui/internal/version"
-	"buildui/internal/workspace"
+	"liorui/internal/agent"
+	"liorui/internal/app"
+	"liorui/internal/app/runner"
+	"liorui/internal/blueprint"
+	"liorui/internal/config"
+	"liorui/internal/db"
+	"liorui/internal/errs"
+	"liorui/internal/export"
+	"liorui/internal/inspector"
+	"liorui/internal/plugins"
+	"liorui/internal/settings"
+	"liorui/internal/template"
+	"liorui/internal/theme"
+	"liorui/internal/updater"
+	"liorui/internal/verification/tsc"
+	"liorui/internal/version"
+	"liorui/internal/workspace"
 )
 
 // wailsEventEmitter 适配 Wails runtime.EventsEmit
@@ -73,7 +73,7 @@ func GetAppDataDir() string {
 	if err != nil {
 		configDir = "."
 	}
-	appDataDir := filepath.Join(configDir, "buildui")
+	appDataDir := filepath.Join(configDir, "liorui")
 	if devDataDir := os.Getenv("LIORUI_DEV_USER_DATA_DIR"); devDataDir != "" {
 		appDataDir = devDataDir
 	}
@@ -83,7 +83,7 @@ func GetAppDataDir() string {
 // GetInitialWindowSize 读取数据库中持久化的启动窗口尺寸
 func (a *App) GetInitialWindowSize() (int, int) {
 	appDataDir := GetAppDataDir()
-	dbPath := filepath.Join(appDataDir, "buildui.db")
+	dbPath := filepath.Join(appDataDir, "liorui.db")
 	if _, err := os.Stat(dbPath); os.IsNotExist(err) {
 		return config.DefaultWindowWidth, config.DefaultWindowHeight
 	}
@@ -153,7 +153,7 @@ func (a *App) startup(ctx context.Context) {
 	appDataDir := GetAppDataDir()
 	_ = os.MkdirAll(appDataDir, 0755)
 
-	dbPath := filepath.Join(appDataDir, "buildui.db")
+	dbPath := filepath.Join(appDataDir, "liorui.db")
 	database, err := db.Open(ctx, dbPath)
 	if err == nil {
 		a.db = database

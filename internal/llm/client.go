@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"buildui/internal/config"
-	"buildui/internal/errs"
+	"liorui/internal/config"
+	"liorui/internal/errs"
 )
 
 // ErrOutputLimit 区分模型截断和其他流式请求错误。

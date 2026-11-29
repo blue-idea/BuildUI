@@ -13,13 +13,13 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"buildui/internal/blueprint"
-	"buildui/internal/config"
-	"buildui/internal/db"
-	"buildui/internal/llm"
-	"buildui/internal/plugins"
-	"buildui/internal/verification/tsc"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"liorui/internal/blueprint"
+	"liorui/internal/config"
+	"liorui/internal/db"
+	"liorui/internal/llm"
+	"liorui/internal/plugins"
+	"liorui/internal/verification/tsc"
 )
 
 func TestParseNextBuildDiagnostics(t *testing.T) {

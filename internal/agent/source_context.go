@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
-	"buildui/internal/config"
-	"buildui/internal/workspace"
+	"liorui/internal/config"
+	"liorui/internal/workspace"
 )
 
 var sourceMention = regexp.MustCompile(`@([\w./()\[\]-]+)[:\s]`)

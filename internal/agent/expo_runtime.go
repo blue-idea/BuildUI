@@ -15,11 +15,11 @@ import (
 	"regexp"
 	"strings"
 
-	"buildui/internal/config"
-	"buildui/internal/errs"
-	"buildui/internal/sysutil"
-	"buildui/internal/verification/tsc"
-	"buildui/internal/workspace"
+	"liorui/internal/config"
+	"liorui/internal/errs"
+	"liorui/internal/sysutil"
+	"liorui/internal/verification/tsc"
+	"liorui/internal/workspace"
 )
 
 //go:embed expo-check/runtime.js
@@ -27,7 +27,7 @@ var expoRuntimeProbe string
 
 var expoHTMLHead = regexp.MustCompile(`(?i)<head\b[^>]*>`)
 
-const expoProbeMarker = `<meta name="buildui-expo-runtime" content="`
+const expoProbeMarker = `<meta name="liorui-expo-runtime" content="`
 
 func checkNativeWebRuntime(ctx context.Context, root, outputDir string) ([]tsc.DiagnosticItem, error) {
 	page, err := os.ReadFile(filepath.Join(outputDir, "index.html"))
@@ -97,7 +97,7 @@ func probeExpoWebPage(ctx context.Context, browser, outputDir string, page []byt
 	defer server.Close()
 	defer listener.Close()
 
-	profile, err := os.MkdirTemp("", "buildui-browser-profile-*")
+	profile, err := os.MkdirTemp("", "liorui-browser-profile-*")
 	if err != nil {
 		return "", err
 	}

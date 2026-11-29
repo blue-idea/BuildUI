@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"buildui/internal/workspace"
+	"liorui/internal/workspace"
 )
 
 // HistoryMessage 历史消息元数据

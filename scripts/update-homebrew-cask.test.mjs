@@ -20,12 +20,12 @@ async function loadUpdater() {
 }
 
 function createCask({ version = '0.1.0', sha256 = 'f'.repeat(64) } = {}) {
-  return `cask "buildui" do
+  return `cask "liorui" do
   version "${version}"
   sha256 "${sha256}"
 
-  url "https://github.com/blue-idea/BuildUI/releases/download/v#{version}/BuildUI.dmg"
-  app "BuildUI.app"
+  url "https://github.com/blue-idea/lior-ui/releases/download/v#{version}/LiorUI.dmg"
+  app "LiorUI.app"
 end
 `;
 }
@@ -85,8 +85,8 @@ test('相同版本与哈希重复执行保持幂等', async () => {
 
 test('CLI 只在内容变化时写回 Cask 文件', async () => {
   const { runCli } = await loadUpdater();
-  const testDirectory = await mkdtemp(join(tmpdir(), 'buildui-homebrew-cask-'));
-  const caskPath = join(testDirectory, 'buildui.rb');
+  const testDirectory = await mkdtemp(join(tmpdir(), 'liorui-homebrew-cask-'));
+  const caskPath = join(testDirectory, 'liorui.rb');
 
   try {
     await writeFile(caskPath, createCask(), 'utf8');
@@ -119,8 +119,8 @@ test('CLI 只在内容变化时写回 Cask 文件', async () => {
 });
 
 test('直接执行 CLI 输出更新与幂等状态', async () => {
-  const testDirectory = await mkdtemp(join(tmpdir(), 'buildui-homebrew-cask-process-'));
-  const caskPath = join(testDirectory, 'buildui.rb');
+  const testDirectory = await mkdtemp(join(tmpdir(), 'liorui-homebrew-cask-process-'));
+  const caskPath = join(testDirectory, 'liorui.rb');
 
   try {
     await writeFile(caskPath, createCask(), 'utf8');

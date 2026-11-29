@@ -24,7 +24,7 @@
 | 自动修复 | `internal/verification/tsc/`、`internal/agent/build_verify.go` | `App.tsx` 订阅诊断和进度 | `preview:diagnostics`、`preview:progress` | 已接入预览和计划构建 |
 | MCP 插件 | `internal/plugins/`、`plugins.go` | `ComponentCenterView.tsx`、`PluginDetails.tsx` | `mcp_*` 表；工具调用事件 | 已接入 |
 | 风格提取 | `internal/theme/style.go`、`app.go` | `StyleExtractor.tsx`、`styleExtractor.ts` | `ExtractedStyleDTO`、`localStorage` 风格模板 | 已接入，支持后端 Vision 和浏览器 fallback |
-| 局部编辑 | `internal/inspector/`、`internal/workspace/`、`internal/agent/` | `preview-inspector.ts`、`sourceLocator.ts`、`targetedPrompt.ts` | `buildui:*` postMessage、`StreamChat` | 已接入，写盘仍受蓝图审批门禁 |
+| 局部编辑 | `internal/inspector/`、`internal/workspace/`、`internal/agent/` | `preview-inspector.ts`、`sourceLocator.ts`、`targetedPrompt.ts` | `liorui:*` postMessage、`StreamChat` | 已接入，写盘仍受蓝图审批门禁 |
 
 ## 3. 沙箱、预览与隔离构建
 
@@ -236,10 +236,10 @@ pnpm --dir frontend test -- src/utils/styleExtractor.test.ts src/components/Styl
 
 入口：`frontend/src/preview-inspector.ts`，脚手架副本为 `internal/scaffold/template/src/preview-inspector.js`。
 
-- 预览 iframe 通过 `buildui:inspect-mode` 开关检查模式，并校验父窗口 origin。
+- 预览 iframe 通过 `liorui:inspect-mode` 开关检查模式，并校验父窗口 origin。
 - 鼠标悬停显示 DevTools 风格的 margin、border、padding、content 四层盒模型；点击会阻止默认跳转、表单提交和冒泡。
-- 元素通过 `data-liorui-id="path:line:column"` 传递源码路径与位置，同时发送 `buildui:element-selected` 和兼容的 `buildui:source-selected`。
-- 检查器还监听 history、popstate 和 hashchange，向宿主发送 `buildui:route-changed`。
+- 元素通过 `data-liorui-id="path:line:column"` 传递源码路径与位置，同时发送 `liorui:element-selected` 和兼容的 `liorui:source-selected`。
+- 检查器还监听 history、popstate 和 hashchange，向宿主发送 `liorui:route-changed`。
 - teardown 必须移除事件监听、恢复 history 方法、删除 overlay 和恢复 cursor。
 
 ### 8.2 源码区域与 Prompt

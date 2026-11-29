@@ -3,7 +3,7 @@ package agent
 import (
 	"strings"
 
-	"buildui/internal/config"
+	"liorui/internal/config"
 )
 
 // normalizeLocale 接受语言-地区格式，并保留受支持的基础标签。

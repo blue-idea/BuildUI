@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"buildui/internal/llm"
+	"liorui/internal/llm"
 )
 
 // mockSettingsRepo 模拟配置存储仓储

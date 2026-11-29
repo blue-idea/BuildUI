@@ -3,8 +3,8 @@ package template
 import (
 	"context"
 
-	"buildui/internal/errs"
-	"buildui/internal/scaffold"
+	"liorui/internal/errs"
+	"liorui/internal/scaffold"
 )
 
 // AppTemplate 应用预置模版元数据

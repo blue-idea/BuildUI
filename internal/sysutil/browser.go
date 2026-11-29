@@ -8,7 +8,7 @@ import (
 	"runtime"
 	"strings"
 
-	"buildui/internal/config"
+	"liorui/internal/config"
 )
 
 var ErrBrowserUnavailable = errors.New("no supported headless browser (Edge/Chrome/Chromium) found")

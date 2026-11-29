@@ -14,7 +14,7 @@ module.exports = (async () => {
   const config = mergeConfig(defaults, typeof projectConfig === 'function' ? await projectConfig(defaults) : projectConfig);
 
   // 保留项目现有的 Babel 转换器和 NativeWind 配置，由临时转换器委托执行。
-  process.env.BUILDUI_EXPO_BABEL_TRANSFORMER = config.transformer.babelTransformerPath;
+  process.env.LIORUI_EXPO_BABEL_TRANSFORMER = config.transformer.babelTransformerPath;
   return {
     ...config,
     transformer: { ...config.transformer, babelTransformerPath: require.resolve('./transformer.cjs') },

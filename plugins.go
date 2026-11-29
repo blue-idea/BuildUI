@@ -1,9 +1,9 @@
 package main
 
 import (
-	"buildui/internal/errs"
-	"buildui/internal/plugins"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
+	"liorui/internal/errs"
+	"liorui/internal/plugins"
 )
 
 // 插件 RPC 复用服务校验，并为启动失败的桌面环境返回一致错误。

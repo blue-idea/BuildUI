@@ -63,7 +63,7 @@ flowchart LR
 ### 3.1 启动与生命周期
 
 1. `main.go` 创建 `App`，读取 `GetInitialWindowSize`，启动 Wails asset server 和窗口生命周期回调。
-2. `startup` 解析 `os.UserConfigDir()/buildui`；若设置 `LIORUI_DEV_USER_DATA_DIR`，使用该目录作为开发/测试隔离目录。
+2. `startup` 解析 `os.UserConfigDir()/liorui`；若设置 `LIORUI_DEV_USER_DATA_DIR`，使用该目录作为开发/测试隔离目录。
 3. `db.Open` 建立 SQLite 连接、设置外键、busy timeout、WAL 和幂等迁移。
 4. `App` 注入 repository、agent、runner、settings、version、theme、plugin 和 updater service。
 5. 关闭窗口时保存合法窗口尺寸并停止所有预览进程，随后关闭数据库。

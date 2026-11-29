@@ -1,8 +1,8 @@
 package agent
 
 import (
-	"buildui/internal/config"
-	"buildui/internal/workspace"
+	"liorui/internal/config"
+	"liorui/internal/workspace"
 )
 
 const nativeRole = `<role>

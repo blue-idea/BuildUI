@@ -10,10 +10,10 @@ import (
 	"strconv"
 	"strings"
 
-	"buildui/internal/config"
-	"buildui/internal/errs"
-	"buildui/internal/verification/tsc"
-	"buildui/internal/workspace"
+	"liorui/internal/config"
+	"liorui/internal/errs"
+	"liorui/internal/verification/tsc"
+	"liorui/internal/workspace"
 )
 
 var nextBuildLocation = regexp.MustCompile(`^(?:\./)?(.+?\.(?:tsx?|jsx?|mjs|cjs|js|css|json))(?::(\d+):(\d+))?$`)

@@ -1244,7 +1244,7 @@ describe('App Main Split Layout & Workflow', () => {
           new MessageEvent('message', {
             origin: 'http://localhost:5173',
             data: {
-              type: 'buildui:element-selected',
+              type: 'liorui:element-selected',
               element: {
                 id: 'hero-btn',
                 tagName: 'button',

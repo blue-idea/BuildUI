@@ -135,9 +135,9 @@ ProjectChat
 | `dep_install_success` | `packages[]` | 依赖安装成功 |
 | `dep_install_error` | 英文错误字符串 | 依赖安装失败 |
 | `version:rollback` | `appId,targetHash,newHead` | 回滚完成；`targetHash` 是目标版本，`newHead` 是新建的回退提交 |
-| `buildui:update-check-started` | 更新检查结果上下文 | 检查开始 |
-| `buildui:update-available` | `UpdateCheckResult` | 发现新版本 |
-| `buildui:update-check-finished` | `UpdateCheckResult` | 检查结束 |
+| `liorui:update-check-started` | 更新检查结果上下文 | 检查开始 |
+| `liorui:update-available` | `UpdateCheckResult` | 发现新版本 |
+| `liorui:update-check-finished` | `UpdateCheckResult` | 检查结束 |
 
 事件监听必须在 React 组件卸载时调用 `subscribeChatEvents` 返回的清理函数，避免重复订阅和内存泄漏。
 
@@ -147,11 +147,11 @@ ProjectChat
 
 | 消息 | 方向 | 关键字段 | 作用 |
 |------|------|----------|------|
-| `buildui:inspect-mode` | 宿主 -> iframe | `active`, `origin` | 开关检查模式并设置跨窗口回传目标 |
-| `buildui:element-selected` | iframe -> 宿主 | `element{tagName,componentPath,line,column,className,textSnippet,boxModel}` | 返回选中元素和盒模型 |
-| `buildui:source-selected` | iframe -> 宿主 | `path` | 兼容路径选择并触发局部编辑草稿 |
-| `buildui:clear-selection` | 宿主 -> iframe | 无 | 清理锁定 overlay |
-| `buildui:route-changed` | iframe -> 宿主 | `pathname,url` | 同步预览地址栏 |
+| `liorui:inspect-mode` | 宿主 -> iframe | `active`, `origin` | 开关检查模式并设置跨窗口回传目标 |
+| `liorui:element-selected` | iframe -> 宿主 | `element{tagName,componentPath,line,column,className,textSnippet,boxModel}` | 返回选中元素和盒模型 |
+| `liorui:source-selected` | iframe -> 宿主 | `path` | 兼容路径选择并触发局部编辑草稿 |
+| `liorui:clear-selection` | 宿主 -> iframe | 无 | 清理锁定 overlay |
+| `liorui:route-changed` | iframe -> 宿主 | `pathname,url` | 同步预览地址栏 |
 
 检查器生成的 `componentPath` 仍必须与项目源码列表比对；局部编辑最终通过 `StreamChat` 提交，不允许通过 postMessage 直接写文件。
 

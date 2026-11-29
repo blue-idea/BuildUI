@@ -3,9 +3,9 @@ package config
 import "time"
 
 const (
-	NativeAppMarker            = ".buildui-runtime"
+	NativeAppMarker            = ".liorui-runtime"
 	NativeAppTemplate          = "react-native"
-	NativeAppPackageName       = "buildui-native-app"
+	NativeAppPackageName       = "liorui-native-app"
 	NativeAppEntry             = "App.tsx"
 	NativeRouterEntry          = "expo-router/entry"
 	NativeRouterLayout         = "src/app/_layout.tsx"

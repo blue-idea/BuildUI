@@ -10,7 +10,7 @@ import (
 	"strings"
 	"sync"
 
-	"buildui/internal/sysutil"
+	"liorui/internal/sysutil"
 )
 
 var projectInstalls sync.Map

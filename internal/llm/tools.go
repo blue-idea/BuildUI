@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"buildui/internal/config"
+	"liorui/internal/config"
 )
 
 var errToolCalls = errors.New("Model requested tool calls.")

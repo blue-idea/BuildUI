@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"buildui/internal/config"
+	"liorui/internal/config"
 )
 
 const defaultReleaseAPIBaseURL = "https://api.github.com"
@@ -263,7 +263,7 @@ func assetScore(name string, goos string, arch string) int {
 			return -1
 		}
 		isLinuxPackage := strings.HasSuffix(lower, ".deb") || strings.HasSuffix(lower, ".rpm") || strings.HasSuffix(lower, ".appimage")
-		if (!strings.Contains(lower, "linux") && !isLinuxPackage && !strings.HasPrefix(lower, "buildui-")) || !matchesArch(lower, arch) {
+		if (!strings.Contains(lower, "linux") && !isLinuxPackage && !strings.HasPrefix(lower, "liorui-")) || !matchesArch(lower, arch) {
 			return -1
 		}
 		if strings.HasSuffix(lower, ".appimage") {

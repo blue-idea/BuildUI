@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"slices"
 
-	"buildui/internal/config"
+	"liorui/internal/config"
 )
 
 // RefreshVitePreviewInspector 更新旧工程中未经修改的脚手架检查脚本。

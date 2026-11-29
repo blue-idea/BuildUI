@@ -3,8 +3,8 @@ package settings_test
 import (
 	"testing"
 
-	"buildui/internal/config"
-	"buildui/internal/settings"
+	"liorui/internal/config"
+	"liorui/internal/settings"
 )
 
 func TestShouldRememberWindowSize(t *testing.T) {

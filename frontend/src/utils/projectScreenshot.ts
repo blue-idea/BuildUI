@@ -111,7 +111,7 @@ export function serializeDocumentToSvgDataUrl(
   const cloneRoot = (doc.body ? doc.body.cloneNode(true) : doc.documentElement.cloneNode(true)) as HTMLElement;
   // 移除脚本与审查覆盖层，避免污染截图
   cloneRoot
-    .querySelectorAll('script, #__buildui_inspector_overlay__')
+    .querySelectorAll('script, #__liorui_inspector_overlay__')
     .forEach((node) => node.remove());
 
   const styles = collectStylesText(doc);
@@ -214,7 +214,7 @@ function requestCrossOriginIframeScreenshot(
       if (targetOrigin !== '*' && event.origin !== targetOrigin) return;
       if (event.source && event.source !== frameWindow) return;
       const payload = event.data;
-      if (!payload || payload.type !== 'buildui:screenshot-captured' || payload.requestId !== requestId) {
+      if (!payload || payload.type !== 'liorui:screenshot-captured' || payload.requestId !== requestId) {
         return;
       }
       cleanup();
@@ -228,7 +228,7 @@ function requestCrossOriginIframeScreenshot(
     window.addEventListener('message', handleMessage);
     frameWindow.postMessage(
       {
-        type: 'buildui:capture-screenshot',
+        type: 'liorui:capture-screenshot',
         requestId,
         width,
         height,

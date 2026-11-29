@@ -12,8 +12,8 @@ describe('UpdateNotifier Component', () => {
   const mockPayload: UpdatePayload = {
     available: true,
     version: '0.2.0',
-    releaseUrl: 'https://github.com/blue-idea/BuildUI/releases/tag/v0.2.0',
-    downloadUrl: 'https://github.com/blue-idea/BuildUI/releases/download/v0.2.0/BuildUI.dmg',
+    releaseUrl: 'https://github.com/blue-idea/lior-ui/releases/tag/v0.2.0',
+    downloadUrl: 'https://github.com/blue-idea/lior-ui/releases/download/v0.2.0/LiorUI.dmg',
   };
 
   it('renders update notification banner when an update is available', () => {
@@ -38,11 +38,11 @@ describe('UpdateNotifier Component', () => {
 
     expect(screen.getByRole('status')).toBeDefined();
     expect(screen.getByText(/0\.2\.0/)).toBeDefined();
-    expect(screen.getByText(/brew upgrade buildui/)).toBeDefined();
+    expect(screen.getByText(/brew upgrade liorui/)).toBeDefined();
   });
 
   it('does not render when update payload is dismissed in localStorage', () => {
-    window.localStorage.setItem('buildui.update.dismissedVersion', '0.2.0');
+    window.localStorage.setItem('liorui.update.dismissedVersion', '0.2.0');
 
     let triggerEvent: ((payload: UpdatePayload) => void) | undefined;
     const mockSubscribe = vi.fn((_eventName: string, handler: (payload: UpdatePayload) => void) => {
@@ -84,7 +84,7 @@ describe('UpdateNotifier Component', () => {
     fireEvent.click(laterButton);
 
     expect(screen.queryByRole('status')).toBeNull();
-    expect(window.localStorage.getItem('buildui.update.dismissedVersion')).toBe('0.2.0');
+    expect(window.localStorage.getItem('liorui.update.dismissedVersion')).toBe('0.2.0');
   });
 
   it('calls openUrl with download URL when Download is clicked', () => {

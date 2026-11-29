@@ -12,10 +12,10 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"buildui/internal/blueprint"
-	"buildui/internal/db"
-	"buildui/internal/llm"
-	"buildui/internal/verification/tsc"
+	"liorui/internal/blueprint"
+	"liorui/internal/db"
+	"liorui/internal/llm"
+	"liorui/internal/verification/tsc"
 )
 
 // v22.REQ-001-AC-002、AC-003：类型检查通过后，Metro 仍可报告需要修复的打包错误。
@@ -28,10 +28,10 @@ func TestNativeBuildPlansAndRepairsMetroFailure(t *testing.T) {
 	bin := t.TempDir()
 	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
 	fixtures := map[string]string{
-		".buildui-runtime": "react-native",
-		"package.json":     `{"dependencies":{"expo":"54","react-native":"0.81"}}`,
-		"tsconfig.json":    `{}`,
-		"App.tsx":          `export default function App() { return null; }`,
+		".liorui-runtime": "react-native",
+		"package.json":    `{"dependencies":{"expo":"54","react-native":"0.81"}}`,
+		"tsconfig.json":   `{}`,
+		"App.tsx":         `export default function App() { return null; }`,
 	}
 	for name, source := range fixtures {
 		if err := os.WriteFile(filepath.Join(root, name), []byte(source), 0644); err != nil {

@@ -9,13 +9,13 @@ import (
 	"sync"
 	"time"
 
-	"buildui/internal/app/runner"
-	"buildui/internal/db"
-	"buildui/internal/errs"
-	"buildui/internal/sysutil"
-	"buildui/internal/template"
-	"buildui/internal/verification/tsc"
-	"buildui/internal/workspace"
+	"liorui/internal/app/runner"
+	"liorui/internal/db"
+	"liorui/internal/errs"
+	"liorui/internal/sysutil"
+	"liorui/internal/template"
+	"liorui/internal/verification/tsc"
+	"liorui/internal/workspace"
 )
 
 // CreateAppRequest 创建新应用请求

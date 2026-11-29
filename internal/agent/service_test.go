@@ -12,9 +12,9 @@ import (
 	"strings"
 	"testing"
 
-	"buildui/internal/blueprint"
-	"buildui/internal/db"
-	"buildui/internal/llm"
+	"liorui/internal/blueprint"
+	"liorui/internal/db"
+	"liorui/internal/llm"
 )
 
 func TestStreamChatUsesSavedModelAndWaitsForApproval(t *testing.T) {

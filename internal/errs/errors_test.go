@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"buildui/internal/errs"
+	"liorui/internal/errs"
 )
 
 // v1.REQ-001: 基础领域错误类型 LiorUIError 及其分类测试

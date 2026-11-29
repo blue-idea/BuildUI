@@ -8,7 +8,7 @@ import (
 	"runtime"
 	"strings"
 
-	"buildui/internal/sysutil"
+	"liorui/internal/sysutil"
 )
 
 func stdioCommand(ctx context.Context, endpoint string, args []string) *exec.Cmd {

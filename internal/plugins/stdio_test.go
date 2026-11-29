@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"buildui/internal/db"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"liorui/internal/db"
 )
 
 func TestPluginTurnReusesStdioInProjectDirectory(t *testing.T) {
@@ -32,7 +32,7 @@ func TestPluginTurnReusesStdioInProjectDirectory(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := service.SaveCredential(ctx, CredentialEdit{PluginID: plugin.ID, Key: "BUILDUI_MCP_STDIO_FIXTURE", Value: "enabled"}); err != nil {
+	if _, err := service.SaveCredential(ctx, CredentialEdit{PluginID: plugin.ID, Key: "LIORUI_MCP_STDIO_FIXTURE", Value: "enabled"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := service.SetToolPermission(ctx, plugin.ID, "stdio_tool", true); err != nil {
@@ -56,7 +56,7 @@ func TestPluginTurnReusesStdioInProjectDirectory(t *testing.T) {
 	}
 	call(1)
 	call(2)
-	if _, err := service.SaveCredential(ctx, CredentialEdit{PluginID: plugin.ID, Key: "BUILDUI_MCP_FIXTURE_REV", Value: "2"}); err != nil {
+	if _, err := service.SaveCredential(ctx, CredentialEdit{PluginID: plugin.ID, Key: "LIORUI_MCP_FIXTURE_REV", Value: "2"}); err != nil {
 		t.Fatal(err)
 	}
 	call(1)
@@ -87,7 +87,7 @@ func TestStdioPluginUsesSavedEnvironment(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := service.SaveCredential(ctx, CredentialEdit{PluginID: p.ID, Key: "BUILDUI_MCP_STDIO_FIXTURE", Value: "enabled"}); err != nil {
+	if _, err := service.SaveCredential(ctx, CredentialEdit{PluginID: p.ID, Key: "LIORUI_MCP_STDIO_FIXTURE", Value: "enabled"}); err != nil {
 		t.Fatal(err)
 	}
 	tools, err := service.Tools(ctx, p.ID)
@@ -97,7 +97,7 @@ func TestStdioPluginUsesSavedEnvironment(t *testing.T) {
 }
 
 func TestStdioFixtureProcess(t *testing.T) {
-	if os.Getenv("BUILDUI_MCP_STDIO_FIXTURE") != "enabled" {
+	if os.Getenv("LIORUI_MCP_STDIO_FIXTURE") != "enabled" {
 		return
 	}
 	server := mcp.NewServer(&mcp.Implementation{Name: "Stdio fixture", Version: "1"}, nil)

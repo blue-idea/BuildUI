@@ -238,7 +238,7 @@ describe('WorkspacePanel Code Review Layout', () => {
     expect(diagPanel.className).toContain('dark:border-zinc-800');
   });
 
-  it('在审查模式下接收沙箱 buildui:element-selected 自动解析源码定位并在点击 Jump to Code 时切换代码视图', async () => {
+  it('在审查模式下接收沙箱 liorui:element-selected 自动解析源码定位并在点击 Jump to Code 时切换代码视图', async () => {
     const onViewChangeMock = vi.fn();
     const onReadFileMock = vi.fn().mockResolvedValue(`import React from 'react';\n\nexport const Navbar = () => {\n  return (\n    <nav className="p-4 bg-white">\n      <button className="px-4 py-2">Click</button>\n    </nav>\n  );\n};`);
 
@@ -257,7 +257,7 @@ describe('WorkspacePanel Code Review Layout', () => {
     window.dispatchEvent(
       new MessageEvent('message', {
         data: {
-          type: 'buildui:element-selected',
+          type: 'liorui:element-selected',
           element: {
             id: 'el-1',
             tagName: 'button',
@@ -362,7 +362,7 @@ describe('WorkspacePanel Code Review Layout', () => {
       window.dispatchEvent(
         new MessageEvent('message', {
           data: {
-            type: 'buildui:route-changed',
+            type: 'liorui:route-changed',
             pathname: '/products/42',
             url: 'http://localhost:8080/products/42',
           },

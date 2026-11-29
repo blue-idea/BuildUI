@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"buildui/internal/config"
-	"buildui/internal/db"
+	"liorui/internal/config"
+	"liorui/internal/db"
 )
 
 type mockTscRunner struct {

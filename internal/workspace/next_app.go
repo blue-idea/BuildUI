@@ -4,7 +4,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"buildui/internal/config"
+	"liorui/internal/config"
 )
 
 // UsesNext 识别 Next.js 项目，以便选择正确的预览参数和 App Router 入口。

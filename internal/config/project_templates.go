@@ -13,7 +13,7 @@ var ProjectTemplateCatalog []byte
 const (
 	NextTemplateID              = "next"
 	NextTemplateDir             = "next-template"
-	NextTemplatePackageName     = "buildui-next-app"
+	NextTemplatePackageName     = "liorui-next-app"
 	NextTemplatePage            = "src/app/page.tsx"
 	NextTemplateLayout          = "src/app/layout.tsx"
 	NextTemplateConfig          = "next.config.ts"

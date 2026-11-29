@@ -1,6 +1,6 @@
 const path = require('node:path');
 
-const upstream = require(process.env.BUILDUI_EXPO_BABEL_TRANSFORMER);
+const upstream = require(process.env.LIORUI_EXPO_BABEL_TRANSFORMER);
 const nativeModules = new Set(['react-native', 'react-native-reanimated', 'react-native-safe-area-context']);
 
 function sourceTags({ types: t }, { file }) {
@@ -28,15 +28,15 @@ function sourceTags({ types: t }, { file }) {
 
     const source = `${file}:${loc.start.line}:${loc.start.column + 1}`;
     if (isDOM) {
-      attributes.push(t.jsxAttribute(t.jsxIdentifier('data-buildui-source'), t.stringLiteral(source)));
+      attributes.push(t.jsxAttribute(t.jsxIdentifier('data-liorui-source'), t.stringLiteral(source)));
       return;
     }
 
     // React Native Web 将 dataSet 转成 DOM 的 data-* 属性。
     const dataset = attributes.findLast((attr) => t.isJSXAttribute(attr) && attr.name.name === 'dataSet');
     const properties = [
-      t.objectProperty(t.identifier('builduiSource'), t.stringLiteral(source)),
-      t.objectProperty(t.identifier('builduiTag'), t.stringLiteral(tag)),
+      t.objectProperty(t.identifier('lioruiSource'), t.stringLiteral(source)),
+      t.objectProperty(t.identifier('lioruiTag'), t.stringLiteral(tag)),
     ];
     if (dataset) {
       if (t.isJSXExpressionContainer(dataset.value)) {

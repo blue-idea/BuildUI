@@ -3,8 +3,8 @@ package theme
 import (
 	"context"
 
-	"buildui/internal/errs"
-	"buildui/internal/llm"
+	"liorui/internal/errs"
+	"liorui/internal/llm"
 )
 
 // ThemePreset 视觉主题预设元数据与颜色变量

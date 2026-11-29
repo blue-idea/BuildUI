@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"buildui/internal/updater"
+	"liorui/internal/updater"
 )
 
 func TestIsNewerVersion(t *testing.T) {
@@ -40,38 +40,38 @@ func TestIsNewerVersion(t *testing.T) {
 
 func TestSelectAssetForPlatform(t *testing.T) {
 	assets := []updater.ReleaseAsset{
-		{Name: "buildui-windows-amd64.exe", BrowserDownloadURL: "https://example.com/buildui.exe"},
-		{Name: "BuildUI.dmg", BrowserDownloadURL: "https://example.com/BuildUI.dmg"},
-		{Name: "buildui-amd64", BrowserDownloadURL: "https://example.com/buildui-amd64"},
+		{Name: "liorui-windows-amd64.exe", BrowserDownloadURL: "https://example.com/liorui.exe"},
+		{Name: "LiorUI.dmg", BrowserDownloadURL: "https://example.com/LiorUI.dmg"},
+		{Name: "liorui-amd64", BrowserDownloadURL: "https://example.com/liorui-amd64"},
 	}
 
 	// macOS 测试
 	macAsset, ok := updater.SelectAssetForPlatform(assets, "darwin", "arm64")
-	if !ok || macAsset.Name != "BuildUI.dmg" {
-		t.Fatalf("expected BuildUI.dmg for darwin, got %v (ok=%v)", macAsset, ok)
+	if !ok || macAsset.Name != "LiorUI.dmg" {
+		t.Fatalf("expected LiorUI.dmg for darwin, got %v (ok=%v)", macAsset, ok)
 	}
 
 	// Windows 测试
 	winAsset, ok := updater.SelectAssetForPlatform(assets, "windows", "amd64")
-	if !ok || winAsset.Name != "buildui-windows-amd64.exe" {
-		t.Fatalf("expected buildui-windows-amd64.exe for windows, got %v (ok=%v)", winAsset, ok)
+	if !ok || winAsset.Name != "liorui-windows-amd64.exe" {
+		t.Fatalf("expected liorui-windows-amd64.exe for windows, got %v (ok=%v)", winAsset, ok)
 	}
 
 	// Linux 通用二进制测试
 	linuxBinAsset, ok := updater.SelectAssetForPlatform(assets, "linux", "amd64")
-	if !ok || linuxBinAsset.Name != "buildui-amd64" {
-		t.Fatalf("expected buildui-amd64 for linux, got %v (ok=%v)", linuxBinAsset, ok)
+	if !ok || linuxBinAsset.Name != "liorui-amd64" {
+		t.Fatalf("expected liorui-amd64 for linux, got %v (ok=%v)", linuxBinAsset, ok)
 	}
 
 	// Linux DEB / RPM 包优先匹配测试
 	linuxPackages := []updater.ReleaseAsset{
-		{Name: "buildui-amd64", BrowserDownloadURL: "https://example.com/buildui-amd64"},
-		{Name: "buildui-0.1.1-1.x86_64.rpm", BrowserDownloadURL: "https://example.com/buildui.rpm"},
-		{Name: "buildui_0.1.1_amd64.deb", BrowserDownloadURL: "https://example.com/buildui.deb"},
+		{Name: "liorui-amd64", BrowserDownloadURL: "https://example.com/liorui-amd64"},
+		{Name: "liorui-0.1.1-1.x86_64.rpm", BrowserDownloadURL: "https://example.com/liorui.rpm"},
+		{Name: "liorui_0.1.1_amd64.deb", BrowserDownloadURL: "https://example.com/liorui.deb"},
 	}
 	debAsset, ok := updater.SelectAssetForPlatform(linuxPackages, "linux", "amd64")
-	if !ok || debAsset.Name != "buildui_0.1.1_amd64.deb" {
-		t.Fatalf("expected buildui_0.1.1_amd64.deb for linux amd64, got %v (ok=%v)", debAsset, ok)
+	if !ok || debAsset.Name != "liorui_0.1.1_amd64.deb" {
+		t.Fatalf("expected liorui_0.1.1_amd64.deb for linux amd64, got %v (ok=%v)", debAsset, ok)
 	}
 
 	// 无匹配平台测试
@@ -84,9 +84,9 @@ func TestSelectAssetForPlatform(t *testing.T) {
 func TestCheckForUpdatesWithMockServer(t *testing.T) {
 	mockRelease := updater.ReleaseInfo{
 		TagName: "v0.2.0",
-		HTMLURL: "https://github.com/blue-idea/BuildUI/releases/tag/v0.2.0",
+		HTMLURL: "https://github.com/blue-idea/lior-ui/releases/tag/v0.2.0",
 		Assets: []updater.ReleaseAsset{
-			{Name: "BuildUI.dmg", BrowserDownloadURL: "https://github.com/blue-idea/BuildUI/releases/download/v0.2.0/BuildUI.dmg"},
+			{Name: "LiorUI.dmg", BrowserDownloadURL: "https://github.com/blue-idea/lior-ui/releases/download/v0.2.0/LiorUI.dmg"},
 		},
 	}
 
@@ -99,7 +99,7 @@ func TestCheckForUpdatesWithMockServer(t *testing.T) {
 	service := updater.NewService(updater.Config{
 		CurrentVersion:    "0.1.0",
 		ReleaseAPIBaseURL: server.URL,
-		ReleaseRepository: "blue-idea/BuildUI",
+		ReleaseRepository: "blue-idea/lior-ui",
 		GOOS:              "darwin",
 		GOARCH:            "arm64",
 		HTTPClient:        server.Client(),
@@ -116,7 +116,7 @@ func TestCheckForUpdatesWithMockServer(t *testing.T) {
 	if result.Version != "0.2.0" {
 		t.Fatalf("expected version 0.2.0, got %s", result.Version)
 	}
-	if result.DownloadURL != "https://github.com/blue-idea/BuildUI/releases/download/v0.2.0/BuildUI.dmg" {
+	if result.DownloadURL != "https://github.com/blue-idea/lior-ui/releases/download/v0.2.0/LiorUI.dmg" {
 		t.Fatalf("expected download url to match asset, got %s", result.DownloadURL)
 	}
 }
@@ -124,9 +124,9 @@ func TestCheckForUpdatesWithMockServer(t *testing.T) {
 func TestCheckAndNotifyEmit(t *testing.T) {
 	mockRelease := updater.ReleaseInfo{
 		TagName: "v0.2.0",
-		HTMLURL: "https://github.com/blue-idea/BuildUI/releases/tag/v0.2.0",
+		HTMLURL: "https://github.com/blue-idea/lior-ui/releases/tag/v0.2.0",
 		Assets: []updater.ReleaseAsset{
-			{Name: "BuildUI.dmg", BrowserDownloadURL: "https://github.com/blue-idea/BuildUI/releases/download/v0.2.0/BuildUI.dmg"},
+			{Name: "LiorUI.dmg", BrowserDownloadURL: "https://github.com/blue-idea/lior-ui/releases/download/v0.2.0/LiorUI.dmg"},
 		},
 	}
 
@@ -142,7 +142,7 @@ func TestCheckAndNotifyEmit(t *testing.T) {
 	service := updater.NewService(updater.Config{
 		CurrentVersion:    "0.1.0",
 		ReleaseAPIBaseURL: server.URL,
-		ReleaseRepository: "blue-idea/BuildUI",
+		ReleaseRepository: "blue-idea/lior-ui",
 		GOOS:              "darwin",
 		GOARCH:            "arm64",
 		HTTPClient:        server.Client(),

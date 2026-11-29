@@ -12,36 +12,36 @@ LiorUI は Homebrew Cask として配布されています。ターミナルか�
 
 ```bash
 brew update
-brew install --cask blue-idea/tap/buildui
+brew install --cask blue-idea/tap/liorui
 ```
 
 既存のインストールを更新する場合：
 
 ```bash
 brew update
-brew upgrade --cask buildui
+brew upgrade --cask liorui
 ```
 
 アンインストール：
 
 ```bash
-brew uninstall --cask buildui
+brew uninstall --cask liorui
 ```
 
 Homebrew がまだない場合は、[Homebrew 公式インストールガイド](https://brew.sh/) に従ってから上記のコマンドを実行してください。
 
 ### macOS — リリースをダウンロード
 
-最新の [`BuildUI.dmg`](https://github.com/blue-idea/BuildUI/releases) をダウンロードし、`BuildUI.app` を `/Applications` にドラッグして起動します。macOS が隔離属性によって初回起動をブロックする場合は、次を実行してください。
+最新の [`LiorUI.dmg`](https://github.com/blue-idea/lior-ui/releases) をダウンロードし、`LiorUI.app` を `/Applications` にドラッグして起動します。macOS が隔離属性によって初回起動をブロックする場合は、次を実行してください。
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/BuildUI.app
+xattr -dr com.apple.quarantine /Applications/LiorUI.app
 ```
 
 リポジトリのインストーラーも利用できます。
 
 ```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/blue-idea/BuildUI/main/scripts/install-mac.sh)"
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/blue-idea/lior-ui/main/scripts/install-mac.sh)"
 ```
 
 ### その他のプラットフォームとソースビルド
@@ -56,11 +56,11 @@ LiorUI は **Claude Code、Cursor、その他のコーディングエージェ�
 
 ## スクリーンショット
 
-![プラットフォーム、スタイル、モデルを選択できる LiorUI ホーム](assets/readme/buildui-home.png)
+![プラットフォーム、スタイル、モデルを選択できる LiorUI ホーム](assets/readme/main.png)
 
 *Web、Desktop、App のプロトタイプを一つのワークスペースから開始できます。*
 
-![LiorUI のコンポーネントとツールカタログ](assets/readme/buildui-components.png)
+![LiorUI のコンポーネントとツールカタログ](assets/readme/plugin.png)
 
 *コンポーネントセンターから再利用可能なツールとコンポーネントリソースを接続できます。*
 
@@ -108,8 +108,8 @@ LiorUI はモデルキーを同梱していません。自分の認証情報を�
 ```bash
 go install github.com/wailsapp/wails/v2/cmd/wails@v2.13.0
 wails doctor
-git clone https://github.com/blue-idea/BuildUI.git
-cd BuildUI/frontend
+git clone https://github.com/blue-idea/lior-ui.git
+cd lior-ui/frontend
 pnpm install
 cd ..
 wails dev

@@ -11,8 +11,8 @@ import (
 	"strings"
 	"sync"
 
-	"buildui/internal/config"
-	"buildui/internal/errs"
+	"liorui/internal/config"
+	"liorui/internal/errs"
 )
 
 const SourceCommunity = "community"

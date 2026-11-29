@@ -8,8 +8,8 @@ import (
 	"regexp"
 	"strings"
 
-	"buildui/internal/errs"
-	"buildui/internal/workspace"
+	"liorui/internal/errs"
+	"liorui/internal/workspace"
 )
 
 // npmPackageRegex 匹配合法标准与 scope 包名 (带可选语义化版本)

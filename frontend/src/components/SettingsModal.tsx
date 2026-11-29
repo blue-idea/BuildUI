@@ -121,7 +121,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [checkError, setCheckError] = useState<string | null>(null);
   const [copiedRepo, setCopiedRepo] = useState(false);
 
-  const repoUrl = 'https://github.com/blue-idea/BuildUI';
+  const repoUrl = 'https://github.com/blue-idea/lior-ui';
 
   const handleOpenUrl = (url: string) => {
     if (onOpenExternalUrl) {
@@ -1014,7 +1014,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
                               {/* Homebrew 升级指引 */}
                               <div className="p-2.5 rounded-lg bg-slate-100 dark:bg-zinc-900/80 border border-slate-200 dark:border-zinc-700/80 font-mono text-[11px] text-slate-700 dark:text-zinc-300 flex items-center justify-between">
-                                <code>brew upgrade buildui</code>
+                                <code>brew upgrade liorui</code>
                               </div>
 
                               {/* 下载/更新动作 */}

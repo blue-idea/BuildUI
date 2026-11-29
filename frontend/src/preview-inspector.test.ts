@@ -37,7 +37,7 @@ describe('preview-inspector (TDD)', () => {
     // 发送激活消息
     window.dispatchEvent(
       new MessageEvent('message', {
-        data: { type: 'buildui:inspect-mode', active: true },
+        data: { type: 'liorui:inspect-mode', active: true },
         origin: 'http://localhost:3000',
         source: window.parent,
       })
@@ -55,7 +55,7 @@ describe('preview-inspector (TDD)', () => {
       })
     );
 
-    const overlay = document.getElementById('__buildui_inspector_overlay__');
+    const overlay = document.getElementById('__liorui_inspector_overlay__');
     expect(overlay).not.toBeNull();
     expect(overlay?.style.display).not.toBe('none');
     expect(overlay?.textContent).toContain('button');
@@ -64,13 +64,13 @@ describe('preview-inspector (TDD)', () => {
     teardown?.();
   });
 
-  it('点击元素时拦截默认行为并向父级发送 buildui:element-selected 完整元数据', () => {
+  it('点击元素时拦截默认行为并向父级发送 liorui:element-selected 完整元数据', () => {
     const teardown = setupPreviewInspector(window);
 
     // 激活审查模式
     window.dispatchEvent(
       new MessageEvent('message', {
-        data: { type: 'buildui:inspect-mode', active: true },
+        data: { type: 'liorui:inspect-mode', active: true },
         origin: 'http://localhost:3000',
         source: window.parent,
       })
@@ -88,7 +88,7 @@ describe('preview-inspector (TDD)', () => {
 
     // 检查发送的消息结构
     const calls = parentPostMessage.mock.calls;
-    const selectedCall = calls.find((call) => call[0]?.type === 'buildui:element-selected');
+    const selectedCall = calls.find((call) => call[0]?.type === 'liorui:element-selected');
     expect(selectedCall).toBeDefined();
 
     const payload = selectedCall![0];
@@ -110,7 +110,7 @@ describe('preview-inspector (TDD)', () => {
     // 先激活
     window.dispatchEvent(
       new MessageEvent('message', {
-        data: { type: 'buildui:inspect-mode', active: true },
+        data: { type: 'liorui:inspect-mode', active: true },
         origin: 'http://localhost:3000',
         source: window.parent,
       })
@@ -121,14 +121,14 @@ describe('preview-inspector (TDD)', () => {
     // 再关闭
     window.dispatchEvent(
       new MessageEvent('message', {
-        data: { type: 'buildui:inspect-mode', active: false },
+        data: { type: 'liorui:inspect-mode', active: false },
         origin: 'http://localhost:3000',
         source: window.parent,
       })
     );
 
     expect(document.documentElement.style.cursor).toBe('');
-    const overlay = document.getElementById('__buildui_inspector_overlay__');
+    const overlay = document.getElementById('__liorui_inspector_overlay__');
     expect(overlay?.style.display).toBe('none');
 
     teardown?.();
@@ -149,7 +149,7 @@ describe('preview-inspector (TDD)', () => {
     // 激活审查模式
     window.dispatchEvent(
       new MessageEvent('message', {
-        data: { type: 'buildui:inspect-mode', active: true },
+        data: { type: 'liorui:inspect-mode', active: true },
         origin: 'http://localhost:3000',
         source: window.parent,
       })
@@ -166,7 +166,7 @@ describe('preview-inspector (TDD)', () => {
     expect(clickEvent.defaultPrevented).toBe(true);
 
     const calls = parentPostMessage.mock.calls;
-    const selectedCall = calls.find((call) => call[0]?.type === 'buildui:element-selected');
+    const selectedCall = calls.find((call) => call[0]?.type === 'liorui:element-selected');
     expect(selectedCall).toBeDefined();
 
     const element = selectedCall![0].element;
@@ -185,7 +185,7 @@ describe('preview-inspector (TDD)', () => {
 
     window.dispatchEvent(
       new MessageEvent('message', {
-        data: { type: 'buildui:inspect-mode', active: true },
+        data: { type: 'liorui:inspect-mode', active: true },
         origin: 'http://localhost:3000',
         source: window.parent,
       })
@@ -194,25 +194,25 @@ describe('preview-inspector (TDD)', () => {
     const button = document.querySelector('button')!;
     button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
 
-    const overlay = document.getElementById('__buildui_inspector_overlay__');
+    const overlay = document.getElementById('__liorui_inspector_overlay__');
     expect(overlay).not.toBeNull();
     expect(overlay?.getAttribute('data-locked')).toBe('true');
 
     // 验证盒模型分层 DOM 存在
-    const marginBox = overlay?.querySelector('#__buildui_box_margin__');
-    const borderBox = overlay?.querySelector('#__buildui_box_border__');
-    const paddingBox = overlay?.querySelector('#__buildui_box_padding__');
-    const contentBox = overlay?.querySelector('#__buildui_box_content__');
+    const marginBox = overlay?.querySelector('#__liorui_box_margin__');
+    const borderBox = overlay?.querySelector('#__liorui_box_border__');
+    const paddingBox = overlay?.querySelector('#__liorui_box_padding__');
+    const contentBox = overlay?.querySelector('#__liorui_box_content__');
 
     expect(marginBox).not.toBeNull();
     expect(borderBox).not.toBeNull();
     expect(paddingBox).not.toBeNull();
     expect(contentBox).not.toBeNull();
 
-    // 验证接收 buildui:clear-selection 时解锁
+    // 验证接收 liorui:clear-selection 时解锁
     window.dispatchEvent(
       new MessageEvent('message', {
-        data: { type: 'buildui:clear-selection' },
+        data: { type: 'liorui:clear-selection' },
         origin: 'http://localhost:3000',
         source: window.parent,
       })
@@ -222,7 +222,7 @@ describe('preview-inspector (TDD)', () => {
     teardown?.();
   });
 
-  it('监听路由变化并在 pushState / popstate / hashchange 时向父级分发 buildui:route-changed 消息', () => {
+  it('监听路由变化并在 pushState / popstate / hashchange 时向父级分发 liorui:route-changed 消息', () => {
     const teardown = setupPreviewInspector(window);
 
     // 触发 pushState
@@ -230,7 +230,7 @@ describe('preview-inspector (TDD)', () => {
     expect(parentPostMessage).toHaveBeenCalled();
 
     const pushCall = parentPostMessage.mock.calls.find(
-      (call) => call[0]?.type === 'buildui:route-changed' && call[0]?.pathname === '/dashboard'
+      (call) => call[0]?.type === 'liorui:route-changed' && call[0]?.pathname === '/dashboard'
     );
     expect(pushCall).toBeDefined();
     expect(pushCall![0].url).toContain('/dashboard');
@@ -238,7 +238,7 @@ describe('preview-inspector (TDD)', () => {
     // 触发 popstate
     window.dispatchEvent(new PopStateEvent('popstate'));
     const popCall = parentPostMessage.mock.calls.find(
-      (call) => call[0]?.type === 'buildui:route-changed'
+      (call) => call[0]?.type === 'liorui:route-changed'
     );
     expect(popCall).toBeDefined();
 

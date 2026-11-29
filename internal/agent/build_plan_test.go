@@ -14,10 +14,10 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"buildui/internal/blueprint"
-	"buildui/internal/db"
-	"buildui/internal/llm"
-	"buildui/internal/verification/tsc"
+	"liorui/internal/blueprint"
+	"liorui/internal/db"
+	"liorui/internal/llm"
+	"liorui/internal/verification/tsc"
 )
 
 // v12.REQ-004-AC-001、v2.REQ-002-AC-001：规划失败后重新定位并编辑首页引用的组件。

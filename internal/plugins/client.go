@@ -10,9 +10,9 @@ import (
 	"slices"
 	"strings"
 
-	"buildui/internal/config"
 	"github.com/modelcontextprotocol/go-sdk/auth"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"liorui/internal/config"
 )
 
 type Tool struct {

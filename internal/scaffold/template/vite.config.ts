@@ -13,7 +13,7 @@ export default defineConfig({
     react(),
     lioruiTagger(),
     {
-      name: "buildui-preview-inspector",
+      name: "liorui-preview-inspector",
       apply: "serve",
       transformIndexHtml() {
         return [{ tag: "script", attrs: { type: "module", src: "/src/preview-inspector.js" }, injectTo: "body" }];

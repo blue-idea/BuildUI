@@ -10,11 +10,11 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"buildui/internal/blueprint"
-	"buildui/internal/db"
-	"buildui/internal/llm"
-	"buildui/internal/plugins"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"liorui/internal/blueprint"
+	"liorui/internal/db"
+	"liorui/internal/llm"
+	"liorui/internal/plugins"
 )
 
 func TestHomePluginSelectionPersistsThroughBlueprintAndBuild(t *testing.T) {

@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"buildui/internal/config"
+	"liorui/internal/config"
 )
 
 // UsesExpo 使用脚手架标记识别路线，依赖变更不影响项目类型。

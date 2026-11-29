@@ -10,9 +10,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"buildui/internal/config"
-	"buildui/internal/errs"
-	"buildui/internal/sysutil"
+	"liorui/internal/config"
+	"liorui/internal/errs"
+	"liorui/internal/sysutil"
 )
 
 func (s *TemplateService) copyCommunity(ctx context.Context, entry AppTemplate, target string) error {

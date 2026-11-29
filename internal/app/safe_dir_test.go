@@ -6,7 +6,7 @@ import (
 	"runtime"
 	"testing"
 
-	"buildui/internal/app"
+	"liorui/internal/app"
 )
 
 func TestIsSafeProjectDirectory(t *testing.T) {

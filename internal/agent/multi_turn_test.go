@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"buildui/internal/agent"
-	"buildui/internal/blueprint"
-	"buildui/internal/db"
+	"liorui/internal/agent"
+	"liorui/internal/blueprint"
+	"liorui/internal/db"
 )
 
 type mockMultiTurnEmitter struct {

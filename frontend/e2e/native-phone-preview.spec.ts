@@ -131,7 +131,7 @@ test('局部编辑选区在预览页面和内部容器滚动后仍贴合目标',
   await expect(popover).toBeVisible();
 
   const getVerticalGap = () => target.evaluate((button) => {
-    const highlight = document.getElementById('__buildui_inspector_overlay__')!;
+    const highlight = document.getElementById('__liorui_inspector_overlay__')!;
     return Math.abs(button.getBoundingClientRect().top - highlight.getBoundingClientRect().top);
   });
   await expect.poll(getVerticalGap).toBeLessThan(1);
@@ -144,5 +144,5 @@ test('局部编辑选区在预览页面和内部容器滚动后仍贴合目标',
   await page.screenshot({ path: testInfo.outputPath('local-edit-after-scroll.png'), animations: 'disabled' });
 
   await page.keyboard.press('Escape');
-  await expect(frame.locator('#__buildui_inspector_overlay__')).toBeHidden();
+  await expect(frame.locator('#__liorui_inspector_overlay__')).toBeHidden();
 });

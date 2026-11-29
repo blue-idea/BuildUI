@@ -10,14 +10,14 @@ import (
 	"testing"
 	"time"
 
-	"buildui/internal/config"
-	"buildui/internal/scaffold"
+	"liorui/internal/config"
+	"liorui/internal/scaffold"
 )
 
 // v29.REQ-021 / AC-021-01：旧版创建的 Next.js 工程也应提供局部编辑标记与交互脚本。
 func TestNextPreviewInspectorIntegration(t *testing.T) {
-	if os.Getenv("BUILDUI_TEST_NEXT_INSPECTOR") != "1" {
-		t.Skip("Set BUILDUI_TEST_NEXT_INSPECTOR=1 to run with Node and pnpm.")
+	if os.Getenv("LIORUI_TEST_NEXT_INSPECTOR") != "1" {
+		t.Skip("Set LIORUI_TEST_NEXT_INSPECTOR=1 to run with Node and pnpm.")
 	}
 	root := filepath.Join(t.TempDir(), "局部编辑 preview")
 	if err := scaffold.ExtractForTemplate(root, "Sample AI App", config.NextTemplateID); err != nil {
@@ -66,9 +66,9 @@ export default function Page() {
 		t.Fatalf("preview returned HTTP %d: %v", response.StatusCode, err)
 	}
 	for _, marker := range []string{
-		`data-buildui-source="src/app/page.tsx:3:16"`,
-		`data-buildui-source="src/app/client-button.tsx:3:10"`,
-		"buildui:element-selected",
+		`data-liorui-source="src/app/page.tsx:3:16"`,
+		`data-liorui-source="src/app/client-button.tsx:3:10"`,
+		"liorui:element-selected",
 	} {
 		if !strings.Contains(string(html), marker) {
 			t.Errorf("preview does not contain %q", marker)

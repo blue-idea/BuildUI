@@ -12,36 +12,36 @@ LiorUI is distributed as a Homebrew Cask. Install or update it from Terminal:
 
 ```bash
 brew update
-brew install --cask blue-idea/tap/buildui
+brew install --cask blue-idea/tap/liorui
 ```
 
 Update an existing installation:
 
 ```bash
 brew update
-brew upgrade --cask buildui
+brew upgrade --cask liorui
 ```
 
 Uninstall:
 
 ```bash
-brew uninstall --cask buildui
+brew uninstall --cask liorui
 ```
 
-If Homebrew is not installed yet, follow the [official Homebrew installation guide](https://brew.sh/), then run the commands above. Homebrew installs `BuildUI.app` for normal use from the Applications folder.
+If Homebrew is not installed yet, follow the [official Homebrew installation guide](https://brew.sh/), then run the commands above. Homebrew installs `LiorUI.app` for normal use from the Applications folder.
 
 ### macOS — release download
 
-Download the latest [`BuildUI.dmg`](https://github.com/blue-idea/BuildUI/releases) and drag `BuildUI.app` into `/Applications`. If macOS blocks the first launch because the downloaded app is quarantined, run:
+Download the latest [`LiorUI.dmg`](https://github.com/blue-idea/lior-ui/releases) and drag `LiorUI.app` into `/Applications`. If macOS blocks the first launch because the downloaded app is quarantined, run:
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/BuildUI.app
+xattr -dr com.apple.quarantine /Applications/LiorUI.app
 ```
 
 Or use the repository installer, which downloads the latest release and installs it into `/Applications`:
 
 ```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/blue-idea/BuildUI/main/scripts/install-mac.sh)"
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/blue-idea/lior-ui/main/scripts/install-mac.sh)"
 ```
 
 ### Other platforms and source builds
@@ -56,11 +56,11 @@ LiorUI is **not a replacement for Claude Code, Cursor, or other coding agents**.
 
 ## Screenshots
 
-![LiorUI home with platform selection, style presets, and model selection](assets/readme/buildui-home.png)
+![LiorUI home with platform selection, style presets, and model selection](assets/readme/main.png)
 
 *Start a Web, Desktop, or App prototype from one focused workspace.*
 
-![LiorUI component and tool catalog](assets/readme/buildui-components.png)
+![LiorUI component and tool catalog](assets/readme/plugin.png)
 
 *Connect reusable tools and component resources from the component center.*
 
@@ -125,8 +125,8 @@ wails doctor
 Clone the repository and install the frontend dependencies:
 
 ```bash
-git clone https://github.com/blue-idea/BuildUI.git
-cd BuildUI/frontend
+git clone https://github.com/blue-idea/lior-ui.git
+cd lior-ui/frontend
 pnpm install
 cd ..
 ```

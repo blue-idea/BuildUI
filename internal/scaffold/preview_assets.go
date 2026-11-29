@@ -6,7 +6,7 @@ import (
 	"path"
 	"path/filepath"
 
-	"buildui/internal/config"
+	"liorui/internal/config"
 )
 
 // preparePreviewAssets 将运行时适配器和浏览器检查脚本放在同一个临时目录，供开发服务器同时加载。
@@ -18,7 +18,7 @@ func preparePreviewAssets(project, cacheDirectory string, adapters fs.FS, entry 
 	if err := os.MkdirAll(cache, 0755); err != nil {
 		return "", nil, err
 	}
-	dir, err := os.MkdirTemp(cache, "buildui-preview-")
+	dir, err := os.MkdirTemp(cache, "liorui-preview-")
 	if err != nil {
 		return "", nil, err
 	}

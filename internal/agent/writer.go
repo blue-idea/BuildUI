@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"strings"
 
-	"buildui/internal/errs"
+	"liorui/internal/errs"
 )
 
 var (

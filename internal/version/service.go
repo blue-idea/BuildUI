@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"buildui/internal/db"
-	"buildui/internal/errs"
-	"buildui/internal/sysutil"
+	"liorui/internal/db"
+	"liorui/internal/errs"
+	"liorui/internal/sysutil"
 )
 
 var gitHash = regexp.MustCompile(`^[0-9a-f]{7,64}$`)

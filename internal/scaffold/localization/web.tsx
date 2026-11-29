@@ -3,7 +3,7 @@
 import { useEffect, useId, type ReactNode } from 'react';
 import { I18nProvider, localeName, useI18n, type LocaleStorage } from './runtime';
 
-const storageKey = 'buildui.app.locale';
+const storageKey = 'liorui.app.locale';
 const storage: LocaleStorage = {
   async read() { return window.localStorage.getItem(storageKey); },
   async write(locale) { window.localStorage.setItem(storageKey, locale); },

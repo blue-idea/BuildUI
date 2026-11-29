@@ -10,10 +10,10 @@ import (
 	"strconv"
 	"strings"
 
-	"buildui/internal/config"
-	"buildui/internal/errs"
-	"buildui/internal/verification/tsc"
-	"buildui/internal/workspace"
+	"liorui/internal/config"
+	"liorui/internal/errs"
+	"liorui/internal/verification/tsc"
+	"liorui/internal/workspace"
 )
 
 var (
@@ -26,7 +26,7 @@ func checkNativeBundle(ctx context.Context, root, platform string) ([]tsc.Diagno
 		return nil, err
 	}
 	// 临时产物放在工作区外，构建检查和自动修复提交只包含源码。
-	outputDir, err := os.MkdirTemp("", "buildui-expo-export-")
+	outputDir, err := os.MkdirTemp("", "liorui-expo-export-")
 	if err != nil {
 		return nil, err
 	}

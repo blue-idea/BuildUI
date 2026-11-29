@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"buildui/internal/export"
+	"liorui/internal/export"
 )
 
 // v3.REQ-003-AC-001 & v3.REQ-003-AC-002: 工程 Zip 归档过滤与原生资源管理器定位测试

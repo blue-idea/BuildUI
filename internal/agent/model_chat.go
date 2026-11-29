@@ -10,13 +10,13 @@ import (
 	"slices"
 	"strings"
 
-	"buildui/internal/blueprint"
-	"buildui/internal/config"
-	"buildui/internal/db"
-	"buildui/internal/errs"
-	"buildui/internal/llm"
-	"buildui/internal/scaffold"
-	"buildui/internal/workspace"
+	"liorui/internal/blueprint"
+	"liorui/internal/config"
+	"liorui/internal/db"
+	"liorui/internal/errs"
+	"liorui/internal/llm"
+	"liorui/internal/scaffold"
+	"liorui/internal/workspace"
 )
 
 // BlueprintPrompt 规定 Web 和原生应用共用的精简蓝图格式。

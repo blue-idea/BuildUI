@@ -11,12 +11,12 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"buildui/internal/blueprint"
-	"buildui/internal/config"
-	"buildui/internal/db"
-	"buildui/internal/llm"
-	"buildui/internal/plugins"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"liorui/internal/blueprint"
+	"liorui/internal/config"
+	"liorui/internal/db"
+	"liorui/internal/llm"
+	"liorui/internal/plugins"
 )
 
 // v31.REQ-001 / v31.REQ-003：澄清阶段聚焦功能/UI/配色，严禁技术架构，并遵守当前语言设置与容错重试。

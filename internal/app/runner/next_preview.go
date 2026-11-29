@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"buildui/internal/config"
+	"liorui/internal/config"
 )
 
 var nextLocalLine = regexp.MustCompile(`^\s*(?:-\s*)?Local:\s+(https?://(?:localhost|127\.0\.0\.1):(\d+))/?\s*$`)

@@ -11,9 +11,9 @@ import (
 	"strconv"
 	"strings"
 
-	"buildui/internal/config"
-	"buildui/internal/errs"
-	"buildui/internal/sysutil"
+	"liorui/internal/config"
+	"liorui/internal/errs"
+	"liorui/internal/sysutil"
 )
 
 // ScreenshotCapturer 抽象页面无头截图引擎，便于单元测试注入替身
@@ -52,7 +52,7 @@ func (s *AppService) resolveThumbnailDir() string {
 	if err != nil {
 		configDir = "."
 	}
-	return filepath.Join(configDir, "buildui", config.ThumbnailDirName)
+	return filepath.Join(configDir, "liorui", config.ThumbnailDirName)
 }
 
 // SaveAppThumbnail 校验并持久化项目封面缩略图，返回规范化 DataURL
@@ -281,7 +281,7 @@ func (c *headlessBrowserCapturer) CaptureURL(ctx context.Context, targetURL stri
 		return nil, err
 	}
 
-	tmpDir, err := os.MkdirTemp("", "buildui-shot-*")
+	tmpDir, err := os.MkdirTemp("", "liorui-shot-*")
 	if err != nil {
 		return nil, err
 	}

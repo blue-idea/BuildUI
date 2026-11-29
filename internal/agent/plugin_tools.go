@@ -6,9 +6,9 @@ import (
 	"errors"
 	"fmt"
 
-	"buildui/internal/config"
-	"buildui/internal/llm"
-	"buildui/internal/plugins"
+	"liorui/internal/config"
+	"liorui/internal/llm"
+	"liorui/internal/plugins"
 )
 
 func (s *ChatService) resolvePluginAutomation(ctx context.Context, appID int64, selection *plugins.ProjectAutomation) (*plugins.ProjectAutomation, error) {

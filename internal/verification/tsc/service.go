@@ -4,9 +4,9 @@ import (
 	"context"
 	"strings"
 
-	"buildui/internal/db"
-	"buildui/internal/errs"
-	"buildui/internal/workspace"
+	"liorui/internal/db"
+	"liorui/internal/errs"
+	"liorui/internal/workspace"
 )
 
 // TscRunner 抽象 TypeScript 执行器

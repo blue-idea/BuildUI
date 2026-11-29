@@ -11,11 +11,11 @@ import (
 	"slices"
 	"strings"
 
-	"buildui/internal/config"
-	"buildui/internal/db"
-	"buildui/internal/errs"
-	"buildui/internal/llm"
-	"buildui/internal/workspace"
+	"liorui/internal/config"
+	"liorui/internal/db"
+	"liorui/internal/errs"
+	"liorui/internal/llm"
+	"liorui/internal/workspace"
 )
 
 const buildPlanPrompt = `Build planning protocol
