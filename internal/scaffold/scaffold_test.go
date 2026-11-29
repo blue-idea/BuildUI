@@ -85,3 +85,20 @@ func TestScaffoldTemplateDateFnsAlignedWithDayPicker(t *testing.T) {
 		t.Fatalf("expected date-fns ^4.x to match react-day-picker v9, got %q", pkg.Dependencies["date-fns"])
 	}
 }
+
+func TestScaffoldLocalizationRuntimeSupportsInterpolationAndFallback(t *testing.T) {
+	root := t.TempDir()
+	if err := scaffold.Extract(root, "Multilingual App"); err != nil {
+		t.Fatalf("failed to extract scaffold: %v", err)
+	}
+	data, err := os.ReadFile(filepath.Join(root, "src", "i18n", "runtime.tsx"))
+	if err != nil {
+		t.Fatalf("failed to read runtime.tsx: %v", err)
+	}
+	content := string(data)
+	for _, want := range []string{"TranslateValues", "values?: TranslateValues", ".trim()"} {
+		if !strings.Contains(content, want) {
+			t.Fatalf("expected runtime.tsx to contain %q for interpolation and non-empty fallback", want)
+		}
+	}
+}

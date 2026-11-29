@@ -72,7 +72,7 @@ func TestProductLocalesDefaultsAndPreservesExplicitRequests(t *testing.T) {
 	}
 }
 
-// v35.REQ-001-AC-005：验证产物包含项目的语言组，并允许局部漏译使用英文回退。
+// v35.REQ-001-AC-005：验证产物包含项目的语言组，且检测跨语言漏译并要求补齐。
 func TestCheckProductLanguageResources(t *testing.T) {
 	root := t.TempDir()
 	file := filepath.Join(root, config.LocalizationMessagesPath)
@@ -83,7 +83,8 @@ func TestCheckProductLanguageResources(t *testing.T) {
 		name, content, wantIssue string
 	}{
 		{"缺少语言组", `{"en":{"home.title":"Home"}}`, "ja"},
-		{"部分漏译回退", `{"en":{"home.title":"Home","home.details":"Details"},"ja":{"home.title":"ホーム"}}`, ""},
+		{"跨语言缺失译文", `{"en":{"home.title":"Home","home.details":"Details"},"ja":{"home.title":"ホーム"}}`, "home.details"},
+		{"完整对齐词典", `{"en":{"home.title":"Home","home.details":"Details"},"ja":{"home.title":"ホーム","home.details":"詳細"}}`, ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if err := os.WriteFile(file, []byte(tc.content), 0644); err != nil {
@@ -93,9 +94,113 @@ func TestCheckProductLanguageResources(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if tc.wantIssue == "" && len(issues) != 0 || tc.wantIssue != "" && (len(issues) == 0 || !strings.Contains(issues[0].Message, tc.wantIssue)) {
+			if tc.wantIssue == "" && len(issues) != 0 || tc.wantIssue != "" && (len(issues) == 0 || (!strings.Contains(issues[0].Message, tc.wantIssue) && !strings.Contains(strings.Join(issues[0].Details, "\n"), tc.wantIssue))) {
 				t.Fatalf("unexpected localization diagnostics: %+v", issues)
 			}
 		})
+	}
+}
+
+func TestAuditProductLanguageResources_DetectsAllIssues(t *testing.T) {
+	root := t.TempDir()
+	writeFiles := func(files map[string]string) {
+		t.Helper()
+		for rel, content := range files {
+			full := filepath.Join(root, rel)
+			if err := os.MkdirAll(filepath.Dir(full), 0755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(full, []byte(content), 0644); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+
+	writeFiles(map[string]string{
+		"src/components/BookingCard.tsx": `
+import { useI18n } from "@/i18n/runtime";
+export function BookingCard() {
+  const { t } = useI18n();
+  return <button>{t("detail.booking.cta")} {t('detail.booking.save', { amount: 100 })}</button>;
+}
+`,
+		"src/pages/Detail.tsx": `
+const trip = {
+  titleKey: "detail.data.amalfi.title",
+  highlightKeys: ["detail.data.amalfi.highlight1", "detail.data.amalfi.highlight2"],
+  image: "hero.png",
+  key: "item-1",
+};
+`,
+		"src/utils/format.ts": `
+export function parseTag(raw: string) {
+  return raw.split("a.b").join(" ");
+}
+`,
+		config.LocalizationMessagesPath: `{
+  "en": {
+    "nav.home": "Home",
+    "detail.booking.save": "Save {amount}"
+  },
+  "zh": {
+    "nav.home": "   ",
+    "detail.booking.save": "立省"
+  },
+  "ja": {
+    "nav.home": "ホーム",
+    "detail.booking.save": "{amount}お得"
+  }
+}`,
+	})
+
+	audit, err := auditProductLanguageResources(root, []string{"en", "zh", "ja"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !audit.HasIssues() {
+		t.Fatalf("expected localization audit issues")
+	}
+
+	// 校验直接 t() 和间接 *Key/*Keys 缺失被检出
+	for _, wantKey := range []string{
+		"detail.booking.cta",
+		"detail.data.amalfi.title",
+		"detail.data.amalfi.highlight1",
+		"detail.data.amalfi.highlight2",
+	} {
+		issue, ok := audit.KeyIssues[wantKey]
+		if !ok || len(issue.MissingIn) != 3 {
+			t.Fatalf("expected missing key %q in all 3 locales, got %+v", wantKey, issue)
+		}
+	}
+
+	// 校验纯空白译文被检出
+	if navIssue := audit.KeyIssues["nav.home"]; navIssue == nil || !slices.Equal(navIssue.EmptyIn, []string{"zh"}) {
+		t.Fatalf("expected nav.home empty in zh, got %+v", navIssue)
+	}
+
+	// 校验插值占位符 {amount} 缺失被检出
+	saveIssue := audit.KeyIssues["detail.booking.save"]
+	if saveIssue == nil || len(saveIssue.MissingPlaceholders["zh"]) == 0 || saveIssue.MissingPlaceholders["zh"][0] != "amount" {
+		t.Fatalf("expected missing {amount} placeholder in zh, got %+v", saveIssue)
+	}
+
+	// 校验非 i18n 工具调用与静态文件名、React key 不产生误报
+	for _, falsePositive := range []string{"a.b", "hero.png", "item-1"} {
+		if _, exists := audit.KeyIssues[falsePositive]; exists {
+			t.Fatalf("unexpected false positive key %q in audit", falsePositive)
+		}
+	}
+
+	// 校验嵌套 JSON 报错提示清晰
+	if err := os.WriteFile(filepath.Join(root, config.LocalizationMessagesPath), []byte(`{"en":{"home":{"title":"Home"}}}`), 0644); err != nil {
+		t.Fatal(err)
+	}
+	nestedAudit, err := auditProductLanguageResources(root, []string{"en"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !nestedAudit.InvalidJSON || !strings.Contains(nestedAudit.InvalidReason, "flat") {
+		t.Fatalf("expected clear flat dictionary diagnostic for nested JSON, got %+v", nestedAudit)
 	}
 }

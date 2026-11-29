@@ -47,3 +47,4 @@
 |------|---------|------|
 | 2026-11-29 | 初始化 v1 矩阵，共 10 项任务 | 完成 STEP 5 任务拆分 |
 | 2026-11-29 | 为 TASK-003 至 TASK-007 补充核心功能 AC、实现文件和测试映射 | 新增核心功能实现手册并对齐当前代码入口 |
+| 2026-11-29 | 验证 TASK-003 的 Expo 依赖和浏览器运行时修复 | `internal/agent/expo_dependencies.go`、`internal/agent/expo_runtime.go`、`internal/agent/expo_verification_test.go`，证据见 [Expo 自动修复回归验收](ac/TASK-003-AC.md) |

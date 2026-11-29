@@ -92,15 +92,39 @@ func (s *ProblemsService) RunSelfHealingLoop(
 	fixHandler func(ctx context.Context, problems []DiagnosticItem) error,
 	checkBundle ...func(context.Context) ([]DiagnosticItem, error),
 ) (*RemediationResult, error) {
+	return s.RunSelfHealingLoopWithPreflight(ctx, appID, paths, maxAttempts, fixHandler, nil, checkBundle...)
+}
+
+// RunSelfHealingLoopWithPreflight 先修复会影响类型检查结果的项目依赖，再复验完整构建。
+func (s *ProblemsService) RunSelfHealingLoopWithPreflight(
+	ctx context.Context,
+	appID int64,
+	paths []string,
+	maxAttempts int,
+	fixHandler func(context.Context, []DiagnosticItem) error,
+	preflight func(context.Context) ([]DiagnosticItem, error),
+	checkBundle ...func(context.Context) ([]DiagnosticItem, error),
+) (*RemediationResult, error) {
 	if maxAttempts <= 0 {
 		maxAttempts = 3
 	}
 
-	// 每次修复后从类型检查重新开始，避免打包修复引入新的类型错误。
+	// 每次修复后从头验证，避免打包修复引入新的依赖或类型错误。
 	for attempts := 0; ; attempts++ {
-		resp, err := s.CheckTypeScript(ctx, CheckTypeScriptRequest{AppID: appID, Paths: paths})
-		if err != nil {
-			return nil, err
+		resp := &ProblemsResponse{}
+		if preflight != nil {
+			problems, err := preflight(ctx)
+			if err != nil {
+				return nil, err
+			}
+			resp = &ProblemsResponse{HasErrors: len(problems) > 0, Problems: problems}
+		}
+		if !resp.HasErrors {
+			var err error
+			resp, err = s.CheckTypeScript(ctx, CheckTypeScriptRequest{AppID: appID, Paths: paths})
+			if err != nil {
+				return nil, err
+			}
 		}
 		for _, check := range checkBundle {
 			if resp.HasErrors {

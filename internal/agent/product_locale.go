@@ -84,34 +84,13 @@ func productLocalizationPrompt(locales []string) string {
 	}
 	value, _ := json.Marshal(locales)
 	return fmt.Sprintf(`
-Project interface locales: %s. English (en) is the default and fallback. Use useI18n from %s. Put all interface copy (including navigation, accessibility labels, errors, and actions) in %s, with a complete dictionary for every configured locale and no other locale entries. Keep AppI18nProvider wired at the root with the existing platform adapter in src/i18n/web.tsx or src/i18n/native.tsx. Import LanguagePicker from that adapter and place it in accessible navigation or settings for multilingual projects. Use the active locale for date and number formatting. Include the dictionary in the build plan whenever adding or changing interface copy.`, value, config.LocalizationRuntimePath, config.LocalizationMessagesPath)
+Project interface locales: %s. English (en) is the default and fallback. Use useI18n from %s. Put all interface copy (including navigation, accessibility labels, errors, and actions) in %s, with a complete non-empty dictionary for every configured locale and no other locale entries. Every t(...) call and *Key/*Keys translation reference in source files must exist as a non-empty entry in every configured locale, keeping identical {placeholder} variables across languages. Keep AppI18nProvider wired at the root with the existing platform adapter in src/i18n/web.tsx or src/i18n/native.tsx. Import LanguagePicker from that adapter and place it in accessible navigation or settings for multilingual projects. Use the active locale for date and number formatting. Include %s in the build plan whenever adding or changing interface copy, and verify all keys are synchronized in the final build step.`, value, config.LocalizationRuntimePath, config.LocalizationMessagesPath, config.LocalizationMessagesPath)
 }
 
 func checkProductLanguageResources(root string, locales []string) ([]tsc.DiagnosticItem, error) {
-	if len(locales) == 0 {
-		return nil, nil
-	}
-	issue := func(message string) []tsc.DiagnosticItem {
-		return []tsc.DiagnosticItem{{File: config.LocalizationMessagesPath, Line: 1, Column: 1, Message: message, Severity: "error", Tool: "localization"}}
-	}
-	data, err := os.ReadFile(filepath.Join(root, config.LocalizationMessagesPath))
-	if os.IsNotExist(err) {
-		return issue("Add the project language resource file."), nil
-	}
+	audit, err := auditProductLanguageResources(root, locales)
 	if err != nil {
 		return nil, err
 	}
-	var dictionaries map[string]map[string]string
-	if err := json.Unmarshal(data, &dictionaries); err != nil {
-		return issue("Provide valid JSON with one dictionary per project locale."), nil
-	}
-	for _, locale := range locales {
-		if len(dictionaries[locale]) == 0 {
-			return issue(fmt.Sprintf("The project language resource is missing a nonempty %s dictionary.", locale)), nil
-		}
-	}
-	if len(dictionaries) != len(locales) {
-		return issue("Keep only dictionaries that match the configured project locales."), nil
-	}
-	return nil, nil
+	return audit.ToDiagnostics(), nil
 }

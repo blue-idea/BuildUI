@@ -43,6 +43,11 @@ func (d *defaultCommandExecutor) Execute(ctx context.Context, dir string, name s
 type packageJSON struct {
 	Dependencies    map[string]string `json:"dependencies"`
 	DevDependencies map[string]string `json:"devDependencies"`
+	OptionalDeps    map[string]string `json:"optionalDependencies"`
+}
+
+func (p packageJSON) declares(name string) bool {
+	return p.Dependencies[name] != "" || p.DevDependencies[name] != "" || p.OptionalDeps[name] != ""
 }
 
 // DependencyManager 负责检测目标应用的依赖并自动安装
@@ -103,24 +108,36 @@ func (m *DependencyManager) EnsureDependencies(ctx context.Context, packages []s
 		return errs.NewInternalError("failed to parse package.json", err)
 	}
 
-	existing := make(map[string]bool)
-	for k := range pkg.Dependencies {
-		existing[k] = true
-	}
-	for k := range pkg.DevDependencies {
-		existing[k] = true
-	}
-
 	var missing []string
+	seen := make(map[string]bool)
 	for _, p := range sanitized {
 		bareName := extractBarePackageName(p)
-		if !existing[bareName] {
+		if !pkg.declares(bareName) && !seen[bareName] {
 			missing = append(missing, p)
+			seen[bareName] = true
 		}
 	}
 
 	if len(missing) == 0 {
 		return nil
+	}
+	if workspace.UsesExpo(m.appDir) {
+		versions, err := workspace.ExpoSDKVersions(m.appDir)
+		if os.IsNotExist(err) {
+			if err := workspace.EnsureProjectDependencies(ctx, m.appDir, "expo"); err != nil {
+				return err
+			}
+			versions, err = workspace.ExpoSDKVersions(m.appDir)
+		}
+		if err != nil {
+			return errs.NewExternalError("Failed to read the installed Expo SDK dependency versions.", err)
+		}
+		for index, spec := range missing {
+			name := extractBarePackageName(spec)
+			if pinned := name + "@" + versions[name]; versions[name] != "" && ValidatePackageName(pinned) {
+				missing[index] = pinned
+			}
+		}
 	}
 
 	// 执行 pnpm add <missing...>

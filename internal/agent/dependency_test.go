@@ -4,12 +4,32 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"reflect"
 	"testing"
 )
 
 type mockCommandExecutor struct {
 	executedCommands [][]string
 	err              error
+}
+
+// v1.REQ-003-AC-005：安装 Expo 模块时使用项目 SDK 的兼容版本。
+func TestDependencyManagerInstallsExpoSDKVersions(t *testing.T) {
+	root := t.TempDir()
+	writeExpoTestProject(t, root, map[string]string{
+		".buildui-runtime": "react-native",
+		"package.json":     `{"dependencies":{"expo":"~54.0.38"}}`,
+		"node_modules/expo/bundledNativeModules.json": `{"expo-image":"~3.0.11"}`,
+	})
+	executor := &mockCommandExecutor{}
+	manager := NewDependencyManager(root, executor)
+	if err := manager.EnsureDependencies(t.Context(), []string{"expo-image@58.0.19", "expo-image", "axios"}); err != nil {
+		t.Fatal(err)
+	}
+	want := [][]string{{"pnpm", "add", "expo-image@~3.0.11", "axios"}}
+	if !reflect.DeepEqual(executor.executedCommands, want) {
+		t.Fatalf("安装命令 = %v，期望 %v", executor.executedCommands, want)
+	}
 }
 
 func (m *mockCommandExecutor) Execute(ctx context.Context, dir string, name string, args ...string) error {

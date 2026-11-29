@@ -15,6 +15,15 @@ const (
 	NativeMetroWorkers         = "2"
 	NativeMetroDiagnosticLimit = 8 * 1024
 	NativeBundleTimeout        = 3 * time.Minute
+	NativeSDKVersionsFile      = "bundledNativeModules.json"
+	NativeDependencyTool       = "Expo dependencies"
+	NativeWebRuntimeTool       = "Expo Web runtime"
+	NativeWebProbeTimeout      = 20 * time.Second
+	NativeWebProbeBudgetMS     = "3000"
+	NativeWebProbeWidth        = 390
+	NativeWebProbeHeight       = 844
+	NativeWebProbeMessageLimit = 2000
+	NativeWebProbeOutputLimit  = 64 * 1024
 	NativeExpoOfflineEnv       = "EXPO_OFFLINE=1"
 	NativeExpoMetroConfigEnv   = "EXPO_OVERRIDE_METRO_CONFIG"
 )

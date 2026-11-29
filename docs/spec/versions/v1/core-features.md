@@ -122,12 +122,12 @@ pnpm --dir frontend exec playwright test e2e/v2-workflow.spec.ts e2e/v3-workflow
 
 入口：`internal/verification/tsc/service.go` 和 `internal/agent/build_verify.go`。
 
-`ProblemsService.RunSelfHealingLoop` 每轮按以下顺序执行：
+`ProblemsService` 的自愈循环每轮按以下顺序执行：
 
-1. 执行 `pnpm exec tsc --noEmit` 并解析 `DiagnosticItem`。
-2. TypeScript 无错误时，追加项目类型检查：Expo native bundle、Next.js build 或 Vite build。
-3. 仍有问题时调用 repair handler；修复后重新从 TypeScript 检查开始，避免框架修复引入的新类型错误被遗漏。
-4. 成功返回 `RemediationResult{Success, Attempts, FinalProblems}`；达到上限后返回最终诊断，由上层生成带首条问题和重试建议的英文错误。
+1. Expo 项目先按已安装 SDK 检查依赖版本和源码中的未声明 SDK 导入。通过蓝图审批门禁后，由 Expo CLI 安装兼容依赖。
+2. 执行 `pnpm exec tsc --noEmit` 并解析 `DiagnosticItem`。
+3. TypeScript 通过后执行 Expo Metro、Next.js 或 Vite 检查。Expo 导出含 Web 首页且本机有 Chromium 时，用浏览器运行临时导出并把首屏未处理的 JavaScript 异常纳入诊断。
+4. 仍有问题时调用修复处理器，修复后从头复验。成功返回 `RemediationResult{Success, Attempts, FinalProblems}`，达到上限时由上层显示首条诊断和重试建议。
 
 `ChatService.verifyProjectBuild` 负责依赖准备、`tsconfig.json` 前置检查、框架识别、进度事件和 repair handler。`repairBuildProblems` 只收集 error 级诊断，按最多 3 个受影响文件分批，附带相关源码上下文，通过 `streamBuildStepLocalized` 请求模型修改。
 

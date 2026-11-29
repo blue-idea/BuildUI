@@ -103,6 +103,11 @@ func localizedProgress(locale, key string, args ...any) string {
 			return "正在准备 TypeScript 检查所需依赖…"
 		}
 		return "Preparing dependencies for the TypeScript check…"
+	case "verify_expo_dependencies":
+		if isZH {
+			return "正在检查 Expo SDK 依赖兼容性…"
+		}
+		return "Checking Expo SDK dependency compatibility…"
 	case "verify_expo":
 		if isZH {
 			return "正在检查 Expo Metro 构建产物…"
@@ -131,6 +136,16 @@ func localizedProgress(locale, key string, args ...any) string {
 			return fmt.Sprintf("正在修复 %s 问题，涉及 %d 个文件…", args...)
 		}
 		return fmt.Sprintf("Repairing %s (files affected: %d)…", args...)
+	case "verify_localization":
+		if isZH {
+			return "正在检查项目多语言文案完整性…"
+		}
+		return "Checking project localization completeness…"
+	case "verify_repairing_localization":
+		if isZH {
+			return fmt.Sprintf("正在自动补全多语言文案（共 %d 个缺失/异常词条）…", args...)
+		}
+		return fmt.Sprintf("Auto-filling localization copy (%d incomplete keys)…", args...)
 	default:
 		return key
 	}

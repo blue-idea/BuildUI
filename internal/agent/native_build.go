@@ -36,7 +36,7 @@ func checkNativeBundle(ctx context.Context, root, platform string) ([]tsc.Diagno
 	cmd := workspace.ExpoCommand(bundleCtx, root, "export", "--platform", platform, "--output-dir", outputDir, "--max-workers", config.NativeMetroWorkers)
 	out, err := cmd.CombinedOutput()
 	if err == nil {
-		return nil, nil
+		return checkNativeWebRuntime(ctx, root, outputDir)
 	}
 	if bundleCtx.Err() != nil {
 		return nil, bundleCtx.Err()

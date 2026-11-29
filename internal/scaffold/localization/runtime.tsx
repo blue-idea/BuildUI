@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import resources from './messages.json';
 
 type Messages = Record<string, string>;
+type TranslateValues = Record<string, string | number>;
 const messages: Record<string, Messages> = resources;
 const defaultLocale = 'en';
 const locales = [defaultLocale, ...Object.keys(messages).filter((tag) => tag !== defaultLocale)];
@@ -13,8 +14,29 @@ export interface LocaleStorage {
   write(locale: string): Promise<void>;
 }
 
-export function translate(locale: string, key: string): string {
-  return messages[locale]?.[key] ?? messages[defaultLocale]?.[key] ?? key;
+// 优先返回非空译文，避免空字符串导致界面空白。
+function pickMessage(locale: string, key: string): string {
+  const localized = messages[locale]?.[key];
+  if (typeof localized === 'string' && localized.trim() !== '') {
+    return localized;
+  }
+  const fallback = messages[defaultLocale]?.[key];
+  if (typeof fallback === 'string' && fallback.trim() !== '') {
+    return fallback;
+  }
+  return key;
+}
+
+function interpolate(message: string, values?: TranslateValues): string {
+  if (!values) return message;
+  return message.replace(/\{(\w+)\}/g, (match, name: string) => {
+    const value = values[name];
+    return value === undefined ? match : String(value);
+  });
+}
+
+export function translate(locale: string, key: string, values?: TranslateValues): string {
+  return interpolate(pickMessage(locale, key), values);
 }
 
 export function localeName(tag: string): string {
@@ -29,7 +51,7 @@ interface I18nContextValue {
   locale: string;
   locales: readonly string[];
   selectLocale(locale: string): void;
-  t(key: string): string;
+  t(key: string, values?: TranslateValues): string;
 }
 
 const I18nContext = createContext<I18nContextValue | null>(null);
@@ -56,7 +78,14 @@ export function I18nProvider({ children, storage }: { children: ReactNode; stora
   };
 
   return (
-    <I18nContext.Provider value={{ locale, locales, selectLocale, t: (key) => translate(locale, key) }}>
+    <I18nContext.Provider
+      value={{
+        locale,
+        locales,
+        selectLocale,
+        t: (key, values) => translate(locale, key, values),
+      }}
+    >
       {children}
     </I18nContext.Provider>
   );

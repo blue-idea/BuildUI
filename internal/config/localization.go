@@ -1,11 +1,14 @@
 package config
 
 const (
-	DefaultProductLocale      = "en"
-	ProductLanguageQuestionID = "product_languages"
-	ProjectPagesQuestionID    = "project_pages"
-	LocalizationRuntimePath   = "src/i18n/runtime.tsx"
-	LocalizationMessagesPath  = "src/i18n/messages.json"
+	DefaultProductLocale          = "en"
+	ProductLanguageQuestionID     = "product_languages"
+	ProjectPagesQuestionID        = "project_pages"
+	LocalizationRuntimePath       = "src/i18n/runtime.tsx"
+	LocalizationMessagesPath      = "src/i18n/messages.json"
+	LocalizationRepairBatchSize   = 40
+	LocalizationMaxDiagnosticKeys = 60
+	LocalizationSnippetMaxLen     = 160
 )
 
 const (
