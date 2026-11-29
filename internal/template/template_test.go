@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync/atomic"
 	"testing"
 )
@@ -49,26 +50,23 @@ func TestOfficialTemplateCatalog(t *testing.T) {
 
 func TestTemplate_DefaultTemplates(t *testing.T) {
 	templates := GetDefaultTemplates()
-	if len(templates) < 4 {
-		t.Fatalf("expected at least 4 default templates, got %d", len(templates))
+	if len(templates) != 3 {
+		t.Fatalf("expected exactly 3 official default templates, got %d", len(templates))
 	}
 
-	foundDashboard := false
-	foundPortfolio := false
+	removedIDs := map[string]bool{
+		"saas-dashboard": true,
+		"portfolio":      true,
+		"landing-page":   true,
+		"storefront":     true,
+	}
 	for _, tmpl := range templates {
-		if tmpl.ID == "saas-dashboard" {
-			foundDashboard = true
-		}
-		if tmpl.ID == "portfolio" {
-			foundPortfolio = true
+		if removedIDs[tmpl.ID] || tmpl.Source == "example" {
+			t.Errorf("removed example template %s should not exist in default templates", tmpl.ID)
 		}
 		if tmpl.Name == "" || tmpl.ThemeID == "" || len(tmpl.Tags) == 0 {
 			t.Errorf("template %s has invalid metadata", tmpl.ID)
 		}
-	}
-
-	if !foundDashboard || !foundPortfolio {
-		t.Errorf("expected saas-dashboard and portfolio templates to exist")
 	}
 }
 
@@ -81,10 +79,10 @@ func TestTemplateService_InstantiateTemplate(t *testing.T) {
 
 	svc := NewTemplateService()
 
-	// 场景 1: 合法模版实例化
+	// 场景 1: 官方 React 模版实例化，保留默认 React Router 骨架
 	req := CreateFromTemplateRequest{
-		TemplateID: "saas-dashboard",
-		AppName:    "My Analytics",
+		TemplateID: "react",
+		AppName:    "My Web App",
 		DestPath:   tempDir,
 	}
 
@@ -92,24 +90,29 @@ func TestTemplateService_InstantiateTemplate(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error instantiating template: %v", err)
 	}
-	if res.TemplateID != "saas-dashboard" || res.ThemeID != "dark-slate" {
-		t.Errorf("expected saas-dashboard template with dark-slate theme, got %+v", res)
+	if res.TemplateID != "react" || res.ThemeID != "default" {
+		t.Errorf("expected react template with default theme, got %+v", res)
 	}
 
-	// 校验 App.tsx 是否生成
+	// 校验 App.tsx 是否生成且保留 BrowserRouter
 	appTsxPath := filepath.Join(tempDir, "src", "App.tsx")
-	if _, err := os.Stat(appTsxPath); os.IsNotExist(err) {
-		t.Errorf("expected %s to exist, but not found", appTsxPath)
+	content, err := os.ReadFile(appTsxPath)
+	if err != nil {
+		t.Fatalf("expected %s to exist, got err: %v", appTsxPath, err)
+	}
+	if !strings.Contains(string(content), "BrowserRouter") {
+		t.Errorf("expected %s to preserve BrowserRouter", appTsxPath)
 	}
 
-	// 场景 2: 未知模版 ID 应返回验证错误
-	badReq := CreateFromTemplateRequest{
-		TemplateID: "unknown-tmpl-123",
-		AppName:    "Bad App",
-		DestPath:   tempDir,
-	}
-	_, err = svc.InstantiateTemplate(context.Background(), badReq)
-	if err == nil {
-		t.Fatalf("expected error when instantiating unknown template, got nil")
+	// 场景 2: 已删除的示例模版 ID 与未知模版 ID 均应返回验证错误
+	for _, badID := range []string{"saas-dashboard", "portfolio", "landing-page", "storefront", "unknown-tmpl-123"} {
+		badReq := CreateFromTemplateRequest{
+			TemplateID: badID,
+			AppName:    "Bad App",
+			DestPath:   tempDir,
+		}
+		if _, err := svc.InstantiateTemplate(context.Background(), badReq); err == nil {
+			t.Fatalf("expected error when instantiating template %q, got nil", badID)
+		}
 	}
 }
