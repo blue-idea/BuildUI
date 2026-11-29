@@ -269,7 +269,15 @@ func testClarifyToBlueprintToBuild(t *testing.T, finish string) {
 			if !strings.Contains(system, "requestedLocales") || !strings.Contains(allMessagesText, "Japanese interface support") {
 				t.Errorf("blueprint prompt does not preserve explicit product language requirements")
 			}
-			if blueprintAttempts.Add(1) == 1 {
+			attempt := blueprintAttempts.Add(1)
+			wantBudget := 6144
+			if attempt > 1 && finish == "length" {
+				wantBudget = 8192
+			}
+			if req.MaxTokens != wantBudget {
+				t.Errorf("blueprint attempt %d after %s used %d output tokens, want %d", attempt, finish, req.MaxTokens, wantBudget)
+			}
+			if attempt == 1 {
 				if finish == "empty" {
 					writeBuildReply(w, "")
 					return
@@ -277,10 +285,12 @@ func testClarifyToBlueprintToBuild(t *testing.T, finish string) {
 				writeBuildReplyWithFinish(w, `{"appName":"SaaS Studio","designDirection":"cut off`, finish)
 				return
 			}
-			if (req.MaxTokens > config.ModelBlueprintMaxTokens) != (finish == "length") {
-				t.Errorf("unexpected retry output budget %d after %s", req.MaxTokens, finish)
-			}
 			writeBuildReply(w, `{"appName":"SaaS Studio","designDirection":"赛博霓虹暗黑设计","pages":["实时看板：查看核心指标","团队管理：编辑权限"],"primaryColor":"#00ffcc","themeId":"cyberpunk-neon","visuals":[],"requestedLocales":["ja","EN","invalid!","ja"]}`)
+		case strings.Contains(system, "Discuss the user's project"):
+			if req.MaxTokens != 4096 {
+				t.Errorf("regular plan conversation used %d output tokens, want 4096", req.MaxTokens)
+			}
+			writeBuildReply(w, "Review the dashboard plan.")
 		default:
 			seenBuild.Store(true)
 			assertProductLocalePrompt(t, system)
@@ -375,6 +385,9 @@ func testClarifyToBlueprintToBuild(t *testing.T, finish string) {
 	}
 	if blueprintAttempts.Load() != 2 || buildAttempts.Load() != 3 {
 		t.Fatalf("expected one blueprint retry and two file continuations, got %d/%d calls", blueprintAttempts.Load(), buildAttempts.Load())
+	}
+	if err := service.StreamChat(ctx, StreamChatRequest{ChatID: chatID, Mode: "plan", Prompt: "Review the approved dashboard."}); err != nil {
+		t.Fatalf("regular plan conversation failed: %v", err)
 	}
 }
 

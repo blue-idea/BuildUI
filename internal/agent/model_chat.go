@@ -255,6 +255,7 @@ func (s *ChatService) streamModel(ctx context.Context, req StreamChatRequest) er
 		display = draft.DesignDirection
 	} else {
 		s.emitProgress(req.ChatID, localizedProgress(req.Locale, "model_wait"))
+		request.MaxTokens = config.ModelPlanChatMaxTokens
 		var reply strings.Builder
 		if err := streamModelResponse(ctx, client, request, func(chunk string) error {
 			reply.WriteString(chunk)

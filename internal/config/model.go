@@ -7,7 +7,8 @@ import (
 
 const (
 	ModelClarificationMaxTokens = 4096
-	ModelBlueprintMaxTokens     = 4096
+	ModelBlueprintMaxTokens     = 6144
+	ModelPlanChatMaxTokens      = 4096
 	ModelStructuredRetryTokens  = 8192
 	ModelBuildMaxTokens         = 12288
 	ModelDeepSeekBuildMaxTokens = 32768
